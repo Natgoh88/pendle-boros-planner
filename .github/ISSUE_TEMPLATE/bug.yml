@@ -1,0 +1,21 @@
+name: Bug or wrong number
+description: Something in the planner, backtest or note is broken or doesn't match
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What's wrong
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to see it
+      description: Inputs used, page, scenario or file and line.
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Screenshot, calc sheet row or source that shows the right answer.

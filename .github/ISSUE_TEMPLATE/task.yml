@@ -1,0 +1,23 @@
+name: Task
+description: A piece of work from the team plan
+labels: []
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What to do
+      description: The task, in one or two sentences.
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: How we know it's finished.
+    validations:
+      required: true
+  - type: input
+    id: due
+    attributes:
+      label: Due
+      placeholder: Sun 13 Dec

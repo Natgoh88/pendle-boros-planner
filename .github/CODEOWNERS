@@ -1,0 +1,9 @@
+# Filled in by scripts/setup_github.py from scripts/team.json. Order matters: the last match wins.
+*                       @{{nathaniel}}
+/research/              @{{nathaniel}} @{{minzhe}} @{{renee}}
+/planner/src/engine/    @{{nathaniel}} @{{kabir}} @{{tasty}}
+/planner/src/components/ @{{nathaniel}} @{{alger}}
+/planner/src/scenarios/ @{{nathaniel}} @{{tasty}} @{{kabir}}
+/analysis/              @{{nathaniel}} @{{tasty}}
+/docs/spec.md           @{{nathaniel}} @{{kabir}} @{{tasty}}
+/.github/               @{{nathaniel}}

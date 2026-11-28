@@ -1,0 +1,566 @@
+[
+  {
+    "title": "Part A outline",
+    "owner": "minzhe",
+    "milestone": "M1 Spec",
+    "labels": [
+      "research"
+    ],
+    "body": "**Owner:** Minzhe\n**Due:** Sun 6 Dec\n\n### What to do\nWrite the Part A outline in `research/outline.md`: what a PT buyer locks in, the assumptions behind it, the risks left over.\n\n### Done when\nOutline merged and approved at the spec gate.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Set up source ledger and log 8 Part A sources",
+    "owner": "minzhe",
+    "milestone": "M1 Spec",
+    "labels": [
+      "research"
+    ],
+    "body": "**Owner:** Minzhe\n**Due:** Sun 6 Dec\n\n### What to do\nAdd at least 8 sources to `research/source_ledger.csv`: Pendle docs, one live PT market, two independent write-ups.\n\n### Done when\n8+ rows with dates and claim_supported filled in.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Pick the running example PT market",
+    "owner": "minzhe",
+    "milestone": "M1 Spec",
+    "labels": [
+      "research",
+      "data"
+    ],
+    "body": "**Owner:** Minzhe\n**Due:** Sun 6 Dec\n\n### What to do\nPick one live PT market. Record price, maturity and implied APY with the date and time pulled.\n\n### Done when\nMarket details in `research/outline.md`.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Part A section skeleton",
+    "owner": "minzhe",
+    "milestone": "M2 Prototype",
+    "labels": [
+      "research"
+    ],
+    "body": "**Owner:** Minzhe\n**Due:** Wed 9 Dec\n\n### What to do\nPush each heading of Part A with one line on what it will say.\n\n### Done when\nSkeleton in `research/note.md`, reviewed at the Wed 9 Dec check-in.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Mechanics diagram",
+    "owner": "minzhe",
+    "milestone": "M2 Prototype",
+    "labels": [
+      "research"
+    ],
+    "body": "**Owner:** Minzhe\n**Due:** Sun 13 Dec\n\n### What to do\nLeft half: SY splits into PT and YT, PT redeems at maturity. Right half: long and short YU cash flows on Boros. Excalidraw or draw.io.\n\n### Done when\nSource file and PNG in `research/diagram/`.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "PT column of the PT vs Boros table",
+    "owner": "minzhe",
+    "milestone": "M2 Prototype",
+    "labels": [
+      "research"
+    ],
+    "body": "**Owner:** Minzhe\n**Due:** Sun 13 Dec\n\n### What to do\nFill the Pendle PT column of the comparison table in `research/note.md`.\n\n### Done when\nEvery row filled, each with a source.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Hand-check implied APY and re-pull for the snapshot",
+    "owner": "minzhe",
+    "milestone": "M2 Prototype",
+    "labels": [
+      "research",
+      "data"
+    ],
+    "body": "**Owner:** Minzhe\n**Due:** Sun 13 Dec\n\n### What to do\nShow the implied APY working for the running example. Re-pull the market numbers on Sun 13 Dec.\n\n### Done when\nWorking in the note, snapshot numbers dated 13 Dec.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Write Part A",
+    "owner": "minzhe",
+    "milestone": "M3 Complete",
+    "labels": [
+      "research"
+    ],
+    "body": "**Owner:** Minzhe\n**Due:** Sun 20 Dec\n\n### What to do\nAround 700 to 900 words. Cover the remaining risks: depeg of the accounting asset, smart contract risk, selling before maturity, giving up points to YT holders, rollover, looped PT collateral.\n\n### Done when\nPart A merged, reviewed by Renee.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Is blockchain needed? paragraph",
+    "owner": "minzhe",
+    "milestone": "M3 Complete",
+    "labels": [
+      "research"
+    ],
+    "body": "**Owner:** Minzhe\n**Due:** Sun 20 Dec\n\n### What to do\nAnswer whether blockchain is needed for PTs and for Boros, given Boros reads off-chain exchange funding.\n\n### Done when\nParagraph merged in `research/note.md`.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Final ledger pass for Part A",
+    "owner": "minzhe",
+    "milestone": "M3 Complete",
+    "labels": [
+      "research"
+    ],
+    "body": "**Owner:** Minzhe\n**Due:** Sun 20 Dec\n\n### What to do\nEvery number in Part A has a dated source row.\n\n### Done when\nNo unsourced numbers in Part A.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Part B outline",
+    "owner": "renee",
+    "milestone": "M1 Spec",
+    "labels": [
+      "research"
+    ],
+    "body": "**Owner:** Renee\n**Due:** Sun 6 Dec\n\n### What to do\nWrite the Part B outline in `research/outline.md`: what fixing a funding rate means, and what sits outside that rate.\n\n### Done when\nOutline merged and approved at the spec gate.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Log 8 Boros sources",
+    "owner": "renee",
+    "milestone": "M1 Spec",
+    "labels": [
+      "research"
+    ],
+    "body": "**Owner:** Renee\n**Due:** Sun 6 Dec\n\n### What to do\nDocs pages on YU, settlement, fees and margin, the historical data page, DefiLlama, and at least one critical take.\n\n### Done when\n8+ rows in `research/source_ledger.csv`.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Agree the hedger persona with Tasty",
+    "owner": "renee",
+    "milestone": "M1 Spec",
+    "labels": [
+      "research"
+    ],
+    "body": "**Owner:** Renee\n**Due:** Sun 6 Dec\n\n### What to do\nOne persona used by the note, the planner and the backtest.\n\n### Done when\nPersona written in `research/outline.md`.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Part B section skeleton",
+    "owner": "renee",
+    "milestone": "M2 Prototype",
+    "labels": [
+      "research"
+    ],
+    "body": "**Owner:** Renee\n**Due:** Wed 9 Dec\n\n### What to do\nPush each heading of Part B with one line on what it will say.\n\n### Done when\nSkeleton in `research/note.md`, reviewed at the Wed 9 Dec check-in.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Boros column of the PT vs Boros table",
+    "owner": "renee",
+    "milestone": "M2 Prototype",
+    "labels": [
+      "research"
+    ],
+    "body": "**Owner:** Renee\n**Due:** Sun 13 Dec\n\n### What to do\nFill the Boros column and merge with Minzhe's.\n\n### Done when\nTable complete with sources.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Exposures outside the fixed rate (limitations list)",
+    "owner": "renee",
+    "milestone": "M2 Prototype",
+    "labels": [
+      "research",
+      "docs"
+    ],
+    "body": "**Owner:** Renee\n**Due:** Sun 13 Dec\n\n### What to do\nWrite every exposure outside the fixed rate in `docs/limitations.md`, one line each, for Alger's limitations panel.\n\n### Done when\nList merged and sent to Alger.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Worked example story",
+    "owner": "renee",
+    "milestone": "M2 Prototype",
+    "labels": [
+      "research",
+      "docs"
+    ],
+    "body": "**Owner:** Renee\n**Due:** Sun 13 Dec\n\n### What to do\nWrite `docs/worked-example.md` as a story a newcomer can follow, using Tasty's numbers.\n\n### Done when\nStory merged, numbers match the calc sheet.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Write Part B",
+    "owner": "renee",
+    "milestone": "M3 Complete",
+    "labels": [
+      "research"
+    ],
+    "body": "**Owner:** Renee\n**Due:** Sun 20 Dec\n\n### What to do\nAround 700 to 900 words.\n\n### Done when\nPart B merged, reviewed by Minzhe.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Backtest exhibit write-up",
+    "owner": "renee",
+    "milestone": "M3 Complete",
+    "labels": [
+      "research"
+    ],
+    "body": "**Owner:** Renee\n**Due:** Sun 20 Dec\n\n### What to do\nTasty's chart plus a short read of what it shows and what it can't show, including the caveats.\n\n### Done when\nSection merged in `research/note.md`.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Counter-thesis and marketing finding",
+    "owner": "renee",
+    "milestone": "M3 Complete",
+    "labels": [
+      "research"
+    ],
+    "body": "**Owner:** Renee\n**Due:** Sun 20 Dec\n\n### What to do\nCounter-thesis, the conditions that would prove us wrong, and the finding that challenges Boros marketing, based on what the backtest and planner show.\n\n### Done when\nSections merged in `research/note.md`.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Check spec formulas against the docs",
+    "owner": "kabir",
+    "milestone": "M1 Spec",
+    "labels": [
+      "build"
+    ],
+    "body": "**Owner:** Kabir\n**Due:** Sun 6 Dec\n\n### What to do\nCheck every formula in `docs/spec.md` against the Boros docs and fill in the Checked column with links.\n\n### Done when\nEvery row checked, spec approved at the gate.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Engine scaffold and Vitest",
+    "owner": "kabir",
+    "milestone": "M1 Spec",
+    "labels": [
+      "build"
+    ],
+    "body": "**Owner:** Kabir\n**Due:** Sun 6 Dec\n\n### What to do\nEngine stubs and Vitest are already in `planner/src/engine/`. Confirm signatures match the spec and adjust before the gate.\n\n### Done when\nSignatures agreed and frozen at the gate.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Implement engine functions",
+    "owner": "kabir",
+    "milestone": "M2 Prototype",
+    "labels": [
+      "build"
+    ],
+    "body": "**Owner:** Kabir\n**Due:** Sun 13 Dec\n\n### What to do\nImplement every function in `planner/src/engine/boros.js` as pure functions per `docs/spec.md`.\n\n### Done when\nNo stub left throwing, every todo test turned into a real test.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Liquidation rate solver",
+    "owner": "kabir",
+    "milestone": "M2 Prototype",
+    "labels": [
+      "build"
+    ],
+    "body": "**Owner:** Kabir\n**Due:** Sun 13 Dec\n\n### What to do\nSolve the liquidation mark rate numerically (bisection is fine), with maintenance margin moving with the mark rate.\n\n### Done when\nMatches the worked example: about 34.1% with C=1 and 12.3% with C=0.3.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Docs cross-check test",
+    "owner": "kabir",
+    "milestone": "M2 Prototype",
+    "labels": [
+      "build"
+    ],
+    "body": "**Owner:** Kabir\n**Due:** Sun 13 Dec\n\n### What to do\nReproduce the Boros docs example: 1,000 YU with 60 days to maturity is about 1.64 ETH per 1 point.\n\n### Done when\nTest passing in CI.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Fixture tests against the calc sheet",
+    "owner": "kabir",
+    "milestone": "M3 Complete",
+    "labels": [
+      "build"
+    ],
+    "body": "**Owner:** Kabir\n**Due:** Sun 20 Dec\n\n### What to do\nEvery saved scenario in `planner/src/scenarios/` must match its expected outputs to 4 decimal places.\n\n### Done when\nCI fails on any mismatch, and passes now.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Input validation",
+    "owner": "kabir",
+    "milestone": "M3 Complete",
+    "labels": [
+      "build"
+    ],
+    "body": "**Owner:** Kabir\n**Due:** Sun 20 Dec\n\n### What to do\nClear errors for zero notional, negative days and collateral below initial margin.\n\n### Done when\nTests cover each case.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Engine README",
+    "owner": "kabir",
+    "milestone": "M3 Complete",
+    "labels": [
+      "build",
+      "docs"
+    ],
+    "body": "**Owner:** Kabir\n**Due:** Sun 20 Dec\n\n### What to do\nWrite `planner/src/engine/README.md`: each function, inputs and units, and its source.\n\n### Done when\nREADME merged.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Wireframe",
+    "owner": "alger",
+    "milestone": "M1 Spec",
+    "labels": [
+      "build"
+    ],
+    "body": "**Owner:** Alger\n**Due:** Sun 6 Dec\n\n### What to do\nInputs left, results right, then scenario table, one chart, the limitations panel and a worked example tab.\n\n### Done when\n`docs/wireframe.png` merged and approved at the gate.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Hello-world live on GitHub Pages",
+    "owner": "alger",
+    "milestone": "M1 Spec",
+    "labels": [
+      "build"
+    ],
+    "body": "**Owner:** Alger\n**Due:** Sun 6 Dec\n\n### What to do\nThe app skeleton is in `planner/`. Get the first deploy working through the Pages workflow.\n\n### Done when\nLive link in the README works.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Inputs form",
+    "owner": "alger",
+    "milestone": "M2 Prototype",
+    "labels": [
+      "build"
+    ],
+    "body": "**Owner:** Alger\n**Due:** Sun 13 Dec\n\n### What to do\nEvery input from the spec with units and a one-line tooltip. Wire it to the engine (stubs until Kabir's functions land).\n\n### Done when\nForm merged, works on the worked example inputs.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Results panel",
+    "owner": "alger",
+    "milestone": "M2 Prototype",
+    "labels": [
+      "build"
+    ],
+    "body": "**Owner:** Alger\n**Due:** Sun 13 Dec\n\n### What to do\nEffective fixed rate, fee breakdown, rate sensitivity, typical daily swing, margin used, liquidation implied APR.\n\n### Done when\nPanel shows the worked example's numbers.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Scenario comparison table",
+    "owner": "alger",
+    "milestone": "M2 Prototype",
+    "labels": [
+      "build"
+    ],
+    "body": "**Owner:** Alger\n**Due:** Sun 13 Dec\n\n### What to do\nOne row per scenario with the key outputs.\n\n### Done when\nTable merged.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Cumulative P&L chart",
+    "owner": "alger",
+    "milestone": "M3 Complete",
+    "labels": [
+      "build"
+    ],
+    "body": "**Owner:** Alger\n**Due:** Sun 20 Dec\n\n### What to do\nOne line per scenario, liquidation level marked. Recharts.\n\n### Done when\nChart merged and readable on a phone.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Load saved scenarios and the worked example",
+    "owner": "alger",
+    "milestone": "M3 Complete",
+    "labels": [
+      "build"
+    ],
+    "body": "**Owner:** Alger\n**Due:** Sun 20 Dec\n\n### What to do\nRead `planner/src/scenarios/*.json` and add a Load worked example button.\n\n### Done when\nButton loads the example in one click.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Limitations panel, banner and snapshot date",
+    "owner": "alger",
+    "milestone": "M3 Complete",
+    "labels": [
+      "build"
+    ],
+    "body": "**Owner:** Alger\n**Due:** Sun 20 Dec\n\n### What to do\nLimitations on the main page, not behind a click. Simulated funds banner and the 13 Dec snapshot date visible.\n\n### Done when\nAll three visible on first load.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Usage guide",
+    "owner": "alger",
+    "milestone": "M3 Complete",
+    "labels": [
+      "docs"
+    ],
+    "body": "**Owner:** Alger\n**Due:** Sun 20 Dec\n\n### What to do\nWrite `docs/usage-guide.md`: one page, led by screenshots.\n\n### Done when\nGuide merged.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Mobile check",
+    "owner": "alger",
+    "milestone": "M3 Complete",
+    "labels": [
+      "build"
+    ],
+    "body": "**Owner:** Alger\n**Due:** Sun 20 Dec\n\n### What to do\nCheck the page on a phone and fix anything that breaks.\n\n### Done when\nNo horizontal scrolling, inputs usable.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Calculation sheet v1",
+    "owner": "tasty",
+    "milestone": "M1 Spec",
+    "labels": [
+      "data"
+    ],
+    "body": "**Owner:** Tasty\n**Due:** Sun 6 Dec\n\n### What to do\nBuild the sheet in Google Sheets from `docs/spec.md` alone, without reading the engine code. Link it in `docs/calculation-sheet.md`.\n\n### Done when\nWorked example reproduced in the sheet.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Download Boros history and list markets",
+    "owner": "tasty",
+    "milestone": "M1 Spec",
+    "labels": [
+      "data"
+    ],
+    "body": "**Owner:** Tasty\n**Due:** Sun 6 Dec\n\n### What to do\nGet the exports into `analysis/data/raw/` (see `analysis/download.py`) and list every matured market in `analysis/markets.csv`.\n\n### Done when\n`python download.py --check` shows records for every folder.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Agree persona and running market with Renee",
+    "owner": "tasty",
+    "milestone": "M1 Spec",
+    "labels": [
+      "data"
+    ],
+    "body": "**Owner:** Tasty\n**Due:** Sun 6 Dec\n\n### What to do\nSame persona and market across the note, planner and backtest.\n\n### Done when\nWritten in `research/outline.md`.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Backtest v1",
+    "owner": "tasty",
+    "milestone": "M2 Prototype",
+    "labels": [
+      "data"
+    ],
+    "body": "**Owner:** Tasty\n**Due:** Sun 13 Dec\n\n### What to do\nSections 1 to 5 of `analysis/backtest.ipynb` working on the real data.\n\n### Done when\nCarry and survival computed for every entry.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Largest one-day mark rate move",
+    "owner": "tasty",
+    "milestone": "M2 Prototype",
+    "labels": [
+      "data"
+    ],
+    "body": "**Owner:** Tasty\n**Due:** Sun 13 Dec\n\n### What to do\nFind it across all markets and send it to Kabir and Alger for the rate shock scenario.\n\n### Done when\nNumber, market and date posted on this issue.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Data snapshot on 13 Dec",
+    "owner": "tasty",
+    "milestone": "M2 Prototype",
+    "labels": [
+      "data"
+    ],
+    "body": "**Owner:** Tasty\n**Due:** Sun 13 Dec\n\n### What to do\nOur market's implied APR, fee rates and margin factors with the exact time pulled, saved in `planner/public/data/`.\n\n### Done when\nSnapshot file merged on 13 Dec.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Worked example with real numbers",
+    "owner": "tasty",
+    "milestone": "M2 Prototype",
+    "labels": [
+      "data"
+    ],
+    "body": "**Owner:** Tasty\n**Due:** Sun 13 Dec\n\n### What to do\nRecompute the worked example in the sheet with the snapshot and give Kabir the expected outputs as a fixture.\n\n### Done when\nFixture values posted on this issue.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Finish backtest and hand exhibit to Renee",
+    "owner": "tasty",
+    "milestone": "M3 Complete",
+    "labels": [
+      "data"
+    ],
+    "body": "**Owner:** Tasty\n**Due:** Wed 16 Dec\n\n### What to do\nLong YU side, outputs, chart and summary table saved to `research/exhibit/`.\n\n### Done when\nChart and numbers with Renee.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Backtest reruns from a clean download",
+    "owner": "tasty",
+    "milestone": "M3 Complete",
+    "labels": [
+      "data"
+    ],
+    "body": "**Owner:** Tasty\n**Due:** Sun 20 Dec\n\n### What to do\nRestart and run all from a fresh download gives the same numbers.\n\n### Done when\nConfirmed in a comment on this issue.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Saved scenarios with expected outputs",
+    "owner": "tasty",
+    "milestone": "M3 Complete",
+    "labels": [
+      "data"
+    ],
+    "body": "**Owner:** Tasty\n**Due:** Sun 20 Dec\n\n### What to do\nOne JSON per scenario in `planner/src/scenarios/`, expected values from the sheet.\n\n### Done when\nKabir's fixture tests pass on them.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Cold-read test of the live app",
+    "owner": "tasty",
+    "milestone": "M3 Complete",
+    "labels": [
+      "data"
+    ],
+    "body": "**Owner:** Tasty\n**Due:** Sun 20 Dec\n\n### What to do\nOpen the app as if you'd never seen it and follow the worked example. Log anything confusing as issues.\n\n### Done when\nIssues logged, or a note that it took under 10 minutes.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Get the club's report headings",
+    "owner": "nathaniel",
+    "milestone": "M1 Spec",
+    "labels": [
+      "lead"
+    ],
+    "body": "**Owner:** Nathaniel\n**Due:** Thu 3 Dec\n\n### What to do\nAsk the club for the exact headings the note must use.\n\n### Done when\nHeadings in `research/note.md`.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Collect conflicts of interest",
+    "owner": "nathaniel",
+    "milestone": "M1 Spec",
+    "labels": [
+      "lead"
+    ],
+    "body": "**Owner:** Nathaniel\n**Due:** Sun 6 Dec\n\n### What to do\nAsk everyone whether they hold PENDLE or Pendle or Boros positions.\n\n### Done when\nConflicts section in the note filled in.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Spec gate review",
+    "owner": "nathaniel",
+    "milestone": "M1 Spec",
+    "labels": [
+      "lead"
+    ],
+    "body": "**Owner:** Nathaniel\n**Due:** Sun 6 Dec\n\n### What to do\nApprove both outlines, the wireframe and `docs/spec.md`. Formulas freeze.\n\n### Done when\nAll M1 issues closed.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Wed 9 Dec check-in",
+    "owner": "nathaniel",
+    "milestone": "M2 Prototype",
+    "labels": [
+      "lead"
+    ],
+    "body": "**Owner:** Nathaniel\n**Due:** Wed 9 Dec\n\n### What to do\n20 minutes: skeletons and backtest progress.\n\n### Done when\nNotes posted on this issue.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Thu 17 Dec freeze demo",
+    "owner": "nathaniel",
+    "milestone": "M3 Complete",
+    "labels": [
+      "lead"
+    ],
+    "body": "**Owner:** Nathaniel\n**Due:** Thu 17 Dec\n\n### What to do\nEveryone shows their piece working. Only fixes and writing after this.\n\n### Done when\nDemo done, stretch ideas decided.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Review against definition of done",
+    "owner": "nathaniel",
+    "milestone": "M4 Submitted",
+    "labels": [
+      "lead"
+    ],
+    "body": "**Owner:** Nathaniel\n**Due:** Tue 22 Dec\n\n### What to do\nCheck everything against the definition of done in the team plan. Message members by 22 Dec for anything only they can fix.\n\n### Done when\nReview issues logged.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Final edit and summary",
+    "owner": "nathaniel",
+    "milestone": "M4 Submitted",
+    "labels": [
+      "lead",
+      "research"
+    ],
+    "body": "**Owner:** Nathaniel\n**Due:** Sun 27 Dec\n\n### What to do\nEdit the note into one voice and write the summary at the top.\n\n### Done when\nNote final.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Final exports and submission",
+    "owner": "nathaniel",
+    "milestone": "M4 Submitted",
+    "labels": [
+      "lead"
+    ],
+    "body": "**Owner:** Nathaniel\n**Due:** Wed 30 Dec\n\n### What to do\nNote PDF, live app link, usage guide, repo tagged v1.0. Submit.\n\n### Done when\nSubmitted.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Presentation notes (Minzhe)",
+    "owner": "minzhe",
+    "milestone": "M3 Complete",
+    "labels": [
+      "docs"
+    ],
+    "body": "**Owner:** Minzhe\n**Due:** Sun 20 Dec\n\n### What to do\n3 bullets and 1 visual for your part in `presentation/minzhe.md`.\n\n### Done when\nFile merged.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Presentation notes (Renee)",
+    "owner": "renee",
+    "milestone": "M3 Complete",
+    "labels": [
+      "docs"
+    ],
+    "body": "**Owner:** Renee\n**Due:** Sun 20 Dec\n\n### What to do\n3 bullets and 1 visual for your part in `presentation/renee.md`.\n\n### Done when\nFile merged.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Presentation notes (Kabir)",
+    "owner": "kabir",
+    "milestone": "M3 Complete",
+    "labels": [
+      "docs"
+    ],
+    "body": "**Owner:** Kabir\n**Due:** Sun 20 Dec\n\n### What to do\n3 bullets and 1 visual for your part in `presentation/kabir.md`.\n\n### Done when\nFile merged.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Presentation notes (Alger)",
+    "owner": "alger",
+    "milestone": "M3 Complete",
+    "labels": [
+      "docs"
+    ],
+    "body": "**Owner:** Alger\n**Due:** Sun 20 Dec\n\n### What to do\n3 bullets and 1 visual for your part in `presentation/alger.md`.\n\n### Done when\nFile merged.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "Presentation notes (Tasty)",
+    "owner": "tasty",
+    "milestone": "M3 Complete",
+    "labels": [
+      "docs"
+    ],
+    "body": "**Owner:** Tasty\n**Due:** Sun 20 Dec\n\n### What to do\n3 bullets and 1 visual for your part in `presentation/tasty.md`.\n\n### Done when\nFile merged.\n\nSee the team plan and `docs/spec.md` for details."
+  }
+]

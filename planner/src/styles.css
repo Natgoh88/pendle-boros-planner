@@ -1,0 +1,72 @@
+:root {
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  line-height: 1.5;
+  color: #1c1c1c;
+  background: #fafaf8;
+}
+
+body {
+  margin: 0;
+}
+
+.banner {
+  background: #fff4d6;
+  border-bottom: 1px solid #e8d9a8;
+  padding: 0.5rem 1rem;
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+main {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+}
+
+.lead {
+  color: #555;
+  max-width: 60ch;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.card {
+  background: #fff;
+  border: 1px solid #e2e2dc;
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.card h2 {
+  font-size: 1.05rem;
+  margin: 0 0 0.25rem;
+}
+
+.placeholder p {
+  color: #777;
+  margin: 0;
+}
+
+footer {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 1rem;
+  color: #777;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 700px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}

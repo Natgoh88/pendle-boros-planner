@@ -1,0 +1,5 @@
+id,title,url,publisher,date_published,date_accessed,claim_supported,source_type,conflict_note
+S1,Boros Chapter 4: Settlement,https://docs.pendle.finance/boros-academy/the-basics/chapter-4-settlement,Pendle,,2026-11-28,Long YU pays fixed and receives underlying; short YU the reverse; settlement intervals,official docs,Issuer's own docs
+S2,Boros Fees,https://docs.pendle.finance/boros-docs/boros-systems/fees,Pendle,,2026-11-28,Taker and settlement fee formulas,official docs,Issuer's own docs
+S3,Boros Margin and Liquidations,https://docs.pendle.finance/boros-docs/boros-systems/margin-and-liquidations,Pendle,,2026-11-28,IM and MM formulas; rate and time floors; liquidation penalty,official docs,Issuer's own docs
+S4,Boros Historical Data,https://docs.pendle.finance/boros-dev/Backend/historical-data,Pendle,,2026-11-28,Historical export format and fields,official docs,Issuer's own docs

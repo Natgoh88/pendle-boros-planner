@@ -1,0 +1,25 @@
+# Node
+node_modules/
+planner/dist/
+*.log
+
+# Python
+__pycache__/
+.venv/
+.ipynb_checkpoints/
+
+# Raw Boros exports are downloaded by analysis/download.py, never committed
+analysis/data/raw/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Secrets, just in case
+.env
+.env.*
+
+# Claude Code personal settings
+.claude/settings.local.json
