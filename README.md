@@ -26,7 +26,8 @@ Live planner: `https://<owner>.github.io/pendle-boros-planner/` (goes live after
 
 | Date | Milestone |
 | --- | --- |
-| Tue 1 Dec | Kickoff call |
+| Tue 1 Dec | Kickoff by message (no call): reply with your details |
+| Thu 3 Dec | Everyone's first PR merged |
 | Sun 6 Dec | M1 Spec: outlines, wireframe and formulas locked |
 | Wed 9 Dec | Research section skeletons reviewed |
 | Sun 13 Dec | M2 Prototype, plus the data snapshot |

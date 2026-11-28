@@ -1,5 +1,50 @@
 [
   {
+    "title": "First PR: create presentation/minzhe.md (Minzhe)",
+    "owner": "minzhe",
+    "milestone": "M1 Spec",
+    "labels": [
+      "research"
+    ],
+    "body": "**Owner:** Minzhe\n**Due:** Thu 3 Dec\n\n### What to do\nThis replaces the live GitHub walkthrough. Follow `CONTRIBUTING.md`, \"Your first PR\": make a branch `minzhe/first-pr`, create `presentation/minzhe.md` with your name and role on the first line, open a PR with `Closes` and this issue number, and ask your review partner to approve it.\n\n### Done when\nPR merged.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "First PR: create presentation/renee.md (Renee)",
+    "owner": "renee",
+    "milestone": "M1 Spec",
+    "labels": [
+      "research"
+    ],
+    "body": "**Owner:** Renee\n**Due:** Thu 3 Dec\n\n### What to do\nThis replaces the live GitHub walkthrough. Follow `CONTRIBUTING.md`, \"Your first PR\": make a branch `renee/first-pr`, create `presentation/renee.md` with your name and role on the first line, open a PR with `Closes` and this issue number, and ask your review partner to approve it.\n\n### Done when\nPR merged.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "First PR: create presentation/kabir.md (Kabir)",
+    "owner": "kabir",
+    "milestone": "M1 Spec",
+    "labels": [
+      "build"
+    ],
+    "body": "**Owner:** Kabir\n**Due:** Thu 3 Dec\n\n### What to do\nThis replaces the live GitHub walkthrough. Follow `CONTRIBUTING.md`, \"Your first PR\": make a branch `kabir/first-pr`, create `presentation/kabir.md` with your name and role on the first line, open a PR with `Closes` and this issue number, and ask your review partner to approve it.\n\n### Done when\nPR merged.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "First PR: create presentation/alger.md (Alger)",
+    "owner": "alger",
+    "milestone": "M1 Spec",
+    "labels": [
+      "build"
+    ],
+    "body": "**Owner:** Alger\n**Due:** Thu 3 Dec\n\n### What to do\nThis replaces the live GitHub walkthrough. Follow `CONTRIBUTING.md`, \"Your first PR\": make a branch `alger/first-pr`, create `presentation/alger.md` with your name and role on the first line, open a PR with `Closes` and this issue number, and ask your review partner to approve it.\n\n### Done when\nPR merged.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
+    "title": "First PR: create presentation/tasty.md (Tasty)",
+    "owner": "tasty",
+    "milestone": "M1 Spec",
+    "labels": [
+      "data"
+    ],
+    "body": "**Owner:** Tasty\n**Due:** Thu 3 Dec\n\n### What to do\nThis replaces the live GitHub walkthrough. Follow `CONTRIBUTING.md`, \"Your first PR\": make a branch `tasty/first-pr`, create `presentation/tasty.md` with your name and role on the first line, open a PR with `Closes` and this issue number, and ask your review partner to approve it.\n\n### Done when\nPR merged.\n\nSee the team plan and `docs/spec.md` for details."
+  },
+  {
     "title": "Part A outline",
     "owner": "minzhe",
     "milestone": "M1 Spec",
@@ -25,7 +70,7 @@
       "research",
       "data"
     ],
-    "body": "**Owner:** Minzhe\n**Due:** Sun 6 Dec\n\n### What to do\nPick one live PT market. Record price, maturity and implied APY with the date and time pulled.\n\n### Done when\nMarket details in `research/outline.md`.\n\nSee the team plan and `docs/spec.md` for details."
+    "body": "**Owner:** Minzhe\n**Due:** Sun 6 Dec\n\n### What to do\nRule (decided, no need to agree it): the ETH liquid staking or restaking PT on Ethereum (for example wstETH or weETH) with the largest TVL that matures after 31 Dec 2026. That keeps Part A and Part B about the same asset. Record price, maturity and implied APY with the date and time pulled. Post the pick in the group chat.\n\n### Done when\nMarket details in `research/outline.md`.\n\nSee the team plan and `docs/spec.md` for details."
   },
   {
     "title": "Part A section skeleton",
@@ -110,13 +155,13 @@
     "body": "**Owner:** Renee\n**Due:** Sun 6 Dec\n\n### What to do\nDocs pages on YU, settlement, fees and margin, the historical data page, DefiLlama, and at least one critical take.\n\n### Done when\n8+ rows in `research/source_ledger.csv`.\n\nSee the team plan and `docs/spec.md` for details."
   },
   {
-    "title": "Agree the hedger persona with Tasty",
+    "title": "Write up the hedger persona",
     "owner": "renee",
     "milestone": "M1 Spec",
     "labels": [
       "research"
     ],
-    "body": "**Owner:** Renee\n**Due:** Sun 6 Dec\n\n### What to do\nOne persona used by the note, the planner and the backtest.\n\n### Done when\nPersona written in `research/outline.md`.\n\nSee the team plan and `docs/spec.md` for details."
+    "body": "**Owner:** Renee\n**Due:** Sun 6 Dec\n\n### What to do\nThe persona is decided: Alex, a basis trader who is long 10 ETH spot and short 10 ETH of the ETHUSDT perp on Binance, collecting funding, and worried funding will fall, so shorts YU on Boros. Write it into `research/outline.md` in a few lines. The note, the planner and the backtest all use Alex.\n\n### Done when\nPersona in `research/outline.md`.\n\nSee the team plan and `docs/spec.md` for details."
   },
   {
     "title": "Part B section skeleton",
@@ -365,13 +410,13 @@
     "body": "**Owner:** Tasty\n**Due:** Sun 6 Dec\n\n### What to do\nGet the exports into `analysis/data/raw/` (see `analysis/download.py`) and list every matured market in `analysis/markets.csv`.\n\n### Done when\n`python download.py --check` shows records for every folder.\n\nSee the team plan and `docs/spec.md` for details."
   },
   {
-    "title": "Agree persona and running market with Renee",
+    "title": "Confirm the Boros running example market",
     "owner": "tasty",
     "milestone": "M1 Spec",
     "labels": [
       "data"
     ],
-    "body": "**Owner:** Tasty\n**Due:** Sun 6 Dec\n\n### What to do\nSame persona and market across the note, planner and backtest.\n\n### Done when\nWritten in `research/outline.md`.\n\nSee the team plan and `docs/spec.md` for details."
+    "body": "**Owner:** Tasty\n**Due:** Sun 6 Dec\n\n### What to do\nThe market is decided: YU-ETHUSDT-Binance, using the maturity closest to 60 days out on 13 Dec. Check it is listed on Boros. If it isn't, use the ETH market with the most open interest and post the swap in the group chat.\n\n### Done when\nMarket name, venue and maturity in `research/outline.md`.\n\nSee the team plan and `docs/spec.md` for details."
   },
   {
     "title": "Backtest v1",
@@ -473,22 +518,22 @@
     "body": "**Owner:** Nathaniel\n**Due:** Sun 6 Dec\n\n### What to do\nApprove both outlines, the wireframe and `docs/spec.md`. Formulas freeze.\n\n### Done when\nAll M1 issues closed.\n\nSee the team plan and `docs/spec.md` for details."
   },
   {
-    "title": "Wed 9 Dec check-in",
+    "title": "Wed 9 Dec written check-in",
     "owner": "nathaniel",
     "milestone": "M2 Prototype",
     "labels": [
       "lead"
     ],
-    "body": "**Owner:** Nathaniel\n**Due:** Wed 9 Dec\n\n### What to do\n20 minutes: skeletons and backtest progress.\n\n### Done when\nNotes posted on this issue.\n\nSee the team plan and `docs/spec.md` for details."
+    "body": "**Owner:** Nathaniel\n**Due:** Thu 10 Dec\n\n### What to do\nNo call. Minzhe and Renee push skeleton PRs by Wed 9 Dec 9pm, Tasty comments backtest progress on this issue. Reply in writing on each by Thu 10 Dec. Read for direction, not polish.\n\n### Done when\nEvery skeleton PR has a review comment.\n\nSee the team plan and `docs/spec.md` for details."
   },
   {
-    "title": "Thu 17 Dec freeze demo",
+    "title": "Thu 17 Dec written freeze check",
     "owner": "nathaniel",
     "milestone": "M3 Complete",
     "labels": [
       "lead"
     ],
-    "body": "**Owner:** Nathaniel\n**Due:** Thu 17 Dec\n\n### What to do\nEveryone shows their piece working. Only fixes and writing after this.\n\n### Done when\nDemo done, stretch ideas decided.\n\nSee the team plan and `docs/spec.md` for details."
+    "body": "**Owner:** Nathaniel\n**Due:** Fri 18 Dec\n\n### What to do\nNo call. By Thu 17 Dec 9pm everyone posts in the group chat a screenshot or a recording under 1 minute of their piece working, plus the PR link. Only fixes and writing after this. Stretch ideas (live Boros data, more markets) are dropped unless every check is green.\n\n### Done when\nEveryone has posted, stretch ideas decided by Fri 18 Dec.\n\nSee the team plan and `docs/spec.md` for details."
   },
   {
     "title": "Review against definition of done",

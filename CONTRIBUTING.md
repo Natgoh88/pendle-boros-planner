@@ -11,6 +11,19 @@ Short version: one issue, one branch, one small pull request, reviewed within 24
    - **Command line:** `git clone https://github.com/<owner>/pendle-boros-planner.git`
 3. Developers: install Node 22 LTS, then `cd planner && npm ci && npm test` to check everything runs.
 
+## Your first PR (by Thu 3 Dec)
+
+We don't have a kickoff call, so this is the walkthrough. It's an issue assigned to you called "First PR".
+
+1. On the repo page, press `.` to open github.dev (or use GitHub Desktop).
+2. Click the branch name at the bottom left, choose *Create new branch*, name it `yourname/first-pr`.
+3. Create `presentation/yourname.md` with one line: your name and role.
+4. Open Source Control (left sidebar), write a commit message like `Add my presentation notes file`, then commit and push (*Publish Branch*).
+5. On github.com, click *Compare & pull request*. Fill in the template and write `Closes #<issue number>`.
+6. Ask your review partner to approve it. I'll merge it.
+
+If anything breaks, post a screenshot in the group chat.
+
 ## The loop for every task
 
 1. **Pick your issue** on the project board and move it to *In progress*.
