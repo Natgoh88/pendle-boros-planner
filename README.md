@@ -35,7 +35,7 @@ Live planner: `https://<owner>.github.io/pendle-boros-planner/` (goes live after
 | **Sun 20 Dec** | **M3 Complete: members done** |
 | Wed 30 Dec | M4 Submitted |
 
-The full plan lives in our team plan doc. `CONTRIBUTING.md` covers how we work in this repo.
+The full plan lives in our team plan doc. `CONTRIBUTING.md` covers how we work in this repo. Using Claude? Start with `docs/claude-starters.md`.
 
 ## Repo layout
 
@@ -47,7 +47,7 @@ planner/         the web app (Vite + React)
 docs/            spec, wireframe, worked example, calculation sheet, usage guide, limitations
 presentation/    one notes file per person for the January presentation
 scripts/         one-off setup script for GitHub (lead only)
-CLAUDE.md        context for Claude Code sessions
+CLAUDE.md        context for Claude Code sessions (every member)
 .claude/skills/  /review-pr and /team-status for the lead
 ```
 

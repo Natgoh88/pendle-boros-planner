@@ -24,6 +24,10 @@ We don't have a kickoff call, so this is the walkthrough. It's an issue assigned
 
 If anything breaks, post a screenshot in the group chat.
 
+## Using Claude
+
+If you use Claude, paste your role's starter prompt from `docs/claude-starters.md` first. It sets Claude up to help you learn and check your part, not write it for you.
+
 ## The loop for every task
 
 1. **Pick your issue** on the project board and move it to *In progress*.
