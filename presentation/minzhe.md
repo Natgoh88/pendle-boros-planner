@@ -1,1 +1,1 @@
-Lim Minzhe — Research Part B (Boros)
+Lim Minzhe — Research Part A (Boros)
