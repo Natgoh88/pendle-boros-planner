@@ -1,9 +1,9 @@
 # Filled in by scripts/setup_github.py from scripts/team.json. Order matters: the last match wins.
-*                       @{{nathaniel}}
-/research/              @{{nathaniel}} @{{minzhe}} @{{renee}}
-/planner/src/engine/    @{{nathaniel}} @{{kabir}} @{{tasty}}
-/planner/src/components/ @{{nathaniel}} @{{alger}}
-/planner/src/scenarios/ @{{nathaniel}} @{{tasty}} @{{kabir}}
-/analysis/              @{{nathaniel}} @{{tasty}}
-/docs/spec.md           @{{nathaniel}} @{{kabir}} @{{tasty}}
-/.github/               @{{nathaniel}}
+*                       @Natgoh88
+/research/              @Natgoh88 @blackduff32 @Reucci
+/planner/src/engine/    @Natgoh88 @kabirbasu2103-ctrl @Tasty-Salmon
+/planner/src/components/ @Natgoh88 @algeryu20
+/planner/src/scenarios/ @Natgoh88 @Tasty-Salmon @kabirbasu2103-ctrl
+/analysis/              @Natgoh88 @Tasty-Salmon
+/docs/spec.md           @Natgoh88 @kabirbasu2103-ctrl @Tasty-Salmon
+/.github/               @Natgoh88
