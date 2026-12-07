@@ -14,12 +14,12 @@ Kabir: in week 1, check each formula below against the linked docs page and fill
 | --- | --- | --- | --- | --- | --- |
 | Side | `side` | `"long"` or `"short"` | short | User | Matches. Long YU pays fixed and receives floating, short YU pays floating and receives fixed. [S1] |
 | Notional | `N` | YU (1 YU = funding on 1 unit of collateral, e.g. 1 ETH) | 10 | User | Matches. 1 YU = the floating rate earned on 1 unit of collateral [S4] |
-| Entry implied APR (fixed rate) | `rFix` | decimal per year | 0.06 | Market page, 13 Dec snapshot | |
-| Mark rate now | `rMark` | decimal per year | 0.06 at entry | Market page. Boros margins on this TWAP, not the last trade [S5] | Matches. Mark rate = TWAP of recent trade rates over a rolling window, typically 5 minutes (subject to change). Used for margining and liquidations [S5] |
-| Underlying APR | `rFloat` | decimal per year, single value or array per period | per scenario | Scenario preset or historical file | |
+| Entry implied APR (fixed rate) | `rFix` | decimal per year | 0.06 | Market page, 13 Dec snapshot | Matches. Entry implied APR is the fixed rate paid by the long. [S1]|
+| Mark rate now | `rMark` | decimal per year | 0.06 at entry | Market page. Boros margins on this TWAP, not the last trade [S3] | |
+| Underlying APR | `rFloat` | decimal per year, single value or array per period | per scenario | Scenario preset or historical file | Matches. Underlying APR is the funding rate of the perp's underlying asset. [S4] |
 | Days to maturity at entry | `T` | days | 60 | Market page | |
 | Days to maturity now | `TRem` | days | 59 | Derived | |
-| Settlement interval | `h` | hours | 8 (Binance), 1 (Hyperliquid) | [S1] | |
+| Settlement interval | `h` | hours | 8 (Binance), 1 (Hyperliquid) | [S1] | Matches. [S1] |
 | Collateral posted | `C` | collateral units | 1 | User | |
 | Initial margin factor | `fIM` | number | 1.5 (made up) | Market info | |
 | Maintenance margin factor | `fMM` | number | 0.66 × fIM | Glossary and market info | |
@@ -120,7 +120,7 @@ Alex is long 10 ETH spot and short 10 ETH of the ETHUSDT perp on Binance, collec
 | Posted 1 ETH | 1 - 0.16164 = 0.83836 | safe; liquidation at about 34.1% |
 | Posted 0.3 ETH | 0.3 - 0.16164 = 0.13836 | liquidated; liquidation at about 12.3% |
 
-Docs cross-check: 1,000 YU with 60 days to maturity has a rate sensitivity of about 1.64 ETH per 1 point. [S3]
+Docs cross-check: 1,000 YU with 60 days to maturity has a rate sensitivity of about 1.64 ETH per 1 point. [S1]
 
 ## Sources
 
@@ -128,4 +128,3 @@ Docs cross-check: 1,000 YU with 60 days to maturity has a rate sensitivity of ab
 - [S2] [Boros Fees](https://docs.pendle.finance/boros-docs/boros-systems/fees)
 - [S3] [Boros Margin and Liquidations](https://docs.pendle.finance/boros-docs/boros-systems/margin-and-liquidations)
 - [S4] [Boros Glossary](https://docs.pendle.finance/boros-docs/about-boros/glossary)
-- [S5] [Boros Order Book: Mark Rate](https://docs.pendle.finance/boros-docs/boros-systems/orderbook#mark-rate)
