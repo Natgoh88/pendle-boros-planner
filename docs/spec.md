@@ -10,25 +10,28 @@ Kabir: in week 1, check each formula below against the linked docs page and fill
 
 ## Inputs
 
+Checked 7 Dec 2026. **Matches**: the docs say this. **Partly matches**: the docs support part of it and the rest is explained. **Note**: matches, with something the engine has to handle. **User** or **Derived**: an input or a calculated value, no doc needed.
+
 | Input | Symbol | Unit | Example | Source | Checked |
 | --- | --- | --- | --- | --- | --- |
-| Side | `side` | `"long"` or `"short"` | short | User | Matches. Long YU pays fixed and receives floating, short YU pays floating and receives fixed. [S1] |
-| Notional | `N` | YU (1 YU = funding on 1 unit of collateral, e.g. 1 ETH) | 10 | User | Matches. 1 YU = the floating rate earned on 1 unit of collateral [S4] |
-| Entry implied APR (fixed rate) | `rFix` | decimal per year | 0.06 | Market page, 13 Dec snapshot | Matches. Entry implied APR is the fixed rate paid by the long. [S1]|
-| Mark rate now | `rMark` | decimal per year | 0.06 at entry | Market page. Boros margins on this TWAP, not the last trade [S3] | |
-| Underlying APR | `rFloat` | decimal per year, single value or array per period | per scenario | Scenario preset or historical file | Matches. Underlying APR is the funding rate of the perp's underlying asset. [S4] |
-| Days to maturity at entry | `T` | days | 60 | Market page | |
-| Days to maturity now | `TRem` | days | 59 | Derived | |
-| Settlement interval | `h` | hours | 8 (Binance), 1 (Hyperliquid) | [S1] | Matches. [S1] |
-| Collateral posted | `C` | collateral units | 1 | User | |
-| Initial margin factor | `fIM` | number | 1.5 (made up) | Market info | |
-| Maintenance margin factor | `fMM` | number | 0.66 × fIM | Glossary and market info | |
-| Rate floor | `rFloor` | decimal per year | 0.08 | Market info [S3] | |
-| Time floor | `tFloor` | days | 7 | Market info [S3] | |
-| Daily volatility | `sigmaD` | decimal per day | from history | 7-day average of daily implied APR range [S3] | |
-| Taker fee rate | `fT` | decimal per year | 0.0005 | Market info [S2] | |
-| Settlement fee rate | `fS` | decimal per year | 0.002 | Market info [S2] | |
-| Entrance fee | `E` | collateral units | 0.00027 | [S2] | |
+| Side | `side` | `"long"` or `"short"` | short | User | Matches. Long YU pays fixed and receives floating, short YU pays floating and receives fixed [S1]. |
+| Notional | `N` | YU (1 YU = funding on 1 unit of collateral, e.g. 1 ETH) | 10 | User | Matches. 1 YU = the floating rate earned on 1 unit of collateral [S4]. |
+| Entry implied APR (fixed rate) | `rFix` | decimal per year | 0.06 | Market page, 13 Dec snapshot | Matches. Entry implied APR is the fixed rate paid by the long [S1]. |
+| Mark rate now | `rMark` | decimal per year | 0.06 at entry | Market page. Boros margins on this TWAP, not the last trade [S5] | Matches. Mark rate = TWAP of recent trade rates over a rolling window, typically 5 minutes (subject to change) [S5]. Used for margining and liquidations [S5]. |
+| Underlying APR | `rFloat` | decimal per year, single value or array per period | per scenario | Scenario preset or historical file | Matches. Underlying APR is the perp's funding rate [S1]. |
+| Days to maturity at entry | `T` | days | 60 | Market page | User. Taken from the market page or entered by the user. No doc needed. |
+| Days to maturity now | `TRem` | days | 59 | Derived | Derived. No doc needed. |
+| Settlement interval | `h` | hours | 8 (Binance), 1 (Hyperliquid) | [S1] | Matches [S1]. |
+| Collateral balance | `C` | collateral units | 1 | User | Note. In net balance (C + unrealised PnL), C is the current collateral balance, not the amount first posted. Settlement cash and fees change it over time [S2, S3]. The worked example ignores one day of fees (about 0.00114 ETH), which doesn't change its rounded answers. |
+| Initial margin factor | `fIM` | number | 1.5 (made up) | Market info | Formula term matches. Collateral required to initially open a position. Locked, cannot be used to back other positions [S3]. |
+| Maintenance margin factor | `fMM` | number | 0.66 × fIM | Glossary and market info, 0.66 x fIM [S4] | Formula term matches. Position can be liquidated when net balance falls below maintenance margin [S3]. |
+| Rate floor | `rFloor` | decimal per year | 0.08 | Market info [S3] | Matches [S3]. |
+| Time floor | `tFloor` | days | 7 | Market info [S3] | Matches [S3]. |
+| Daily volatility | `sigmaD` | decimal per day | from history | 7-day average of daily implied APR range [S3] | Matches [S3]. |
+| Taker fee rate | `fT` | decimal per year | 0.0005 | Market info [S2] | Matches [S2]. |
+| Settlement fee rate | `fS` | decimal per year | 0.002 | Market info [S2] | Matches [S2]. |
+| Entrance fee | `E` | collateral units | 0.00027 | [S2] | Matches. About $1, in the market's base asset, charged once per market [S2]. |
+| Liquidation fee rate | `fL` | decimal per year (assumed) | TODO | Market info, 13 Dec snapshot [S2] | Partly matches. Protocol fee on the liquidated position size, on top of the liquidation penalty. Scales with size and time to maturity, but no rate or formula given, so the unit assumes the taker fee's shape [S2]. Tasty takes the value from the market info panel in the 13 Dec snapshot. If it isn't shown there, it stays TODO and the planner says the fee is left out. |
 
 Example fee rates, floors and factors are the docs' examples or made up. Tasty replaces them with our market's real values in the 13 Dec snapshot.
 
@@ -128,3 +131,4 @@ Docs cross-check: 1,000 YU with 60 days to maturity has a rate sensitivity of ab
 - [S2] [Boros Fees](https://docs.pendle.finance/boros-docs/boros-systems/fees)
 - [S3] [Boros Margin and Liquidations](https://docs.pendle.finance/boros-docs/boros-systems/margin-and-liquidations)
 - [S4] [Boros Glossary](https://docs.pendle.finance/boros-docs/about-boros/glossary)
+- [S5] [Boros Order Book: Mark Rate](https://docs.pendle.finance/boros-docs/boros-systems/orderbook#mark-rate)
