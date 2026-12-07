@@ -23,8 +23,8 @@ Checked 7 Dec 2026. **Matches**: the docs say this. **Partly matches**: the docs
 | Days to maturity now | `TRem` | days | 59 | Derived | Derived. No doc needed. |
 | Settlement interval | `h` | hours | 8 (Binance), 1 (Hyperliquid) | [S1] | Matches [S1]. |
 | Collateral balance | `C` | collateral units | 1 | User | Note. In net balance (C + unrealised PnL), C is the current collateral balance, not the amount first posted. Settlement cash and fees change it over time [S2, S3]. The worked example ignores one day of fees (about 0.00114 ETH), which doesn't change its rounded answers. |
-| Initial margin factor | `fIM` | number | 1.5 (made up) | Market info | Formula term matches. Collateral required to initially open a position. Locked, cannot be used to back other positions [S3]. |
-| Maintenance margin factor | `fMM` | number | 0.66 × fIM | Glossary and market info, 0.66 x fIM [S4] | Formula term matches. Position can be liquidated when net balance falls below maintenance margin [S3]. |
+| Initial margin factor | `fIM` | number | 1.5 (made up) | Market info | Matches. The factor is a term in the [S3] formula. 1.5 is made up, and the real value comes from the 13 Dec snapshot. Initial margin is the collateral required to open a position, and once used it is locked and cannot back other positions [S3]. |
+| Maintenance margin factor | `fMM` | number | 0.66 × fIM | Glossary [S4] and market info | Matches. fMM is 66% of fIM [S4]. A position can be liquidated when net balance falls below maintenance margin [S3]. |
 | Rate floor | `rFloor` | decimal per year | 0.08 | Market info [S3] | Matches [S3]. |
 | Time floor | `tFloor` | days | 7 | Market info [S3] | Matches [S3]. |
 | Daily volatility | `sigmaD` | decimal per day | from history | 7-day average of daily implied APR range [S3] | Matches [S3]. |
@@ -51,11 +51,15 @@ Example fee rates, floors and factors are the docs' examples or made up. Tasty r
 n = \frac{24T}{h} \qquad \text{payment}_i = N \, (r_{float,i} - r_{fix}) \, \frac{h}{8760}
 ```
 
+Checked: Partly matches. The payment matches [S1] in substance: long receives floating and pays fixed, short the reverse, and the difference is scaled to the interval. S1 doesn't give the h/8760 factor, but [S2] uses the same scaling for its per-period settlement fee. rFloat,i is the exchange's funding rate for that interval, Binance for our market [S1]. n = 24T/h is ours and assumes T is a whole number of intervals. The docs don't cover part periods.
+
 **Fees** [S2]. The taker fee scales with time to maturity. The settlement fee is charged every period, on both sides.
 
 ```math
 \text{taker} = N f_t \frac{T}{365} \qquad \text{settlement fees} = N f_s \frac{T}{365}
 ```
+
+Checked: Matches [S2]. Both of S2's examples reproduce (0.05% × 90/365 ≈ 0.012% and 0.2% × 8/8760 ≈ 0.000183%). Assumes Alex opens with a market order, holds to maturity and gets no referral discount. The settlement fee total equals the per-period sum only when n is whole, the same assumption as the settlement count above.
 
 **Hedger's effective fixed rate, held to maturity** (short perp collecting funding, plus short YU). Funding on the perp cancels the floating leg, assuming the hedger's venue pays the same rate the oracle reads.
 
@@ -63,19 +67,27 @@ n = \frac{24T}{h} \qquad \text{payment}_i = N \, (r_{float,i} - r_{fix}) \, \fra
 r_{eff} \approx r_{fix} - f_t - f_s - \frac{365 \, E}{N T}
 ```
 
-**Rate sensitivity, typical daily swing, unrealised P&L (long; flip the sign for short)** [S3]
+Checked: Ours. Not in the docs, derived from the settlement payment [S1] and the fees [S2]. The floating legs cancel, leaving net = N × T/365 × (rFix − fT − fS) − E. Dividing by N and multiplying by 365/T gives the formula above, and the worked example's 5.73% reproduces. Assumptions: the perp pays the same rate the oracle reads, the position is held to maturity with no liquidation on either venue, Alex opens with a market order, this is Alex's first trade in the market (E is charged once per market), and n is whole. Trading fees on the perp outside Boros are not included.
+
+**Rate sensitivity, typical daily swing, unrealised P&L (long; flip the sign for short)** [S1, S3, S4]
 
 ```math
 S = N \frac{T_{rem}}{365} \times 0.01 \qquad \text{dailyRange} = S \cdot \frac{\sigma_d}{0.01} \qquad \text{PnL}_{long} = N (r_{mark} - r_{fix}) \frac{T_{rem}}{365}
 ```
 
-**Margin** [S3]. Maintenance margin uses the same shape with `fMM`.
+Checked: S matches [S3], and the 1.64 cross-check [S1] and the worked example's 0.01644 reproduce. dailyRange matches [S3]. Dividing sigmaD by 0.01 converts a decimal into percentage points, which is our reading because the docs don't state the units. PnL partly matches: no source gives a formula, but it uses the mark rate [S4], moves with it [S3] and reproduces the 3.28 ETH example in [S1].
+
+**Margin** [S3]. Maintenance margin uses the same shape with `fMM` (66% of fIM [S4]).
 
 ```math
 IM = f_{IM} \, |N| \, \frac{\max(T_{rem}, t_{floor})}{365} \, \max(|r_{mark}|, r_{floor})
 ```
 
-**Liquidation.** A position can be liquidated once `C + PnL < MM`. Because MM grows as the mark rate moves against a short, there is no clean closed form. Solve for the liquidation mark rate numerically (bisection is fine). If liquidated, the penalty is 25% to 50% of MM, plus a protocol fee. [S3]
+Checked: Matches [S3]. fMM is 66% of fIM and the time unit is years [S4]. "Higher of the two floors" is read as both floors applying, matching the [S3] formula. [S4] gives a simplified formula with no time floor, so the spec follows [S3]. The worked example's 0.19726 and 0.25604 reproduce.
+
+**Liquidation.** A position can be liquidated once `C + PnL < MM`, where `C` is the current collateral balance [S3]. MM depends on the mark rate through the floors and |rMark|, so it changes as the mark rate moves against the position and the answer is piecewise. Solve numerically (bisection is fine). A liquidated position is closed at the mark rate. The penalty is 25% to 50% of MM [S3], plus a protocol fee [S2].
+
+Checked: Matches [S3]. The trigger is net balance (C + PnL) below MM. Above the floors the solve has a closed form, which reproduces the worked example's 34.1% and 12.3%. The penalty is k × MM, with k rising from 25% to 50% [S3]. The protocol fee only partly matches: [S2] describes it but gives no rate, so it is the fL input with its value TODO.
 
 ## Engine functions
 
@@ -124,6 +136,8 @@ Alex is long 10 ETH spot and short 10 ETH of the ETHUSDT perp on Binance, collec
 | Posted 0.3 ETH | 0.3 - 0.16164 = 0.13836 | liquidated; liquidation at about 12.3% |
 
 Docs cross-check: 1,000 YU with 60 days to maturity has a rate sensitivity of about 1.64 ETH per 1 point. [S1]
+
+Checked: Recomputed in a spreadsheet, every value matches to 5 d.p.
 
 ## Sources
 
