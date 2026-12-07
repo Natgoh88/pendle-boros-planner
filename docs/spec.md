@@ -12,10 +12,10 @@ Kabir: in week 1, check each formula below against the linked docs page and fill
 
 | Input | Symbol | Unit | Example | Source | Checked |
 | --- | --- | --- | --- | --- | --- |
-| Side | `side` | `"long"` or `"short"` | short | User | |
-| Notional | `N` | YU (1 YU = funding on 1 unit of collateral, e.g. 1 ETH) | 10 | User | |
+| Side | `side` | `"long"` or `"short"` | short | User | Matches. Long YU pays fixed and receives floating, short YU pays floating and receives fixed. [S1] |
+| Notional | `N` | YU (1 YU = funding on 1 unit of collateral, e.g. 1 ETH) | 10 | User | Matches. 1 YU = the floating rate earned on 1 unit of collateral [S4] |
 | Entry implied APR (fixed rate) | `rFix` | decimal per year | 0.06 | Market page, 13 Dec snapshot | |
-| Mark rate now | `rMark` | decimal per year | 0.06 at entry | Market page. Boros margins on this TWAP, not the last trade [S3] | |
+| Mark rate now | `rMark` | decimal per year | 0.06 at entry | Market page. Boros margins on this TWAP, not the last trade [S5] | Matches. Mark rate = TWAP of recent trade rates over a rolling window, typically 5 minutes (subject to change). Used for margining and liquidations [S5] |
 | Underlying APR | `rFloat` | decimal per year, single value or array per period | per scenario | Scenario preset or historical file | |
 | Days to maturity at entry | `T` | days | 60 | Market page | |
 | Days to maturity now | `TRem` | days | 59 | Derived | |
@@ -127,3 +127,5 @@ Docs cross-check: 1,000 YU with 60 days to maturity has a rate sensitivity of ab
 - [S1] [Boros Chapter 4: Settlement](https://docs.pendle.finance/boros-academy/the-basics/chapter-4-settlement)
 - [S2] [Boros Fees](https://docs.pendle.finance/boros-docs/boros-systems/fees)
 - [S3] [Boros Margin and Liquidations](https://docs.pendle.finance/boros-docs/boros-systems/margin-and-liquidations)
+- [S4] [Boros Glossary](https://docs.pendle.finance/boros-docs/about-boros/glossary)
+- [S5] [Boros Order Book: Mark Rate](https://docs.pendle.finance/boros-docs/boros-systems/orderbook#mark-rate)
