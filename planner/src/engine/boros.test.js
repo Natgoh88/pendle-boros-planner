@@ -26,6 +26,8 @@ describe("engine surface", () => {
 // Expected values come from the worked example in docs/spec.md (and later from Tasty's sheet).
 describe("worked example (docs/spec.md)", () => {
   it.todo("settlementCount(60, 8) is 180");
+  it.todo("fixedLeg for N=10, rFix=0.06, T=60 is 0.09863");
+  it.todo("netLockedIn for N=10, rFix=0.06, fT=0.0005, fS=0.002, E=0.00027, T=60 is 0.09425");
   it.todo("takerFee for N=10, fT=0.0005, T=60 is 0.00082");
   it.todo("settlementFees for N=10, fS=0.002, T=60 is 0.00329");
   it.todo("effectiveFixedRate is about 0.0573");
