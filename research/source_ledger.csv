@@ -3,3 +3,5 @@ S1,Boros Chapter 4: Settlement,https://docs.pendle.finance/boros-academy/the-bas
 S2,Boros Fees,https://docs.pendle.finance/boros-docs/boros-systems/fees,Pendle,,2026-11-28,Taker and settlement fee formulas,official docs,Issuer's own docs
 S3,Boros Margin and Liquidations,https://docs.pendle.finance/boros-docs/boros-systems/margin-and-liquidations,Pendle,,2026-11-28,IM and MM formulas; rate and time floors; liquidation penalty,official docs,Issuer's own docs
 S4,Boros Historical Data,https://docs.pendle.finance/boros-dev/Backend/historical-data,Pendle,,2026-11-28,Historical export format and fields,official docs,Issuer's own docs
+S15,Boros Glossary,https://docs.pendle.finance/boros-docs/about-boros/glossary,Pendle,,2026-12-07,1 YU = floating rate on 1 unit of collateral; mark rate used for margin and unrealised PnL; fMM is 66% of fIM,official docs,Issuer's own docs
+S16,Boros Order Book: Mark Rate,https://docs.pendle.finance/boros-docs/boros-systems/orderbook#mark-rate,Pendle,,2026-12-07,Mark rate is a TWAP of recent trade rates over a rolling window (typically 5 minutes); used for margining and liquidations,official docs,Issuer's own docs

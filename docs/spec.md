@@ -15,16 +15,16 @@ Checked 7 Dec 2026. **Matches**: the docs say this. **Partly matches**: the docs
 | Input | Symbol | Unit | Example | Source | Checked |
 | --- | --- | --- | --- | --- | --- |
 | Side | `side` | `"long"` or `"short"` | short | User | Matches. Long YU pays fixed and receives floating, short YU pays floating and receives fixed [S1]. |
-| Notional | `N` | YU (1 YU = funding on 1 unit of collateral, e.g. 1 ETH) | 10 | User | Matches. 1 YU = the floating rate earned on 1 unit of collateral [S4]. |
+| Notional | `N` | YU (1 YU = funding on 1 unit of collateral, e.g. 1 ETH) | 10 | User | Matches. 1 YU = the floating rate earned on 1 unit of collateral [S15]. |
 | Entry implied APR (fixed rate) | `rFix` | decimal per year | 0.06 | Market page, 13 Dec snapshot | Matches. Entry implied APR is the fixed rate paid by the long [S1]. |
-| Mark rate now | `rMark` | decimal per year | 0.06 at entry | Market page. Boros margins on this TWAP, not the last trade [S5] | Matches. Mark rate = TWAP of recent trade rates over a rolling window, typically 5 minutes (subject to change) [S5]. Used for margining and liquidations [S5]. |
+| Mark rate now | `rMark` | decimal per year | 0.06 at entry | Market page. Boros margins on this TWAP, not the last trade [S16] | Matches. Mark rate = TWAP of recent trade rates over a rolling window, typically 5 minutes (subject to change) [S16]. Used for margining and liquidations [S16]. |
 | Underlying APR | `rFloat` | decimal per year, single value or array per period | per scenario | Scenario preset or historical file | Matches. Underlying APR is the perp's funding rate [S1]. |
 | Days to maturity at entry | `T` | days | 60 | Market page | User. Taken from the market page or entered by the user. No doc needed. |
 | Days to maturity now | `TRem` | days | 59 | Derived | Derived. No doc needed. |
 | Settlement interval | `h` | hours | 8 (Binance), 1 (Hyperliquid) | [S1] | Matches [S1]. |
 | Collateral balance | `C` | collateral units | 1 | User | Note. In net balance (C + unrealised PnL), C is the current collateral balance, not the amount first posted. Settlement cash and fees change it over time [S2, S3]. The worked example ignores one day of fees (about 0.00114 ETH), which doesn't change its rounded answers. |
 | Initial margin factor | `fIM` | number | 1.5 (made up) | Market info | Matches. The factor is a term in the [S3] formula. 1.5 is made up, and the real value comes from the 13 Dec snapshot. Initial margin is the collateral required to open a position, and once used it is locked and cannot back other positions [S3]. |
-| Maintenance margin factor | `fMM` | number | 0.66 × fIM | Glossary [S4] and market info | Matches. fMM is 66% of fIM [S4]. A position can be liquidated when net balance falls below maintenance margin [S3]. |
+| Maintenance margin factor | `fMM` | number | 0.66 × fIM | Glossary [S15] and market info | Matches. fMM is 66% of fIM [S15]. A position can be liquidated when net balance falls below maintenance margin [S3]. |
 | Rate floor | `rFloor` | decimal per year | 0.08 | Market info [S3] | Matches [S3]. |
 | Time floor | `tFloor` | days | 7 | Market info [S3] | Matches [S3]. |
 | Daily volatility | `sigmaD` | decimal per day | from history | 7-day average of daily implied APR range [S3] | Matches [S3]. |
@@ -69,21 +69,21 @@ r_{eff} \approx r_{fix} - f_t - f_s - \frac{365 \, E}{N T}
 
 Checked: Ours. Not in the docs, derived from the settlement payment [S1] and the fees [S2]. The floating legs cancel, leaving net = N × T/365 × (rFix − fT − fS) − E. Dividing by N and multiplying by 365/T gives the formula above, and the worked example's 5.73% reproduces. Assumptions: the perp pays the same rate the oracle reads, the position is held to maturity with no liquidation on either venue, Alex opens with a market order, this is Alex's first trade in the market (E is charged once per market), and n is whole. Trading fees on the perp outside Boros are not included.
 
-**Rate sensitivity, typical daily swing, unrealised P&L (long; flip the sign for short)** [S1, S3, S4]
+**Rate sensitivity, typical daily swing, unrealised P&L (long; flip the sign for short)** [S1, S3, S15]
 
 ```math
 S = N \frac{T_{rem}}{365} \times 0.01 \qquad \text{dailyRange} = S \cdot \frac{\sigma_d}{0.01} \qquad \text{PnL}_{long} = N (r_{mark} - r_{fix}) \frac{T_{rem}}{365}
 ```
 
-Checked: S matches [S3], and the 1.64 cross-check [S1] and the worked example's 0.01644 reproduce. dailyRange matches [S3]. Dividing sigmaD by 0.01 converts a decimal into percentage points, which is our reading because the docs don't state the units. PnL partly matches: no source gives a formula, but it uses the mark rate [S4], moves with it [S3] and reproduces the 3.28 ETH example in [S1].
+Checked: S matches [S3], and the 1.64 cross-check [S1] and the worked example's 0.01644 reproduce. dailyRange matches [S3]. Dividing sigmaD by 0.01 converts a decimal into percentage points, which is our reading because the docs don't state the units. PnL partly matches: no source gives a formula, but it uses the mark rate [S15], moves with it [S3] and reproduces the 3.28 ETH example in [S1].
 
-**Margin** [S3]. Maintenance margin uses the same shape with `fMM` (66% of fIM [S4]).
+**Margin** [S3]. Maintenance margin uses the same shape with `fMM` (66% of fIM [S15]).
 
 ```math
 IM = f_{IM} \, |N| \, \frac{\max(T_{rem}, t_{floor})}{365} \, \max(|r_{mark}|, r_{floor})
 ```
 
-Checked: Matches [S3]. fMM is 66% of fIM and the time unit is years [S4]. "Higher of the two floors" is read as both floors applying, matching the [S3] formula. [S4] gives a simplified formula with no time floor, so the spec follows [S3]. The worked example's 0.19726 and 0.25604 reproduce.
+Checked: Matches [S3]. fMM is 66% of fIM and the time unit is years [S15]. "Higher of the two floors" is read as both floors applying, matching the [S3] formula. [S15] gives a simplified formula with no time floor, so the spec follows [S3]. The worked example's 0.19726 and 0.25604 reproduce.
 
 **Liquidation.** A position can be liquidated once `C + PnL < MM`, where `C` is the current collateral balance [S3]. MM depends on the mark rate through the floors and |rMark|, so it changes as the mark rate moves against the position and the answer is piecewise. Solve numerically (bisection is fine). A liquidated position is closed at the mark rate. The penalty is 25% to 50% of MM [S3], plus a protocol fee [S2].
 
@@ -144,5 +144,5 @@ Checked: Recomputed in a spreadsheet, every value matches to 5 d.p.
 - [S1] [Boros Chapter 4: Settlement](https://docs.pendle.finance/boros-academy/the-basics/chapter-4-settlement)
 - [S2] [Boros Fees](https://docs.pendle.finance/boros-docs/boros-systems/fees)
 - [S3] [Boros Margin and Liquidations](https://docs.pendle.finance/boros-docs/boros-systems/margin-and-liquidations)
-- [S4] [Boros Glossary](https://docs.pendle.finance/boros-docs/about-boros/glossary)
-- [S5] [Boros Order Book: Mark Rate](https://docs.pendle.finance/boros-docs/boros-systems/orderbook#mark-rate)
+- [S15] [Boros Glossary](https://docs.pendle.finance/boros-docs/about-boros/glossary)
+- [S16] [Boros Order Book: Mark Rate](https://docs.pendle.finance/boros-docs/boros-systems/orderbook#mark-rate)
