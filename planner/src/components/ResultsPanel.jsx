@@ -18,6 +18,10 @@ export default function ResultsPanel({ inputs = {}, engineResult = null }) {
       value: formatPercent(engineResult?.effectiveFixedRate),
     },
     {
+      label: "Net locked in",
+      value: formatCollateral(engineResult?.netLockedIn, unit),
+    },
+    {
       label: "Taker fee",
       value: formatCollateral(engineResult?.takerFee, unit),
     },
@@ -33,7 +37,7 @@ export default function ResultsPanel({ inputs = {}, engineResult = null }) {
 
   const exposureAndRisk = [
     {
-      label: "Rate sensitivity (per 1% move)",
+      label: "Rate sensitivity (per 1 percentage point)",
       value: formatCollateral(engineResult?.rateSensitivity, unit),
     },
     {
@@ -55,6 +59,14 @@ export default function ResultsPanel({ inputs = {}, engineResult = null }) {
     {
       label: "Liquidation implied APR",
       value: formatPercent(engineResult?.liquidationRate),
+    },
+    {
+      label: "Liquidation penalty",
+      value: formatCollateral(engineResult?.liquidationPenalty, unit),
+    },
+    {
+      label: "Liquidation fee",
+      value: formatCollateral(engineResult?.liquidationFee, unit),
     },
   ];
 
