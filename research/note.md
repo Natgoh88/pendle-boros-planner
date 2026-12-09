@@ -17,13 +17,22 @@ Keep each section concise. Every number needs a ledger id like [S12] or a calc s
 
 ### How PTs work
 
+Explain how Pendle separates yield-bearing assets into SY, PT and YT, allowing principal and future yield to be traded independently. [S5, S6, S7]
+
 <!-- Point to the mechanics diagram: research/diagram/mechanics.png -->
 
 ### What is fixed, and in what units
 
+Explain how the purchase discount, expected redemption value and remaining maturity determine the implied APY in the accounting asset, using PT-wstETH as the quantitative running example. [S5, S9, S14]
+
 ### Assumptions behind the fixed outcome
 
+Identify the conditions necessary for the implied yield to materialise, including holding until maturity, successful redemption without principal impairment and continued protocol functionality. [S5, S8, S10]
+
+
 ### Risks that remain
+
+Examine the remaining exposure to negative yield, underlying asset depreciation, smart contract vulnerabilities, interest rate movements, liquidity constraints and execution costs. [S8, S10, S11, S12, S13]
 
 ## Part B: What fixing a funding rate on Boros means (Renee)
 
