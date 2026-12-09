@@ -6,6 +6,8 @@ const SPEC_FUNCTIONS = [
   "settlementCount",
   "periodPayment",
   "totalSettlement",
+  "fixedLeg",
+  "netLockedIn",
   "takerFee",
   "settlementFees",
   "effectiveFixedRate",
@@ -14,6 +16,8 @@ const SPEC_FUNCTIONS = [
   "unrealisedPnl",
   "margin",
   "liquidationRate",
+  "liquidationPenalty",
+  "liquidationFee"
 ];
 
 describe("engine surface", () => {
