@@ -1,5 +1,6 @@
 import Banner from "./components/Banner.jsx";
 import Placeholder from "./components/Placeholder.jsx";
+import ResultsPanel from "./components/ResultsPanel.jsx";
 
 // Layout follows docs/wireframe.png once Alger commits it.
 export default function App() {
@@ -17,7 +18,7 @@ export default function App() {
 
         <div className="grid">
           <Placeholder title="Inputs" owner="Alger" due="13 Dec" />
-          <Placeholder title="Results" owner="Alger" due="13 Dec" />
+          <ResultsPanel engineResult={null} />
         </div>
         <Placeholder title="Scenario comparison" owner="Alger" due="13 Dec" />
         <Placeholder title="Cumulative P&L by scenario" owner="Alger" due="20 Dec" />
