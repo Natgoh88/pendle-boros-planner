@@ -17,7 +17,7 @@ const SPEC_FUNCTIONS = [
   "margin",
   "liquidationRate",
   "liquidationPenalty",
-  "liquidationFee"
+  "liquidationFee",
 ];
 
 describe("engine surface", () => {
