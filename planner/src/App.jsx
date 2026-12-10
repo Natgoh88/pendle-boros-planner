@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import Banner from "./components/Banner.jsx";
 import InputsForm from "./components/InputsForm.jsx";
 import Placeholder from "./components/Placeholder.jsx";
+import ScenarioComparison from "./components/ScenarioComparison.jsx";
 
 const NUMERIC_FIELDS = [
   "N",
@@ -129,7 +130,7 @@ export default function App() {
           <InputsForm inputs={inputs} onChange={handleChange} />
           <Placeholder title="Results" owner="Alger" due="13 Dec" data={engineResults} />
         </div>
-        <Placeholder title="Scenario comparison" owner="Alger" due="13 Dec" />
+        <ScenarioComparison inputs={numericInputs} />
         <Placeholder title="Cumulative P&L by scenario" owner="Alger" due="20 Dec" />
         <Placeholder title="Limitations" owner="Renee and Alger" due="20 Dec" />
       </main>
