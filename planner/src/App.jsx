@@ -25,7 +25,10 @@ const NUMERIC_FIELDS = [
 ];
 
 function toNumericInputs(rawInputs) {
-  const parsed = { side: rawInputs.side };
+  const parsed = {
+    side: rawInputs.side,
+    collateralUnit: rawInputs.collateralUnit || "ETH",
+  };
   for (const key of NUMERIC_FIELDS) {
     const val = rawInputs[key];
     if (val === "" || val === null || val === undefined) {
@@ -50,7 +53,7 @@ function callSafely(fn, arg) {
 }
 
 function buildResults(numericInputs) {
-  const { side, N, rFix, rMark, T, TRem, C, fIM, fMM, rFloor, tFloor, sigmaD, fT, fS, E, fL } =
+  const { side, N, rFix, rMark, T, TRem, C, fIM, fMM, rFloor, tFloor, sigmaD, fT, fS, E } =
     numericInputs;
 
   return {
@@ -62,6 +65,7 @@ function buildResults(numericInputs) {
       N,
       T,
     }),
+    netLockedIn: null,
     takerFee: callSafely(engine.takerFee, { N, fT, T }),
     settlementFees: callSafely(engine.settlementFees, { N, fS, T }),
     entranceFee: E,
@@ -100,33 +104,15 @@ function buildResults(numericInputs) {
       tFloor,
       rFloor,
     }),
-    fixedLeg: callSafely(engine.fixedLeg, { side, N, rFix, T }),
-    netLockedIn: callSafely(engine.netLockedIn, {
-      side,
-      N,
-      rFix,
-      fT,
-      fS,
-      E,
-      T,
-    }),
-    liquidationCost: callSafely(engine.liquidationCost, {
-      side,
-      N,
-      rFix,
-      C,
-      TRem,
-      fMM,
-      tFloor,
-      rFloor,
-      fL,
-    }),
+    liquidationPenalty: null,
+    liquidationFee: null,
   };
 }
 
 export default function App() {
   const [inputs, setInputs] = useState({
     side: "short",
+    collateralUnit: "ETH",
     N: 10,
     rFix: 0.06,
     rMark: 0.06,
