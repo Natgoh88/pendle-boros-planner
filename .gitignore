@@ -23,3 +23,10 @@ Thumbs.db
 
 # Claude Code personal settings
 .claude/settings.local.json
+
+# Personal tools
+floorplan/
+.ua/
+.pi/quiet-tools/
+Boros Planner Calculation Workbook (Draft).xlsx
+DEMO-VIEW.md
