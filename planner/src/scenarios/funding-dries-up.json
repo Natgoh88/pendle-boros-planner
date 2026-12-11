@@ -1,0 +1,29 @@
+{
+  "name": "Funding dries up",
+  "description": "Illustrative funding drops to 0% for the whole period. Simulated funds only.",
+  "asOf": null,
+  "status": "draft",
+  "dataKind": "illustrative",
+  "inputs": {
+    "side": "short",
+    "N": 10,
+    "rFix": 0.06,
+    "rFloat": 0,
+    "T": 60,
+    "h": 8,
+    "C": 1,
+    "fIM": 1.5,
+    "fMM": 0.99,
+    "rFloor": 0.08,
+    "tFloor": 7,
+    "fT": 0.0005,
+    "fS": 0.002,
+    "E": 0.00027
+  },
+  "expected": {
+    "totalSettlement": 0.09863,
+    "effectiveFixedRate": 0.0573
+  },
+  "assumptions": "The rounded effective fixed rate is for Alex's combined short perp and short YU hedge held to maturity, not the Boros-only return. It assumes matching perp and oracle funding, no liquidation on either venue, a market-order entry, the entrance fee charged once, and whole settlement intervals. Perp trading fees are excluded. No mark path or survival claim is provided.",
+  "source": "docs/spec.md, Worked example (illustrative inputs), inputs table, Scenarios, and Hedger's effective fixed rate assumptions. The 5.73% rate is the rounded worked-example value. totalSettlement 0.09863 is copied from planner/src/scenarios/README.md's Funding dries up example, not a verified calculation-sheet row. These are not market snapshot values."
+}
