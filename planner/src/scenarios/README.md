@@ -19,7 +19,6 @@ Owner: Chengye. One JSON file per scenario. Expected values come from the calcul
 - `effectiveFixedRate` describes Alex's combined funding hedge held to maturity under the spec's assumptions. It is not the return on the Boros position alone, and does not prove survival.
 - The mark shock is a separate kind of preset. It does not supply an underlying funding path. Its `maintenanceMargin` and `netBalance` reference values are descriptive output fields, not engine function names.
 
-
 ## Example shape
 
 The example below illustrates the original format. Its timestamp and sheet row are examples, not provenance for the draft presets.
