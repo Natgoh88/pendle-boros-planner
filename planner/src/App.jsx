@@ -163,7 +163,7 @@ export default function App() {
             buildResults={buildResults}
           />
         </div>
-        <ScenarioComparison inputs={numericInputs} />
+        <ScenarioComparison inputs={numericInputs} buildResults={buildResults} />
         <Placeholder title="Cumulative P&L by scenario" owner="Alger" due="20 Dec" />
         <Placeholder title="Limitations" owner="Renee and Alger" due="20 Dec" />
       </main>
