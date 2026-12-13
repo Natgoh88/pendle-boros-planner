@@ -1,0 +1,59 @@
+{
+  "status": "draft",
+  "dataKind": "observed",
+  "snapshotDate": "2026-12-13",
+  "source": {
+    "publisher": "Pendle / Boros",
+    "url": "https://boros.pendle.finance/markets/251",
+    "method": "Manual transcription of the market summary strip and market information panel from Tasty's screenshots. Not an API export.",
+    "timestampPrecision": "minute",
+    "timestampNote": "Capture times supplied by Chengye(Tasty) in Asia/Singapore (UTC+08:00), converted to UTC. Seconds set to 00 for representation, not measured."
+  },
+  "units": {
+    "rates": "Decimal fractions: 4.02% is stored as 0.0402. Market APRs are annual rates. Fee percentages are transcribed as displayed; their application follows docs/spec.md.",
+    "marginFactors": "Dimensionless multipliers, copied as displayed rather than derived.",
+    "collateralAmounts": "ETH",
+    "timeFloors": "days",
+    "settlementInterval": "hours"
+  },
+  "market": {
+    "id": 251,
+    "displayName": "ETHUSDT",
+    "exchange": "Binance",
+    "collateral": "ETH",
+    "address": "0x8128cc260cff6e35f98c0231d97e00f9277eb146",
+    "addressSource": "Full address copied from the market information panel and pasted by Tasty; screenshot displays only 0x812...b146.",
+    "maturityDateDisplayed": "2027-01-29",
+    "selectionRule": "Binance ETHUSDT maturity closest to 60 days from 13 Dec 2026 among the two displayed options: 25 Dec 2026 and 29 Jan 2027."
+  },
+  "marketObservation": {
+    "capturedAtUtc": "2026-12-13T14:32:00Z",
+    "capturedAtLocal": "2026-12-13T22:32:00+08:00",
+    "evidencePath": "planner/public/data/evidence/2026-12-13/market-2232-SGT.png",
+    "rFix": 0.0402,
+    "rMark": 0.0402,
+    "rFloat": 0.0376,
+    "notionalOpenInterestEth": 143.5,
+    "volume24hEth": 0,
+    "daysToMaturityDisplayed": 46,
+    "dailyVolatilityDisplayed": "±0.07%",
+    "note": "Rates read from the summary strip above the chart, not the mouse-dependent historical chart legend. rFix records the displayed implied APR, not a guaranteed executable entry quote. The displayed day count is rounded and must not be used as an exact T."
+  },
+  "settingsObservation": {
+    "capturedAtUtc": "2026-12-13T14:35:00Z",
+    "capturedAtLocal": "2026-12-13T22:35:00+08:00",
+    "evidencePath": "planner/public/data/evidence/2026-12-13/settings-2235-SGT.png",
+    "fT": 0.0005,
+    "makerFee": 0,
+    "fS": 0.001,
+    "rFloor": 0.06,
+    "tFloor": 10,
+    "maxRateDeviation": 0.015,
+    "h": 8,
+    "expectedSettlementDelaySeconds": 30,
+    "fMM": 0.44,
+    "fIM": 0.65,
+    "note": "UI labels: Taker Fee, Maker Fee, Settlement Fee, APR at Margin Floor, Maturity Floor, Max Rate Deviation, Settlement Frequency, Expected Settlement Delay Time, Maintenance Margin Factor, Initial Margin Factor."
+  },
+  "limitations": "Entrance and liquidation fees were not captured. Exact expiry time and volatility interpretation were not verified. Missing values must not be treated as zero."
+}
