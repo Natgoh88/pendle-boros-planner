@@ -34,8 +34,12 @@ describe("worked example (docs/spec.md)", () => {
   });
   it.todo("fixedLeg for N=10, rFix=0.06, T=60 is 0.09863");
   it.todo("netLockedIn for N=10, rFix=0.06, fT=0.0005, fS=0.002, E=0.00027, T=60 is 0.09425");
-  it.todo("takerFee for N=10, fT=0.0005, T=60 is 0.00082");
-  it.todo("settlementFees for N=10, fS=0.002, T=60 is 0.00329");
+  it("takerFee({N: 10, fT: 0.0005, T: 60}) is about 0.00082", () => {
+    expect(engine.takerFee({ N: 10, fT: 0.0005, T: 60 })).toBeCloseTo(0.00082, 5);
+  });
+  it("settlementFees({N: 10, fS: 0.002, T: 60}) is about 0.00329", () => {
+    expect(engine.settlementFees({ N: 10, fS: 0.002, T: 60 })).toBeCloseTo(0.00329, 5);
+  });
   it.todo("effectiveFixedRate is about 0.0573");
   it.todo("rateSensitivity for N=10, TRem=60 is 0.01644");
   it.todo("margin (IM) for fIM=1.5, N=10, TRem=60, rMark=0.06, rFloor=0.08 is 0.19726");
@@ -133,5 +137,106 @@ describe("periodPayment", () => {
     expect(() => engine.periodPayment({ ...base, rFix: -0.02 })).not.toThrow();
     // A short receives fixed and pays floating, so it gains when funding goes negative.
     expect(engine.periodPayment({ ...base, side: "short", rFloat: -0.05 })).toBeGreaterThan(0);
+  });
+});
+
+describe("takerFee", () => {
+  // Worked example inputs. Each test changes one input with { ...base, input: value }.
+  const base = { N: 10, fT: 0.0005, T: 60 };
+  it.todo("takerFee values from Tasty's sheet");
+  it("takerFee throws when N, fT or T is not a finite number", () => {
+    expect(() => engine.takerFee({ ...base, N: NaN })).toThrow("N must be a finite number");
+    expect(() => engine.takerFee({ ...base, N: Infinity })).toThrow("N must be a finite number");
+    expect(() => engine.takerFee({ ...base, fT: undefined })).toThrow("fT must be a finite number");
+    expect(() => engine.takerFee({ ...base, fT: NaN })).toThrow("fT must be a finite number");
+    expect(() => engine.takerFee({ ...base, fT: Infinity })).toThrow("fT must be a finite number");
+    expect(() => engine.takerFee({ ...base, T: NaN })).toThrow("T must be a finite number");
+    expect(() => engine.takerFee({ ...base, T: Infinity })).toThrow("T must be a finite number");
+  });
+  it("takerFee throws when N or T is zero or below", () => {
+    expect(() => engine.takerFee({ ...base, N: 0 })).toThrow("N must be positive");
+    expect(() => engine.takerFee({ ...base, N: -10 })).toThrow("N must be positive");
+    expect(() => engine.takerFee({ ...base, T: 0 })).toThrow("T must be positive");
+    expect(() => engine.takerFee({ ...base, T: -60 })).toThrow("T must be positive");
+  });
+  it("takerFee throws when fT is negative", () => {
+    expect(() => engine.takerFee({ ...base, fT: -0.0005 })).toThrow("fT must be non-negative");
+  });
+  it("takerFee allows a zero fee rate and returns about 0", () => {
+    expect(engine.takerFee({ ...base, fT: 0 })).toBeCloseTo(0, 10);
+  });
+});
+
+describe("settlementFees", () => {
+  // Worked example inputs. Each test changes one input with { ...base, input: value }.
+  const base = { N: 10, fS: 0.002, T: 60 };
+  it.todo("settlementFees values from Tasty's sheet");
+  it("settlementFees throws when N, fS or T is not a finite number", () => {
+    expect(() => engine.settlementFees({ ...base, N: NaN })).toThrow("N must be a finite number");
+    expect(() => engine.settlementFees({ ...base, N: Infinity })).toThrow(
+      "N must be a finite number",
+    );
+    expect(() => engine.settlementFees({ ...base, fS: undefined })).toThrow(
+      "fS must be a finite number",
+    );
+    expect(() => engine.settlementFees({ ...base, fS: NaN })).toThrow("fS must be a finite number");
+    expect(() => engine.settlementFees({ ...base, fS: Infinity })).toThrow(
+      "fS must be a finite number",
+    );
+    expect(() => engine.settlementFees({ ...base, T: NaN })).toThrow("T must be a finite number");
+    expect(() => engine.settlementFees({ ...base, T: Infinity })).toThrow(
+      "T must be a finite number",
+    );
+  });
+  it("settlementFees throws when N or T is zero or below", () => {
+    expect(() => engine.settlementFees({ ...base, N: 0 })).toThrow("N must be positive");
+    expect(() => engine.settlementFees({ ...base, N: -10 })).toThrow("N must be positive");
+    expect(() => engine.settlementFees({ ...base, T: 0 })).toThrow("T must be positive");
+    expect(() => engine.settlementFees({ ...base, T: -60 })).toThrow("T must be positive");
+  });
+  it("settlementFees throws when fS is negative", () => {
+    expect(() => engine.settlementFees({ ...base, fS: -0.002 })).toThrow("fS must be non-negative");
+  });
+  it("settlementFees allows a zero fee rate and returns about 0", () => {
+    expect(engine.settlementFees({ ...base, fS: 0 })).toBeCloseTo(0, 10);
+  });
+});
+
+describe("liquidationFee", () => {
+  // Valid inputs for the check tests only. fL is TODO from the 13 Dec snapshot,
+  // so 0.001 is a placeholder, not a market value.
+  const base = { N: 10, fL: 0.001, TRem: 59 };
+
+  it.todo("liquidationFee values from Tasty's sheet");
+  it("liquidationFee throws when N, fL or TRem is not a finite number", () => {
+    expect(() => engine.liquidationFee({ ...base, N: NaN })).toThrow("N must be a finite number");
+    expect(() => engine.liquidationFee({ ...base, N: Infinity })).toThrow(
+      "N must be a finite number",
+    );
+    expect(() => engine.liquidationFee({ ...base, fL: NaN })).toThrow("fL must be a finite number");
+    expect(() => engine.liquidationFee({ ...base, fL: Infinity })).toThrow(
+      "fL must be a finite number",
+    );
+    expect(() => engine.liquidationFee({ ...base, fL: undefined })).toThrow(
+      "fL must be a finite number",
+    );
+    expect(() => engine.liquidationFee({ ...base, TRem: NaN })).toThrow(
+      "TRem must be a finite number",
+    );
+    expect(() => engine.liquidationFee({ ...base, TRem: Infinity })).toThrow(
+      "TRem must be a finite number",
+    );
+  });
+  it("liquidationFee throws when N or TRem is zero or below", () => {
+    expect(() => engine.liquidationFee({ ...base, N: 0 })).toThrow("N must be positive");
+    expect(() => engine.liquidationFee({ ...base, N: -10 })).toThrow("N must be positive");
+    expect(() => engine.liquidationFee({ ...base, TRem: 0 })).toThrow("TRem must be positive");
+    expect(() => engine.liquidationFee({ ...base, TRem: -59 })).toThrow("TRem must be positive");
+  });
+  it("liquidationFee throws when fL is negative", () => {
+    expect(() => engine.liquidationFee({ ...base, fL: -0.001 })).toThrow("fL must be non-negative");
+  });
+  it("liquidationFee allows a zero fee rate and returns about 0", () => {
+    expect(engine.liquidationFee({ ...base, fL: 0 })).toBeCloseTo(0, 10);
   });
 });

@@ -13,6 +13,7 @@ const notYet = (name) => {
   throw new Error(`${name} is not implemented yet. See docs/spec.md.`);
 };
 
+const DAYS_PER_YEAR = 365;
 const HOURS_PER_YEAR = 8760; // 365 * 24
 const isWhole = (x) => Math.abs(x - Math.round(x)) < 1e-9;
 
@@ -30,6 +31,13 @@ const requirePositive = (fn, name, value) => {
   requireFinite(fn, name, value);
   if (value <= 0) {
     throw new Error(`${fn}: ${name} must be positive. Got ${value}`);
+  }
+};
+
+const requireNonNegative = (fn, name, value) => {
+  requireFinite(fn, name, value);
+  if (value < 0) {
+    throw new Error(`${fn}: ${name} must be non-negative. Got ${value}`);
   }
 };
 
@@ -91,14 +99,30 @@ export function netLockedIn(_args /* { N, rFix, fT, fS, E, T } */) {
   return notYet("netLockedIn");
 }
 
-/** Taker fee on opening. Scales with time to maturity. */
-export function takerFee(_args /* { N, fT, T } */) {
-  return notYet("takerFee");
+/**
+ * Taker fee on opening. Scales with time to maturity [S2]. Assumes a market order.
+ * Returns collateral units, as a positive amount paid.
+ * Throws when N, fT or T is not a finite number, N or T <= 0, or fT < 0. A zero fee rate is allowed.
+ */
+export function takerFee({ N, fT, T }) {
+  requirePositive("takerFee", "N", N);
+  requireNonNegative("takerFee", "fT", fT);
+  requirePositive("takerFee", "T", T);
+  return (N * fT * T) / DAYS_PER_YEAR;
 }
 
-/** Settlement fees over the life of the position. */
-export function settlementFees(_args /* { N, fS, T } */) {
-  return notYet("settlementFees");
+/**
+ * Settlement fees over the life of the position [S2], charged every period on both sides.
+ * Returns collateral units, as a positive amount paid.
+ * Equals the sum of the per-period fees only when 24T/h is whole (see settlementCount).
+ * This function can't check that because it doesn't receive h.
+ * Throws when N, fS or T is not a finite number, N or T <= 0, or fS < 0. A zero fee rate is allowed.
+ */
+export function settlementFees({ N, fS, T }) {
+  requirePositive("settlementFees", "N", N);
+  requireNonNegative("settlementFees", "fS", fS);
+  requirePositive("settlementFees", "T", T);
+  return (N * fS * T) / DAYS_PER_YEAR;
 }
 
 /** Hedger's effective fixed rate if held to maturity (decimal per year). */
@@ -136,7 +160,16 @@ export function liquidationPenalty(_args /* { side, N, rFix, C, TRem, fMM, tFloo
   return notYet("liquidationPenalty");
 }
 
-/** Liquidation fee. Paid to Boros and scales with position size and time till maturity. Shape is assumed from [S2] and fL is TODO from 13 Dec snapshot. Assumes whole position is liquidated, and TRem approximates time remaining at liquidation. */
-export function liquidationFee(_args /* { N, fL, TRem } */) {
-  return notYet("liquidationFee");
+/**
+ * Liquidation fee. Paid to Boros and scales with position size and time till maturity.
+ * Shape is assumed from [S2] and fL is TODO from 13 Dec snapshot.
+ * Assumes whole position is liquidated, and TRem approximates time remaining at liquidation.
+ * Returns collateral units, as a positive amount paid, on top of the liquidation penalty.
+ * Throws when N, fL or TRem is not a finite number, N or TRem <= 0, or fL < 0. A zero fee rate is allowed.
+ */
+export function liquidationFee({ N, fL, TRem }) {
+  requirePositive("liquidationFee", "N", N);
+  requireNonNegative("liquidationFee", "fL", fL);
+  requirePositive("liquidationFee", "TRem", TRem);
+  return (N * fL * TRem) / DAYS_PER_YEAR;
 }
