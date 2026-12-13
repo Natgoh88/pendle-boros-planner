@@ -1,7 +1,9 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Banner from "./components/Banner.jsx";
 import InputsForm from "./components/InputsForm.jsx";
 import Placeholder from "./components/Placeholder.jsx";
+import ResultsPanel from "./components/ResultsPanel.jsx";
+import * as engine from "./engine/boros.js";
 
 const NUMERIC_FIELDS = [
   "N",
@@ -23,7 +25,10 @@ const NUMERIC_FIELDS = [
 ];
 
 function toNumericInputs(rawInputs) {
-  const parsed = { side: rawInputs.side };
+  const parsed = {
+    side: rawInputs.side,
+    collateralUnit: rawInputs.collateralUnit || "ETH",
+  };
   for (const key of NUMERIC_FIELDS) {
     const val = rawInputs[key];
     if (val === "" || val === null || val === undefined) {
@@ -36,33 +41,78 @@ function toNumericInputs(rawInputs) {
   return parsed;
 }
 
-function runEngineStubs(engineMod, numericInputs) {
-  if (!engineMod) {
+function callSafely(fn, arg) {
+  if (typeof fn !== "function") {
     return null;
   }
-
-  const candidates = [
-    engineMod.evaluatePosition,
-    engineMod.computePlannerOutputs,
-    engineMod.calculateBoros,
-    engineMod.default,
-  ];
-  const engineFn = candidates.find((fn) => typeof fn === "function");
-
-  if (!engineFn) {
-    return null;
-  }
-
   try {
-    return engineFn(numericInputs);
+    return fn(arg);
   } catch {
     return null;
   }
 }
 
+function buildResults(numericInputs) {
+  const { side, N, rFix, rMark, T, TRem, C, fIM, fMM, rFloor, tFloor, sigmaD, fT, fS, E } =
+    numericInputs;
+
+  return {
+    effectiveFixedRate: callSafely(engine.effectiveFixedRate, {
+      rFix,
+      fT,
+      fS,
+      E,
+      N,
+      T,
+    }),
+    netLockedIn: null,
+    takerFee: callSafely(engine.takerFee, { N, fT, T }),
+    settlementFees: callSafely(engine.settlementFees, { N, fS, T }),
+    entranceFee: E,
+    rateSensitivity: callSafely(engine.rateSensitivity, { N, TRem }),
+    dailyRange: callSafely(engine.dailyRange, { N, TRem, sigmaD }),
+    unrealisedPnl: callSafely(engine.unrealisedPnl, {
+      side,
+      N,
+      rFix,
+      rMark,
+      TRem,
+    }),
+    initialMargin: callSafely(engine.margin, {
+      factor: fIM,
+      N,
+      TRem,
+      tFloor,
+      rMark,
+      rFloor,
+    }),
+    maintenanceMargin: callSafely(engine.margin, {
+      factor: fMM,
+      N,
+      TRem,
+      tFloor,
+      rMark,
+      rFloor,
+    }),
+    liquidationRate: callSafely(engine.liquidationRate, {
+      side,
+      N,
+      rFix,
+      C,
+      TRem,
+      fMM,
+      tFloor,
+      rFloor,
+    }),
+    liquidationPenalty: null,
+    liquidationFee: null,
+  };
+}
+
 export default function App() {
   const [inputs, setInputs] = useState({
     side: "short",
+    collateralUnit: "ETH",
     N: 10,
     rFix: 0.06,
     rMark: 0.06,
@@ -80,27 +130,6 @@ export default function App() {
     E: 0.00027,
     fL: 0,
   });
-  const [engineMod, setEngineMod] = useState(null);
-
-  useEffect(() => {
-    let active = true;
-
-    import("./engine/boros.js")
-      .then((mod) => {
-        if (active) {
-          setEngineMod(mod);
-        }
-      })
-      .catch(() => {
-        if (active) {
-          setEngineMod(null);
-        }
-      });
-
-    return () => {
-      active = false;
-    };
-  }, []);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -111,7 +140,7 @@ export default function App() {
   };
 
   const numericInputs = toNumericInputs(inputs);
-  const engineResults = runEngineStubs(engineMod, numericInputs);
+  const engineResults = buildResults(numericInputs);
 
   return (
     <>
@@ -127,7 +156,7 @@ export default function App() {
 
         <div className="grid">
           <InputsForm inputs={inputs} onChange={handleChange} />
-          <Placeholder title="Results" owner="Alger" due="13 Dec" data={engineResults} />
+          <ResultsPanel engineResult={engineResults} inputs={numericInputs} />
         </div>
         <Placeholder title="Scenario comparison" owner="Alger" due="13 Dec" />
         <Placeholder title="Cumulative P&L by scenario" owner="Alger" due="20 Dec" />
