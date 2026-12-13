@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import Banner from "./components/Banner.jsx";
 import InputsForm from "./components/InputsForm.jsx";
 import Placeholder from "./components/Placeholder.jsx";
+import CumulativePnlChart from "./components/CumulativePnlChart";
 
 const NUMERIC_FIELDS = [
   "N",
@@ -130,7 +131,7 @@ export default function App() {
           <Placeholder title="Results" owner="Alger" due="13 Dec" data={engineResults} />
         </div>
         <Placeholder title="Scenario comparison" owner="Alger" due="13 Dec" />
-        <Placeholder title="Cumulative P&L by scenario" owner="Alger" due="20 Dec" />
+        <CumulativePnlChart inputs={numericInputs} />
         <Placeholder title="Limitations" owner="Renee and Alger" due="20 Dec" />
       </main>
       <footer>
