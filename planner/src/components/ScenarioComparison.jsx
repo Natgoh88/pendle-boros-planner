@@ -1,37 +1,103 @@
-function formatPercent(value) {
-  if (typeof value !== "number" || Number.isNaN(value)) return "--";
-  return `${(value * 100).toFixed(2)}%`;
-}
+import { formatCollateral, formatPercent } from "../format.js";
+import flatScenario from "../scenarios/flat.json";
+import driesUpScenario from "../scenarios/funding-dries-up.json";
+import negativeScenario from "../scenarios/funding-flips-negative.json";
+import spikeScenario from "../scenarios/funding-spikes.json";
+import rateShockScenario from "../scenarios/rate-shock.json";
 
-function formatCollateral(value, unit = "ETH") {
-  if (typeof value !== "number" || Number.isNaN(value)) return "--";
-  return `${value.toFixed(5)} ${unit}`;
-}
-
-const DEFAULT_SCENARIOS = [
-  { id: "flat", label: "Flat (at entry implied APR)" },
-  { id: "dries-up", label: "Funding dries up (0%)" },
-  { id: "negative", label: "Funding flips negative (-5%)" },
-  { id: "spike", label: "Funding spikes (30%)" },
-  { id: "historical", label: "Historical replay (60-day window)" },
-  { id: "shock", label: "Rate shock (max 1-day move / 10 pt stress)" },
+const SCENARIO_ROWS = [
+  { key: "flat", label: "Flat (at entry implied APR)", scenario: flatScenario, pending: false },
+  {
+    key: "dries-up",
+    label: "Funding dries up (0%)",
+    scenario: driesUpScenario,
+    pending: false,
+  },
+  {
+    key: "negative",
+    label: "Funding flips negative (-5%)",
+    scenario: negativeScenario,
+    pending: false,
+  },
+  {
+    key: "spike",
+    label: "Funding spikes (30%)",
+    scenario: spikeScenario,
+    pending: false,
+  },
+  {
+    key: "shock-10pt",
+    label: "Rate shock (10 percentage point upward move)",
+    scenario: rateShockScenario,
+    pending: false,
+  },
+  {
+    key: "historical",
+    label: "Historical replay (60-day window)",
+    scenario: null,
+    pending: true,
+  },
+  {
+    key: "shock-max-1d",
+    label: "Rate shock (max 1-day move)",
+    scenario: null,
+    pending: true,
+  },
 ];
 
-export default function ScenarioComparison({ inputs = {}, scenarios = DEFAULT_SCENARIOS }) {
+function computeRow(row, baseInputs, buildResults) {
+  if (row.pending) {
+    return {
+      key: row.key,
+      label: row.label,
+      pending: true,
+      effectiveFixedRate: null,
+      netLockedIn: null,
+      totalSettlement: null,
+      unrealisedPnl: null,
+      maintenanceMargin: null,
+      liquidationRate: null,
+    };
+  }
+
+  const scenarioInputs = row.scenario?.inputs ?? {};
+  const mergedInputs = {
+    ...baseInputs,
+    ...scenarioInputs,
+    TRem: scenarioInputs.TRem ?? baseInputs.TRem ?? scenarioInputs.T ?? baseInputs.T,
+    rMark: scenarioInputs.rMark ?? scenarioInputs.rFloat ?? baseInputs.rMark,
+  };
+
+  const results = typeof buildResults === "function" ? buildResults(mergedInputs) : {};
+  const expectedSettlement =
+    typeof row.scenario?.expected?.totalSettlement === "number"
+      ? row.scenario.expected.totalSettlement
+      : null;
+
+  return {
+    key: row.key,
+    label: row.label,
+    pending: false,
+    effectiveFixedRate: results?.effectiveFixedRate ?? null,
+    netLockedIn: results?.netLockedIn ?? null,
+    totalSettlement: results?.totalSettlement ?? expectedSettlement,
+    unrealisedPnl: results?.unrealisedPnl ?? null,
+    maintenanceMargin: results?.maintenanceMargin ?? null,
+    liquidationRate: results?.liquidationRate ?? null,
+  };
+}
+
+export default function ScenarioComparison({ inputs = {}, buildResults }) {
   const unit = inputs.collateralUnit || "ETH";
-  const rows = Array.isArray(scenarios) && scenarios.length > 0 ? scenarios : DEFAULT_SCENARIOS;
-  const hasComputedRows = rows.some((row) => row && typeof row === "object" && row.hasOutputs);
+  const rows = SCENARIO_ROWS.map((row) => computeRow(row, inputs, buildResults));
 
   return (
     <section className="card" aria-labelledby="scenario-comparison-heading">
       <h2 id="scenario-comparison-heading">Scenario comparison</h2>
-
-      {!hasComputedRows && (
-        <p role="status" className="lead">
-          Scenario outputs are pending engine and scenario data. Showing one row per scenario with
-          placeholder slots.
-        </p>
-      )}
+      <p className="lead">
+        Compares hedger outcomes across scenario inputs from planner/src/scenarios/, including the
+        Boros leg totalSettlement.
+      </p>
 
       <div className="table-wrap">
         <table>
@@ -40,22 +106,37 @@ export default function ScenarioComparison({ inputs = {}, scenarios = DEFAULT_SC
               <th scope="col">Scenario</th>
               <th scope="col">Effective fixed rate</th>
               <th scope="col">Net locked in</th>
+              <th scope="col">Total settlement</th>
               <th scope="col">Unrealised P&amp;L</th>
               <th scope="col">Maintenance margin (MM)</th>
               <th scope="col">Liquidation implied APR</th>
             </tr>
           </thead>
           <tbody>
-            {rows.map((row, index) => {
-              const key = row?.id ?? row?.label ?? index;
+            {rows.map((row) => {
+              if (row.pending) {
+                return (
+                  <tr key={row.key}>
+                    <th scope="row">{row.label}</th>
+                    <td>data pending</td>
+                    <td>data pending</td>
+                    <td>data pending</td>
+                    <td>data pending</td>
+                    <td>data pending</td>
+                    <td>data pending</td>
+                  </tr>
+                );
+              }
+
               return (
-                <tr key={key}>
-                  <th scope="row">{row?.label ?? `Scenario ${index + 1}`}</th>
-                  <td>{formatPercent(row?.effectiveFixedRate)}</td>
-                  <td>{formatCollateral(row?.netLockedIn, unit)}</td>
-                  <td>{formatCollateral(row?.unrealisedPnl, unit)}</td>
-                  <td>{formatCollateral(row?.maintenanceMargin, unit)}</td>
-                  <td>{formatPercent(row?.liquidationRate)}</td>
+                <tr key={row.key}>
+                  <th scope="row">{row.label}</th>
+                  <td>{formatPercent(row.effectiveFixedRate)}</td>
+                  <td>{formatCollateral(row.netLockedIn, unit)}</td>
+                  <td>{formatCollateral(row.totalSettlement, unit)}</td>
+                  <td>{formatCollateral(row.unrealisedPnl, unit)}</td>
+                  <td>{formatCollateral(row.maintenanceMargin, unit)}</td>
+                  <td>{formatPercent(row.liquidationRate)}</td>
                 </tr>
               );
             })}

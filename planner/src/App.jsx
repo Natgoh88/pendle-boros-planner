@@ -157,7 +157,11 @@ export default function App() {
 
         <div className="grid">
           <InputsForm inputs={inputs} onChange={handleChange} />
-          <ResultsPanel engineResult={engineResults} inputs={numericInputs} />
+          <ResultsPanel
+            engineResult={engineResults}
+            inputs={numericInputs}
+            buildResults={buildResults}
+          />
         </div>
         <ScenarioComparison inputs={numericInputs} />
         <Placeholder title="Cumulative P&L by scenario" owner="Alger" due="20 Dec" />
