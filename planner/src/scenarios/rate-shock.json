@@ -1,0 +1,31 @@
+{
+  "name": "Upward mark-rate shock, 10 percentage points",
+  "description": "Draft illustrative stress: Alex's short YU position faces a mark-rate rise from 6% to 16% with 59 days remaining and 1 ETH current collateral. Simulated funds only, not a trading recommendation.",
+  "asOf": null,
+  "status": "draft",
+  "dataKind": "illustrative",
+  "kind": "mark-rate-shock",
+  "inputs": {
+    "side": "short",
+    "N": 10,
+    "rFix": 0.06,
+    "rMark": 0.16,
+    "T": 60,
+    "TRem": 59,
+    "h": 8,
+    "C": 1,
+    "fIM": 1.5,
+    "fMM": 0.99,
+    "rFloor": 0.08,
+    "tFloor": 7,
+    "fT": 0.0005,
+    "fS": 0.002,
+    "E": 0.00027
+  },
+  "expected": {
+    "unrealisedPnl": -0.16164,
+    "maintenanceMargin": 0.25604,
+    "netBalance": 0.83836
+  },
+  "source": "docs/spec.md, section 'Worked example (illustrative inputs)', rows 'Shock: mark 6% to 16% with 59 days left', 'Maintenance margin after shock' and 'Posted 1 ETH'. Inputs also follow the spec's Inputs table. These are direct worked-example values, not engine outputs or a verified calculation-sheet fixture."
+}

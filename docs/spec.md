@@ -53,13 +53,21 @@ n = \frac{24T}{h} \qquad \text{payment}_i = N \, (r_{float,i} - r_{fix}) \, \fra
 
 Checked: Partly matches. The payment matches [S1] in substance: long receives floating and pays fixed, short the reverse, and the difference is scaled to the interval. S1 doesn't give the h/8760 factor, but [S2] uses the same scaling for its per-period settlement fee. rFloat,i is the exchange's funding rate for that interval, Binance for our market [S1]. n = 24T/h is ours and assumes T is a whole number of intervals. The docs don't cover part periods.
 
-**Fees** [S2]. The taker fee scales with time to maturity. The settlement fee is charged every period, on both sides.
+**Fixed leg, held to maturity** [S1]. The fixed side of every settlement, summed to maturity. Long pays it and short receives it.
 
 ```math
-\text{taker} = N f_t \frac{T}{365} \qquad \text{settlement fees} = N f_s \frac{T}{365}
+\text{fixed leg} = \sum_{i=1}^{n} N \, r_{fix} \, \frac{h}{8760} = N \, r_{fix} \, \frac{T}{365}
 ```
 
-Checked: Matches [S2]. Both of S2's examples reproduce (0.05% × 90/365 ≈ 0.012% and 0.2% × 8/8760 ≈ 0.000183%). Assumes Alex opens with a market order, holds to maturity and gets no referral discount. The settlement fee total equals the per-period sum only when n is whole, the same assumption as the settlement count above.
+Checked: Partly matches. [S1] says the long pays the implied APR fixed at entry and the short receives it, but gives no formula. The sum uses the same h/8760 scaling as the settlement payment above, and n × h/8760 = T/365 because n = 24T/h. The sum equals the closed form only when n is whole, the same assumption as the settlement count. The worked example's 0.09863 reproduces.
+
+**Fees** [S2]. The taker fee scales with time to maturity. The settlement fee is charged every period, on both sides. The liquidation fee is assumed to have the same shape as the taker fee, charged on the liquidated position size with the time left at liquidation.
+
+```math
+\text{taker} = N f_t \frac{T}{365} \qquad \text{settlement fees} = N f_s \frac{T}{365} \qquad \text{liquidation} = N f_l \frac{T_{rem}}{365}
+```
+
+Checked: Taker and settlement fees match [S2]. Both of S2's examples reproduce (0.05% × 90/365 ≈ 0.012% and 0.2% × 8/8760 ≈ 0.000183%). Assumes Alex opens with a market order, holds to maturity and gets no referral discount. The settlement fee total equals the per-period sum only when n is whole, the same assumption as the settlement count above. The liquidation fee only partly matches: [S2] says it is charged on top of the liquidation penalty and scales with position size and time to maturity, but gives no rate or formula. The shape is our assumption, fL is TODO from the 13 Dec snapshot, and the planner leaves the fee out until then.
 
 **Hedger's effective fixed rate, held to maturity** (short perp collecting funding, plus short YU). Funding on the perp cancels the floating leg, assuming the hedger's venue pays the same rate the oracle reads.
 
@@ -89,6 +97,14 @@ Checked: Matches [S3]. fMM is 66% of fIM and the time unit is years [S15]. "High
 
 Checked: Matches [S3]. The trigger is net balance (C + PnL) below MM. Above the floors the solve has a closed form, which reproduces the worked example's 34.1% and 12.3%. The penalty is k × MM, with k rising from 25% to 50% [S3]. The protocol fee only partly matches: [S2] describes it but gives no rate, so it is the fL input with its value TODO.
 
+**Liquidation penalty** [S3]. Deducted from the liquidated user's remaining collateral, as the liquidator's incentive. k is 25% when the position first becomes liquidatable (health ratio 1.0) and rises linearly to 50% as it becomes more distressed. The planner returns both ends, with MM taken at the liquidation rate.
+
+```math
+\text{penalty} = k \cdot MM(r_{liq}) \qquad 0.25 \le k \le 0.50 \qquad MM(r_{liq}) = f_{MM} \, |N| \, \frac{\max(T_{rem}, t_{floor})}{365} \, \max(|r_{liq}|, r_{floor})
+```
+
+Checked: Partly matches. k × MM and the 25% and 50% ends match [S3]. [S3] gives no health ratio formula and no schedule between the ends, and says k can change when a market is in distress, so the planner shows a range, not one value. [S3] says the position is closed at the mark rate, which we read as the whole position. Using TRem assumes the mark rate reaches rLiq with TRem days left. Not in the worked example, so expected values come from Tasty's sheet.
+
 ## Engine functions
 
 These are stubbed in `planner/src/engine/boros.js`. Signatures may change before 6 Dec, not after.
@@ -98,6 +114,8 @@ These are stubbed in `planner/src/engine/boros.js`. Signatures may change before
 | `settlementCount(T, h)` | number of settlements |
 | `periodPayment({ side, N, rFix, rFloat, h })` | collateral units for one settlement |
 | `totalSettlement({ side, N, rFix, rFloatPath, h })` | collateral units over the path |
+| `fixedLeg({ N, rFix, T })` | collateral units, positive (long pays, short receives) |
+| `netLockedIn({ N, rFix, fT, fS, E, T })` | collateral units, hedger only |
 | `takerFee({ N, fT, T })` | collateral units |
 | `settlementFees({ N, fS, T })` | collateral units |
 | `effectiveFixedRate({ rFix, fT, fS, E, N, T })` | decimal per year |
@@ -106,6 +124,8 @@ These are stubbed in `planner/src/engine/boros.js`. Signatures may change before
 | `unrealisedPnl({ side, N, rFix, rMark, TRem })` | collateral units |
 | `margin({ factor, N, TRem, tFloor, rMark, rFloor })` | collateral units (IM or MM) |
 | `liquidationRate({ side, N, rFix, C, TRem, fMM, tFloor, rFloor })` | decimal per year |
+| `liquidationPenalty({ side, N, rFix, C, TRem, fMM, tFloor, rFloor })` | `{ low, high }` in collateral units (25% and 50% of MM at the liquidation rate), or null when already or never liquidatable |
+| `liquidationFee({ N, fL, TRem })` | collateral units, fL TODO |
 
 ## Scenarios
 
