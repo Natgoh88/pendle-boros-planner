@@ -64,7 +64,7 @@ function computeRow(row, baseInputs, buildResults) {
   const mergedInputs = {
     ...baseInputs,
     ...scenarioInputs,
-    TRem: scenarioInputs.TRem ?? baseInputs.TRem ?? scenarioInputs.T ?? baseInputs.T,
+    TRem: scenarioInputs.TRem ?? baseInputs.TRem,
     rMark: scenarioInputs.rMark ?? baseInputs.rMark,
   };
 
