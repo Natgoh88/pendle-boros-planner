@@ -65,14 +65,10 @@ function computeRow(row, baseInputs, buildResults) {
     ...baseInputs,
     ...scenarioInputs,
     TRem: scenarioInputs.TRem ?? baseInputs.TRem ?? scenarioInputs.T ?? baseInputs.T,
-    rMark: scenarioInputs.rMark ?? scenarioInputs.rFloat ?? baseInputs.rMark,
+    rMark: scenarioInputs.rMark ?? baseInputs.rMark,
   };
 
   const results = typeof buildResults === "function" ? buildResults(mergedInputs) : {};
-  const expectedSettlement =
-    typeof row.scenario?.expected?.totalSettlement === "number"
-      ? row.scenario.expected.totalSettlement
-      : null;
 
   return {
     key: row.key,
@@ -80,7 +76,7 @@ function computeRow(row, baseInputs, buildResults) {
     pending: false,
     effectiveFixedRate: results?.effectiveFixedRate ?? null,
     netLockedIn: results?.netLockedIn ?? null,
-    totalSettlement: results?.totalSettlement ?? expectedSettlement,
+    totalSettlement: results?.totalSettlement ?? null,
     unrealisedPnl: results?.unrealisedPnl ?? null,
     maintenanceMargin: results?.maintenanceMargin ?? null,
     liquidationRate: results?.liquidationRate ?? null,
@@ -93,10 +89,11 @@ export default function ScenarioComparison({ inputs = {}, buildResults }) {
 
   return (
     <section className="card" aria-labelledby="scenario-comparison-heading">
+      <span className="badge">Illustrative presets</span>
       <h2 id="scenario-comparison-heading">Scenario comparison</h2>
       <p className="lead">
-        Compares hedger outcomes across scenario inputs from planner/src/scenarios/, including the
-        Boros leg totalSettlement.
+        Compares Alex&apos;s outcomes across example scenarios, including what the Boros position
+        paid or received.
       </p>
 
       <div className="table-wrap">
@@ -143,6 +140,11 @@ export default function ScenarioComparison({ inputs = {}, buildResults }) {
           </tbody>
         </table>
       </div>
+      <p className="note">
+        Funding rows take mark rate (rMark) from the form unless the scenario sets it. All rows use
+        remaining days (TRem), daily volatility (sigmaD) and liquidation fee (fL) from the form,
+        while days to maturity at entry (T) and floating rate (rFloat) come from the scenario file.
+      </p>
     </section>
   );
 }
