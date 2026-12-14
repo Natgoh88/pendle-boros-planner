@@ -114,7 +114,7 @@ These are stubbed in `planner/src/engine/boros.js`. Signatures may change before
 | `settlementCount(T, h)` | number of settlements |
 | `periodPayment({ side, N, rFix, rFloat, h })` | collateral units for one settlement |
 | `totalSettlement({ side, N, rFix, rFloatPath, h })` | collateral units over the path |
-| `fixedLeg({ N, rFix, T })` | collateral units, positive (long pays, short receives) |
+| `fixedLeg({ N, rFix, T })` | collateral units. Positive when rFix > 0 (long pays, short receives). Negative when rFix < 0 (long receives, short pays) |
 | `netLockedIn({ N, rFix, fT, fS, E, T })` | collateral units, hedger only |
 | `takerFee({ N, fT, T })` | collateral units |
 | `settlementFees({ N, fS, T })` | collateral units |

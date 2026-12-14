@@ -84,19 +84,65 @@ export function periodPayment({ side, N, rFix, rFloat, h }) {
   }
 }
 
-/** Sum of periodPayment over a path of underlying rates (one per settlement). */
-export function totalSettlement(_args /* { side, N, rFix, rFloatPath, h } */) {
-  return notYet("totalSettlement");
+/**
+ * Sum of periodPayment over a path of underlying rates (one per settlement).
+ * rFloatPath's path length is the number of settlements.
+ * Returns collateral units: positive indicates received, negative indicates paid.
+ * Throws when side is not long or short, N, rFix or h is not a finite number, N or h <= 0,
+ * rFloatPath is not an array or is empty, or any rate in the path is not a finite number.
+ */
+export function totalSettlement({ side, N, rFix, rFloatPath, h }) {
+  requireSide("totalSettlement", side);
+  requirePositive("totalSettlement", "N", N);
+  requireFinite("totalSettlement", "rFix", rFix);
+  requirePositive("totalSettlement", "h", h);
+  if (!Array.isArray(rFloatPath)) {
+    throw new Error(`totalSettlement: rFloatPath must be an array. Got ${typeof rFloatPath}`);
+  }
+  if (rFloatPath.length === 0) {
+    throw new Error(`totalSettlement: rFloatPath must not be empty.`);
+  }
+  for (let i = 0; i < rFloatPath.length; i++) {
+    requireFinite("totalSettlement", `rFloat at index ${i}`, rFloatPath[i]);
+  }
+  const sTotal = rFloatPath.reduce(
+    (sum, rFloat) => sum + periodPayment({ side, N, rFix, rFloat, h }),
+    0,
+  );
+  return sTotal;
 }
 
-/** Fixed leg: total payments at the fixed rate until maturity. Returns a positive value that long pays and short receives. */
-export function fixedLeg(_args /* { N, rFix, T } */) {
-  return notYet("fixedLeg");
+/**
+ * Fixed leg: total payments at the fixed rate until maturity [S1].
+ * Returns collateral units. Sign depends on rFix.
+ * When rFix is positive, long pays and short receives.
+ * When rFix is negative, long receives and short pays.
+ * Equals the sum of the fixed side of each settlement only when 24T/h is whole (see settlementCount).
+ * Throws when N, rFix or T is not a finite number, or N or T <= 0. Negative and zero rFix are allowed.
+ */
+export function fixedLeg({ N, rFix, T }) {
+  requirePositive("fixedLeg", "N", N);
+  requireFinite("fixedLeg", "rFix", rFix);
+  requirePositive("fixedLeg", "T", T);
+  return N * rFix * (T / DAYS_PER_YEAR);
 }
 
-/** Net locked in: fixed leg minus Boros fees. Hedger only. */
-export function netLockedIn(_args /* { N, rFix, fT, fS, E, T } */) {
-  return notYet("netLockedIn");
+/**
+ * Net locked in: fixed leg minus Boros fees. Hedger only.
+ * Derived from the settlement payment [S1] and fees [S2]: fixedLeg - takerFee - settlementFees - E.
+ * Same assumptions as effectiveFixedRate (held to maturity, market order, first trade in the market, whole 24T/h).
+ * Returns collateral units. Can be negative when rFix is below the fees. That is a valid result, not an error.
+ * Throws when N, rFix, fT, fS, E or T is not a finite number, N or T <= 0, or fT, fS or E < 0.
+ * Zero fee rates and E = 0 are allowed.
+ */
+export function netLockedIn({ N, rFix, fT, fS, E, T }) {
+  requirePositive("netLockedIn", "N", N);
+  requireFinite("netLockedIn", "rFix", rFix);
+  requireNonNegative("netLockedIn", "fT", fT);
+  requireNonNegative("netLockedIn", "fS", fS);
+  requireNonNegative("netLockedIn", "E", E);
+  requirePositive("netLockedIn", "T", T);
+  return N * (T / DAYS_PER_YEAR) * (rFix - fT - fS) - E;
 }
 
 /**
@@ -125,9 +171,22 @@ export function settlementFees({ N, fS, T }) {
   return (N * fS * T) / DAYS_PER_YEAR;
 }
 
-/** Hedger's effective fixed rate if held to maturity (decimal per year). */
-export function effectiveFixedRate(_args /* { rFix, fT, fS, E, N, T } */) {
-  return notYet("effectiveFixedRate");
+/**
+ * Hedger's effective fixed rate if held to maturity (decimal per year). Derived from the settlement payment [S1] and fees [S2].
+ * Assumes the perp pays the same rate the oracle reads, the position is held to maturity with no liquidation,
+ * a market order, Alex's first trade in the market (E is charged once per market) and whole 24T/h.
+ * Can be negative when rFix is low or negative. That is a valid result, not an error.
+ * Throws when rFix, fT, fS, E, N or T is not a finite number, N or T <= 0, or fT, fS or E < 0.
+ * Zero fee rates and E = 0 are allowed.
+ */
+export function effectiveFixedRate({ rFix, fT, fS, E, N, T }) {
+  requireFinite("effectiveFixedRate", "rFix", rFix);
+  requirePositive("effectiveFixedRate", "N", N);
+  requireNonNegative("effectiveFixedRate", "fT", fT);
+  requireNonNegative("effectiveFixedRate", "fS", fS);
+  requirePositive("effectiveFixedRate", "T", T);
+  requireNonNegative("effectiveFixedRate", "E", E);
+  return rFix - fS - fT - (E / N) * (DAYS_PER_YEAR / T);
 }
 
 /** Value change per 1 percentage point move in implied APR. */

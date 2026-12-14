@@ -32,15 +32,25 @@ describe("worked example (docs/spec.md)", () => {
   it("settlementCount(60, 8) is 180", () => {
     expect(engine.settlementCount(60, 8)).toBe(180);
   });
-  it.todo("fixedLeg for N=10, rFix=0.06, T=60 is 0.09863");
-  it.todo("netLockedIn for N=10, rFix=0.06, fT=0.0005, fS=0.002, E=0.00027, T=60 is 0.09425");
+  it("fixedLeg for N=10, rFix=0.06, T=60 is 0.09863", () => {
+    expect(engine.fixedLeg({ N: 10, rFix: 0.06, T: 60 })).toBeCloseTo(0.09863, 5);
+  });
+  it("netLockedIn for N=10, rFix=0.06, fT=0.0005, fS=0.002, E=0.00027, T=60 is 0.09425", () => {
+    expect(
+      engine.netLockedIn({ N: 10, rFix: 0.06, fT: 0.0005, fS: 0.002, E: 0.00027, T: 60 }),
+    ).toBeCloseTo(0.09425, 5);
+  });
   it("takerFee({N: 10, fT: 0.0005, T: 60}) is about 0.00082", () => {
     expect(engine.takerFee({ N: 10, fT: 0.0005, T: 60 })).toBeCloseTo(0.00082, 5);
   });
   it("settlementFees({N: 10, fS: 0.002, T: 60}) is about 0.00329", () => {
     expect(engine.settlementFees({ N: 10, fS: 0.002, T: 60 })).toBeCloseTo(0.00329, 5);
   });
-  it.todo("effectiveFixedRate is about 0.0573");
+  it("effectiveFixedRate({rFix: 0.06, fT: 0.0005, fS: 0.002, E: 0.00027, N: 10, T: 60}) is about 0.0573", () => {
+    expect(
+      engine.effectiveFixedRate({ rFix: 0.06, fT: 0.0005, fS: 0.002, E: 0.00027, N: 10, T: 60 }),
+    ).toBeCloseTo(0.0573, 4);
+  });
   it.todo("rateSensitivity for N=10, TRem=60 is 0.01644");
   it.todo("margin (IM) for fIM=1.5, N=10, TRem=60, rMark=0.06, rFloor=0.08 is 0.19726");
   it.todo("unrealisedPnl for a short after a 6% to 16% jump with 59 days left is -0.16164");
@@ -140,6 +150,207 @@ describe("periodPayment", () => {
   });
 });
 
+describe("totalSettlement", () => {
+  // Worked example inputs with a short illustrative path, not market data.
+  // Each test changes one input with { ...base, input: value }.
+  const base = { side: "long", N: 10, rFix: 0.06, rFloatPath: [0.08, 0.05, 0.07], h: 8 };
+  it.todo("totalSettlement values from Tasty's sheet");
+  it("totalSettlement throws when rFloatPath is not an array", () => {
+    expect(() => engine.totalSettlement({ ...base, rFloatPath: 0.06 })).toThrow(
+      "rFloatPath must be an array",
+    );
+    expect(() => engine.totalSettlement({ ...base, rFloatPath: undefined })).toThrow(
+      "rFloatPath must be an array",
+    );
+  });
+  it("totalSettlement throws when rFloatPath is empty", () => {
+    expect(() => engine.totalSettlement({ ...base, rFloatPath: [] })).toThrow(
+      "rFloatPath must not be empty",
+    );
+  });
+  it("totalSettlement throws when a rate in the path is not a finite number, naming its index", () => {
+    expect(() => engine.totalSettlement({ ...base, rFloatPath: [0.08, NaN] })).toThrow(
+      "rFloat at index 1 must be a finite number",
+    );
+    expect(() => engine.totalSettlement({ ...base, rFloatPath: [0.06, "0.06"] })).toThrow(
+      "rFloat at index 1 must be a finite number",
+    );
+    expect(() => engine.totalSettlement({ ...base, rFloatPath: [null, 0.06] })).toThrow(
+      "rFloat at index 0 must be a finite number",
+    );
+  });
+  it("totalSettlement throws when side is not long or short, naming totalSettlement", () => {
+    expect(() => engine.totalSettlement({ ...base, side: "invalid" })).toThrow(
+      "totalSettlement: side must be 'long' or 'short'",
+    );
+    expect(() => engine.totalSettlement({ ...base, side: undefined })).toThrow(
+      "totalSettlement: side must be 'long' or 'short'",
+    );
+  });
+  it("totalSettlement throws when N, rFix or h is not a finite number, naming totalSettlement", () => {
+    expect(() => engine.totalSettlement({ ...base, N: NaN })).toThrow(
+      "totalSettlement: N must be a finite number",
+    );
+    expect(() => engine.totalSettlement({ ...base, N: Infinity })).toThrow(
+      "totalSettlement: N must be a finite number",
+    );
+    expect(() => engine.totalSettlement({ ...base, rFix: undefined })).toThrow(
+      "totalSettlement: rFix must be a finite number",
+    );
+    expect(() => engine.totalSettlement({ ...base, rFix: NaN })).toThrow(
+      "totalSettlement: rFix must be a finite number",
+    );
+    expect(() => engine.totalSettlement({ ...base, h: NaN })).toThrow(
+      "totalSettlement: h must be a finite number",
+    );
+    expect(() => engine.totalSettlement({ ...base, h: Infinity })).toThrow(
+      "totalSettlement: h must be a finite number",
+    );
+  });
+  it("totalSettlement throws when N or h is zero or below, naming totalSettlement", () => {
+    expect(() => engine.totalSettlement({ ...base, N: 0 })).toThrow(
+      "totalSettlement: N must be positive",
+    );
+    expect(() => engine.totalSettlement({ ...base, N: -10 })).toThrow(
+      "totalSettlement: N must be positive",
+    );
+    expect(() => engine.totalSettlement({ ...base, h: 0 })).toThrow(
+      "totalSettlement: h must be positive",
+    );
+    expect(() => engine.totalSettlement({ ...base, h: -8 })).toThrow(
+      "totalSettlement: h must be positive",
+    );
+  });
+  it("totalSettlement allows negative rates in the path", () => {
+    expect(() => engine.totalSettlement({ ...base, rFloatPath: [0.06, -0.05] })).not.toThrow();
+  });
+  it("totalSettlement is about 0 when every rFloat equals rFix", () => {
+    const rFloatPath = [0.06, 0.06, 0.06];
+    expect(engine.totalSettlement({ ...base, rFloatPath })).toBeCloseTo(0, 10);
+    expect(engine.totalSettlement({ ...base, side: "short", rFloatPath })).toBeCloseTo(0, 10);
+  });
+  it("totalSettlement is about 0 when the rates cancel around rFix", () => {
+    expect(engine.totalSettlement({ ...base, rFloatPath: [0.08, 0.04] })).toBeCloseTo(0, 10);
+  });
+  it("totalSettlement for long and short add to about 0", () => {
+    const longTotal = engine.totalSettlement(base);
+    const shortTotal = engine.totalSettlement({ ...base, side: "short" });
+    expect(longTotal + shortTotal).toBeCloseTo(0, 10);
+  });
+  it("totalSettlement is positive for long and negative for short when every rFloat > rFix", () => {
+    const rFloatPath = [0.07, 0.08, 0.09];
+    expect(engine.totalSettlement({ ...base, rFloatPath })).toBeGreaterThan(0);
+    expect(engine.totalSettlement({ ...base, side: "short", rFloatPath })).toBeLessThan(0);
+  });
+  it("totalSettlement for a long with zero floating rate to maturity is minus fixedLeg", () => {
+    // Worked example: T = 60, h = 8, so one zero rate per settlement to maturity.
+    const rFloatPath = new Array(engine.settlementCount(60, 8)).fill(0);
+    expect(engine.totalSettlement({ ...base, rFloatPath })).toBeCloseTo(
+      -engine.fixedLeg({ N: 10, rFix: 0.06, T: 60 }),
+      10,
+    );
+  });
+});
+
+describe("fixedLeg", () => {
+  // Worked example inputs. Each test changes one input with { ...base, input: value }.
+  const base = { N: 10, rFix: 0.06, T: 60 };
+  it.todo("fixedLeg values from Tasty's sheet");
+  it("fixedLeg throws when N, rFix or T is not a finite number", () => {
+    expect(() => engine.fixedLeg({ ...base, N: NaN })).toThrow("N must be a finite number");
+    expect(() => engine.fixedLeg({ ...base, N: Infinity })).toThrow("N must be a finite number");
+    expect(() => engine.fixedLeg({ ...base, rFix: undefined })).toThrow(
+      "rFix must be a finite number",
+    );
+    expect(() => engine.fixedLeg({ ...base, rFix: null })).toThrow("rFix must be a finite number");
+    expect(() => engine.fixedLeg({ ...base, rFix: NaN })).toThrow("rFix must be a finite number");
+    expect(() => engine.fixedLeg({ ...base, rFix: Infinity })).toThrow(
+      "rFix must be a finite number",
+    );
+    expect(() => engine.fixedLeg({ ...base, T: NaN })).toThrow("T must be a finite number");
+    expect(() => engine.fixedLeg({ ...base, T: Infinity })).toThrow("T must be a finite number");
+  });
+  it("fixedLeg throws when N or T is zero or below", () => {
+    expect(() => engine.fixedLeg({ ...base, N: 0 })).toThrow("N must be positive");
+    expect(() => engine.fixedLeg({ ...base, N: -10 })).toThrow("N must be positive");
+    expect(() => engine.fixedLeg({ ...base, T: 0 })).toThrow("T must be positive");
+    expect(() => engine.fixedLeg({ ...base, T: -60 })).toThrow("T must be positive");
+  });
+  it("fixedLeg is about 0 when rFix is 0", () => {
+    expect(engine.fixedLeg({ ...base, rFix: 0 })).toBeCloseTo(0, 10);
+  });
+  it("fixedLeg allows a negative rFix and flips sign", () => {
+    const positive = engine.fixedLeg(base);
+    const negative = engine.fixedLeg({ ...base, rFix: -0.06 });
+    expect(negative).toBeLessThan(0);
+    expect(negative).toBeCloseTo(-positive, 10);
+  });
+});
+
+describe("netLockedIn", () => {
+  // Worked example inputs. Each test changes one input with { ...base, input: value }.
+  const base = { N: 10, rFix: 0.06, fT: 0.0005, fS: 0.002, E: 0.00027, T: 60 };
+  it.todo("netLockedIn values from Tasty's sheet");
+  it("netLockedIn throws when N, rFix, fT, fS, E or T is not a finite number", () => {
+    expect(() => engine.netLockedIn({ ...base, N: NaN })).toThrow("N must be a finite number");
+    expect(() => engine.netLockedIn({ ...base, N: Infinity })).toThrow("N must be a finite number");
+    expect(() => engine.netLockedIn({ ...base, rFix: NaN })).toThrow(
+      "rFix must be a finite number",
+    );
+    expect(() => engine.netLockedIn({ ...base, rFix: Infinity })).toThrow(
+      "rFix must be a finite number",
+    );
+    expect(() => engine.netLockedIn({ ...base, fT: NaN })).toThrow("fT must be a finite number");
+    expect(() => engine.netLockedIn({ ...base, fS: Infinity })).toThrow(
+      "fS must be a finite number",
+    );
+    expect(() => engine.netLockedIn({ ...base, E: undefined })).toThrow(
+      "E must be a finite number",
+    );
+    expect(() => engine.netLockedIn({ ...base, E: null })).toThrow("E must be a finite number");
+    expect(() => engine.netLockedIn({ ...base, T: NaN })).toThrow("T must be a finite number");
+    expect(() => engine.netLockedIn({ ...base, T: Infinity })).toThrow("T must be a finite number");
+  });
+  it("netLockedIn throws when N or T is zero or below", () => {
+    expect(() => engine.netLockedIn({ ...base, N: 0 })).toThrow("N must be positive");
+    expect(() => engine.netLockedIn({ ...base, N: -10 })).toThrow("N must be positive");
+    expect(() => engine.netLockedIn({ ...base, T: 0 })).toThrow("T must be positive");
+    expect(() => engine.netLockedIn({ ...base, T: -60 })).toThrow("T must be positive");
+  });
+  it("netLockedIn throws when fT, fS or E is negative", () => {
+    expect(() => engine.netLockedIn({ ...base, fT: -0.0005 })).toThrow("fT must be non-negative");
+    expect(() => engine.netLockedIn({ ...base, fS: -0.002 })).toThrow("fS must be non-negative");
+    expect(() => engine.netLockedIn({ ...base, E: -0.00027 })).toThrow("E must be non-negative");
+  });
+  it("netLockedIn equals fixedLeg when every fee is zero", () => {
+    const { N, rFix, T } = base;
+    expect(engine.netLockedIn({ ...base, fT: 0, fS: 0, E: 0 })).toBeCloseTo(
+      engine.fixedLeg({ N, rFix, T }),
+      10,
+    );
+  });
+  it("netLockedIn equals fixedLeg minus takerFee, settlementFees and E", () => {
+    const { N, rFix, fT, fS, E, T } = base;
+    const parts =
+      engine.fixedLeg({ N, rFix, T }) -
+      engine.takerFee({ N, fT, T }) -
+      engine.settlementFees({ N, fS, T }) -
+      E;
+    expect(engine.netLockedIn(base)).toBeCloseTo(parts, 10);
+  });
+  it("netLockedIn matches effectiveFixedRate when scaled by 365 / (N T)", () => {
+    const { N, T } = base;
+    expect((engine.netLockedIn(base) / N) * (365 / T)).toBeCloseTo(
+      engine.effectiveFixedRate(base),
+      10,
+    );
+  });
+  it("netLockedIn can be negative when rFix is below the fees, without throwing", () => {
+    expect(engine.netLockedIn({ ...base, rFix: 0.001 })).toBeLessThan(0);
+    expect(engine.netLockedIn({ ...base, rFix: -0.02 })).toBeLessThan(0);
+  });
+});
+
 describe("takerFee", () => {
   // Worked example inputs. Each test changes one input with { ...base, input: value }.
   const base = { N: 10, fT: 0.0005, T: 60 };
@@ -199,6 +410,85 @@ describe("settlementFees", () => {
   });
   it("settlementFees allows a zero fee rate and returns about 0", () => {
     expect(engine.settlementFees({ ...base, fS: 0 })).toBeCloseTo(0, 10);
+  });
+});
+
+describe("effectiveFixedRate", () => {
+  // Worked example inputs. Each test changes one input with { ...base, input: value }.
+  const base = { rFix: 0.06, fT: 0.0005, fS: 0.002, E: 0.00027, N: 10, T: 60 };
+
+  it("effectiveFixedRate throws when rFix is NaN, null or infinite", () => {
+    expect(() => engine.effectiveFixedRate({ ...base, rFix: NaN })).toThrow(
+      "rFix must be a finite number",
+    );
+    expect(() => engine.effectiveFixedRate({ ...base, rFix: null })).toThrow(
+      "rFix must be a finite number",
+    );
+    expect(() => engine.effectiveFixedRate({ ...base, rFix: Infinity })).toThrow(
+      "rFix must be a finite number",
+    );
+    expect(() => engine.effectiveFixedRate({ ...base, rFix: -Infinity })).toThrow(
+      "rFix must be a finite number",
+    );
+  });
+  it("effectiveFixedRate throws when N is zero or below", () => {
+    expect(() => engine.effectiveFixedRate({ ...base, N: 0 })).toThrow("N must be positive");
+    expect(() => engine.effectiveFixedRate({ ...base, N: -10 })).toThrow("N must be positive");
+  });
+  it("effectiveFixedRate throws when T is zero or below", () => {
+    expect(() => engine.effectiveFixedRate({ ...base, T: 0 })).toThrow("T must be positive");
+    expect(() => engine.effectiveFixedRate({ ...base, T: -60 })).toThrow("T must be positive");
+  });
+  it("effectiveFixedRate throws when fT or fS is negative", () => {
+    expect(() => engine.effectiveFixedRate({ ...base, fT: -0.0005 })).toThrow(
+      "fT must be non-negative",
+    );
+    expect(() => engine.effectiveFixedRate({ ...base, fS: -0.002 })).toThrow(
+      "fS must be non-negative",
+    );
+  });
+  it("effectiveFixedRate throws when E is missing, null or negative", () => {
+    expect(() => engine.effectiveFixedRate({ ...base, E: undefined })).toThrow(
+      "E must be a finite number",
+    );
+    expect(() => engine.effectiveFixedRate({ ...base, E: null })).toThrow(
+      "E must be a finite number",
+    );
+    expect(() => engine.effectiveFixedRate({ ...base, E: -0.00027 })).toThrow(
+      "E must be non-negative",
+    );
+  });
+  it("effectiveFixedRate throws when N, T, fT or fS is not a finite number", () => {
+    expect(() => engine.effectiveFixedRate({ ...base, N: NaN })).toThrow(
+      "N must be a finite number",
+    );
+    expect(() => engine.effectiveFixedRate({ ...base, N: Infinity })).toThrow(
+      "N must be a finite number",
+    );
+    expect(() => engine.effectiveFixedRate({ ...base, T: NaN })).toThrow(
+      "T must be a finite number",
+    );
+    expect(() => engine.effectiveFixedRate({ ...base, T: Infinity })).toThrow(
+      "T must be a finite number",
+    );
+    expect(() => engine.effectiveFixedRate({ ...base, fT: undefined })).toThrow(
+      "fT must be a finite number",
+    );
+    expect(() => engine.effectiveFixedRate({ ...base, fT: NaN })).toThrow(
+      "fT must be a finite number",
+    );
+    expect(() => engine.effectiveFixedRate({ ...base, fS: undefined })).toThrow(
+      "fS must be a finite number",
+    );
+    expect(() => engine.effectiveFixedRate({ ...base, fS: Infinity })).toThrow(
+      "fS must be a finite number",
+    );
+  });
+  it("effectiveFixedRate allows a zero entrance fee", () => {
+    expect(() => engine.effectiveFixedRate({ ...base, E: 0 })).not.toThrow();
+  });
+  it("effectiveFixedRate allows a negative rFix and returns a negative rate, without throwing", () => {
+    expect(engine.effectiveFixedRate({ ...base, rFix: -0.02 })).toBeLessThan(0);
   });
 });
 
