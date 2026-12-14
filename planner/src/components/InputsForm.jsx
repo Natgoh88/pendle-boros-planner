@@ -34,7 +34,14 @@ function buildDraftMap(inputs) {
   return map;
 }
 
-export default function InputsForm({ inputs, onChange }) {
+export default function InputsForm({
+  inputs,
+  onChange,
+  onLoadWorkedExample,
+  scenarios,
+  selectedScenarioId,
+  onSelectScenario,
+}) {
   const [drafts, setDrafts] = useState(() => buildDraftMap(inputs));
 
   const handleFieldBlur = (e) => {
@@ -83,7 +90,28 @@ export default function InputsForm({ inputs, onChange }) {
   return (
     <section className="card">
       <h2>Inputs</h2>
-
+      <div
+        className="preset-controls"
+        style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", marginBottom: "0.75rem" }}
+      >
+        <button type="button" onClick={onLoadWorkedExample}>
+          Load worked example
+        </button>
+        {scenarios?.length > 0 && (
+          <select
+            aria-label="Saved scenario"
+            value={selectedScenarioId || ""}
+            onChange={(e) => onSelectScenario?.(e.target.value)}
+          >
+            <option value="">Choose a saved scenario</option>
+            {scenarios.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.data?.name || item.id}
+              </option>
+            ))}
+          </select>
+        )}
+      </div>
       <div className="input-group">
         <label htmlFor="side">Side</label>
         <select id="side" name="side" value={inputs.side} onChange={handleFieldChange}>
