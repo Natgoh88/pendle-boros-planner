@@ -32,24 +32,51 @@ describe("worked example (docs/spec.md)", () => {
   it("settlementCount(60, 8) is 180", () => {
     expect(engine.settlementCount(60, 8)).toBe(180);
   });
-  it.todo("fixedLeg for N=10, rFix=0.06, T=60 is 0.09863");
-  it.todo("netLockedIn for N=10, rFix=0.06, fT=0.0005, fS=0.002, E=0.00027, T=60 is 0.09425");
+  it("fixedLeg for N=10, rFix=0.06, T=60 is 0.09863", () => {
+    expect(engine.fixedLeg({ N: 10, rFix: 0.06, T: 60 })).toBeCloseTo(0.09863, 5);
+  });
+  it("netLockedIn for N=10, rFix=0.06, fT=0.0005, fS=0.002, E=0.00027, T=60 is 0.09425", () => {
+    expect(
+      engine.netLockedIn({ N: 10, rFix: 0.06, fT: 0.0005, fS: 0.002, E: 0.00027, T: 60 }),
+    ).toBeCloseTo(0.09425, 5);
+  });
   it("takerFee({N: 10, fT: 0.0005, T: 60}) is about 0.00082", () => {
     expect(engine.takerFee({ N: 10, fT: 0.0005, T: 60 })).toBeCloseTo(0.00082, 5);
   });
   it("settlementFees({N: 10, fS: 0.002, T: 60}) is about 0.00329", () => {
     expect(engine.settlementFees({ N: 10, fS: 0.002, T: 60 })).toBeCloseTo(0.00329, 5);
   });
-  it.todo("effectiveFixedRate is about 0.0573");
-  it.todo("rateSensitivity for N=10, TRem=60 is 0.01644");
-  it.todo("margin (IM) for fIM=1.5, N=10, TRem=60, rMark=0.06, rFloor=0.08 is 0.19726");
-  it.todo("unrealisedPnl for a short after a 6% to 16% jump with 59 days left is -0.16164");
+  it("effectiveFixedRate({rFix: 0.06, fT: 0.0005, fS: 0.002, E: 0.00027, N: 10, T: 60}) is about 0.0573", () => {
+    expect(
+      engine.effectiveFixedRate({ rFix: 0.06, fT: 0.0005, fS: 0.002, E: 0.00027, N: 10, T: 60 }),
+    ).toBeCloseTo(0.0573, 4);
+  });
+  it("rateSensitivity for N=10, TRem=60 is about 0.01644", () => {
+    expect(engine.rateSensitivity({ N: 10, TRem: 60 })).toBeCloseTo(0.01644, 5);
+  });
+  it("margin (IM) for fIM=1.5, N=10, TRem=60, tFloor=7, rMark=0.06, rFloor=0.08 is 0.19726", () => {
+    expect(
+      engine.margin({ factor: 1.5, N: 10, TRem: 60, tFloor: 7, rMark: 0.06, rFloor: 0.08 }),
+    ).toBeCloseTo(0.19726, 5);
+  });
+  it("margin (MM) for fMM=0.99, N=10, TRem=59, tFloor=7, rMark=0.16, rFloor=0.08 is 0.25604", () => {
+    expect(
+      engine.margin({ factor: 0.99, N: 10, TRem: 59, tFloor: 7, rMark: 0.16, rFloor: 0.08 }),
+    ).toBeCloseTo(0.25604, 5);
+  });
+  it("unrealisedPnl for a short after a 6% to 16% jump with 59 days left is -0.16164", () => {
+    expect(
+      engine.unrealisedPnl({ side: "short", N: 10, rFix: 0.06, rMark: 0.16, TRem: 59 }),
+    ).toBeCloseTo(-0.16164, 5);
+  });
   it.todo("liquidationRate for a short with C=1 is about 0.341");
   it.todo("liquidationRate for a short with C=0.3 is about 0.123");
 });
 
 describe("Boros docs cross-check", () => {
-  it.todo("rateSensitivity for N=1000, TRem=60 is about 1.64");
+  it("rateSensitivity for N=1000, TRem=60 is about 1.64", () => {
+    expect(engine.rateSensitivity({ N: 1000, TRem: 60 })).toBeCloseTo(1.64, 2);
+  });
 });
 
 describe("settlementCount", () => {
@@ -140,6 +167,207 @@ describe("periodPayment", () => {
   });
 });
 
+describe("totalSettlement", () => {
+  // Worked example inputs with a short illustrative path, not market data.
+  // Each test changes one input with { ...base, input: value }.
+  const base = { side: "long", N: 10, rFix: 0.06, rFloatPath: [0.08, 0.05, 0.07], h: 8 };
+  it.todo("totalSettlement values from Tasty's sheet");
+  it("totalSettlement throws when rFloatPath is not an array", () => {
+    expect(() => engine.totalSettlement({ ...base, rFloatPath: 0.06 })).toThrow(
+      "rFloatPath must be an array",
+    );
+    expect(() => engine.totalSettlement({ ...base, rFloatPath: undefined })).toThrow(
+      "rFloatPath must be an array",
+    );
+  });
+  it("totalSettlement throws when rFloatPath is empty", () => {
+    expect(() => engine.totalSettlement({ ...base, rFloatPath: [] })).toThrow(
+      "rFloatPath must not be empty",
+    );
+  });
+  it("totalSettlement throws when a rate in the path is not a finite number, naming its index", () => {
+    expect(() => engine.totalSettlement({ ...base, rFloatPath: [0.08, NaN] })).toThrow(
+      "rFloat at index 1 must be a finite number",
+    );
+    expect(() => engine.totalSettlement({ ...base, rFloatPath: [0.06, "0.06"] })).toThrow(
+      "rFloat at index 1 must be a finite number",
+    );
+    expect(() => engine.totalSettlement({ ...base, rFloatPath: [null, 0.06] })).toThrow(
+      "rFloat at index 0 must be a finite number",
+    );
+  });
+  it("totalSettlement throws when side is not long or short, naming totalSettlement", () => {
+    expect(() => engine.totalSettlement({ ...base, side: "invalid" })).toThrow(
+      "totalSettlement: side must be 'long' or 'short'",
+    );
+    expect(() => engine.totalSettlement({ ...base, side: undefined })).toThrow(
+      "totalSettlement: side must be 'long' or 'short'",
+    );
+  });
+  it("totalSettlement throws when N, rFix or h is not a finite number, naming totalSettlement", () => {
+    expect(() => engine.totalSettlement({ ...base, N: NaN })).toThrow(
+      "totalSettlement: N must be a finite number",
+    );
+    expect(() => engine.totalSettlement({ ...base, N: Infinity })).toThrow(
+      "totalSettlement: N must be a finite number",
+    );
+    expect(() => engine.totalSettlement({ ...base, rFix: undefined })).toThrow(
+      "totalSettlement: rFix must be a finite number",
+    );
+    expect(() => engine.totalSettlement({ ...base, rFix: NaN })).toThrow(
+      "totalSettlement: rFix must be a finite number",
+    );
+    expect(() => engine.totalSettlement({ ...base, h: NaN })).toThrow(
+      "totalSettlement: h must be a finite number",
+    );
+    expect(() => engine.totalSettlement({ ...base, h: Infinity })).toThrow(
+      "totalSettlement: h must be a finite number",
+    );
+  });
+  it("totalSettlement throws when N or h is zero or below, naming totalSettlement", () => {
+    expect(() => engine.totalSettlement({ ...base, N: 0 })).toThrow(
+      "totalSettlement: N must be positive",
+    );
+    expect(() => engine.totalSettlement({ ...base, N: -10 })).toThrow(
+      "totalSettlement: N must be positive",
+    );
+    expect(() => engine.totalSettlement({ ...base, h: 0 })).toThrow(
+      "totalSettlement: h must be positive",
+    );
+    expect(() => engine.totalSettlement({ ...base, h: -8 })).toThrow(
+      "totalSettlement: h must be positive",
+    );
+  });
+  it("totalSettlement allows negative rates in the path", () => {
+    expect(() => engine.totalSettlement({ ...base, rFloatPath: [0.06, -0.05] })).not.toThrow();
+  });
+  it("totalSettlement is about 0 when every rFloat equals rFix", () => {
+    const rFloatPath = [0.06, 0.06, 0.06];
+    expect(engine.totalSettlement({ ...base, rFloatPath })).toBeCloseTo(0, 10);
+    expect(engine.totalSettlement({ ...base, side: "short", rFloatPath })).toBeCloseTo(0, 10);
+  });
+  it("totalSettlement is about 0 when the rates cancel around rFix", () => {
+    expect(engine.totalSettlement({ ...base, rFloatPath: [0.08, 0.04] })).toBeCloseTo(0, 10);
+  });
+  it("totalSettlement for long and short add to about 0", () => {
+    const longTotal = engine.totalSettlement(base);
+    const shortTotal = engine.totalSettlement({ ...base, side: "short" });
+    expect(longTotal + shortTotal).toBeCloseTo(0, 10);
+  });
+  it("totalSettlement is positive for long and negative for short when every rFloat > rFix", () => {
+    const rFloatPath = [0.07, 0.08, 0.09];
+    expect(engine.totalSettlement({ ...base, rFloatPath })).toBeGreaterThan(0);
+    expect(engine.totalSettlement({ ...base, side: "short", rFloatPath })).toBeLessThan(0);
+  });
+  it("totalSettlement for a long with zero floating rate to maturity is minus fixedLeg", () => {
+    // Worked example: T = 60, h = 8, so one zero rate per settlement to maturity.
+    const rFloatPath = new Array(engine.settlementCount(60, 8)).fill(0);
+    expect(engine.totalSettlement({ ...base, rFloatPath })).toBeCloseTo(
+      -engine.fixedLeg({ N: 10, rFix: 0.06, T: 60 }),
+      10,
+    );
+  });
+});
+
+describe("fixedLeg", () => {
+  // Worked example inputs. Each test changes one input with { ...base, input: value }.
+  const base = { N: 10, rFix: 0.06, T: 60 };
+  it.todo("fixedLeg values from Tasty's sheet");
+  it("fixedLeg throws when N, rFix or T is not a finite number", () => {
+    expect(() => engine.fixedLeg({ ...base, N: NaN })).toThrow("N must be a finite number");
+    expect(() => engine.fixedLeg({ ...base, N: Infinity })).toThrow("N must be a finite number");
+    expect(() => engine.fixedLeg({ ...base, rFix: undefined })).toThrow(
+      "rFix must be a finite number",
+    );
+    expect(() => engine.fixedLeg({ ...base, rFix: null })).toThrow("rFix must be a finite number");
+    expect(() => engine.fixedLeg({ ...base, rFix: NaN })).toThrow("rFix must be a finite number");
+    expect(() => engine.fixedLeg({ ...base, rFix: Infinity })).toThrow(
+      "rFix must be a finite number",
+    );
+    expect(() => engine.fixedLeg({ ...base, T: NaN })).toThrow("T must be a finite number");
+    expect(() => engine.fixedLeg({ ...base, T: Infinity })).toThrow("T must be a finite number");
+  });
+  it("fixedLeg throws when N or T is zero or below", () => {
+    expect(() => engine.fixedLeg({ ...base, N: 0 })).toThrow("N must be positive");
+    expect(() => engine.fixedLeg({ ...base, N: -10 })).toThrow("N must be positive");
+    expect(() => engine.fixedLeg({ ...base, T: 0 })).toThrow("T must be positive");
+    expect(() => engine.fixedLeg({ ...base, T: -60 })).toThrow("T must be positive");
+  });
+  it("fixedLeg is about 0 when rFix is 0", () => {
+    expect(engine.fixedLeg({ ...base, rFix: 0 })).toBeCloseTo(0, 10);
+  });
+  it("fixedLeg allows a negative rFix and flips sign", () => {
+    const positive = engine.fixedLeg(base);
+    const negative = engine.fixedLeg({ ...base, rFix: -0.06 });
+    expect(negative).toBeLessThan(0);
+    expect(negative).toBeCloseTo(-positive, 10);
+  });
+});
+
+describe("netLockedIn", () => {
+  // Worked example inputs. Each test changes one input with { ...base, input: value }.
+  const base = { N: 10, rFix: 0.06, fT: 0.0005, fS: 0.002, E: 0.00027, T: 60 };
+  it.todo("netLockedIn values from Tasty's sheet");
+  it("netLockedIn throws when N, rFix, fT, fS, E or T is not a finite number", () => {
+    expect(() => engine.netLockedIn({ ...base, N: NaN })).toThrow("N must be a finite number");
+    expect(() => engine.netLockedIn({ ...base, N: Infinity })).toThrow("N must be a finite number");
+    expect(() => engine.netLockedIn({ ...base, rFix: NaN })).toThrow(
+      "rFix must be a finite number",
+    );
+    expect(() => engine.netLockedIn({ ...base, rFix: Infinity })).toThrow(
+      "rFix must be a finite number",
+    );
+    expect(() => engine.netLockedIn({ ...base, fT: NaN })).toThrow("fT must be a finite number");
+    expect(() => engine.netLockedIn({ ...base, fS: Infinity })).toThrow(
+      "fS must be a finite number",
+    );
+    expect(() => engine.netLockedIn({ ...base, E: undefined })).toThrow(
+      "E must be a finite number",
+    );
+    expect(() => engine.netLockedIn({ ...base, E: null })).toThrow("E must be a finite number");
+    expect(() => engine.netLockedIn({ ...base, T: NaN })).toThrow("T must be a finite number");
+    expect(() => engine.netLockedIn({ ...base, T: Infinity })).toThrow("T must be a finite number");
+  });
+  it("netLockedIn throws when N or T is zero or below", () => {
+    expect(() => engine.netLockedIn({ ...base, N: 0 })).toThrow("N must be positive");
+    expect(() => engine.netLockedIn({ ...base, N: -10 })).toThrow("N must be positive");
+    expect(() => engine.netLockedIn({ ...base, T: 0 })).toThrow("T must be positive");
+    expect(() => engine.netLockedIn({ ...base, T: -60 })).toThrow("T must be positive");
+  });
+  it("netLockedIn throws when fT, fS or E is negative", () => {
+    expect(() => engine.netLockedIn({ ...base, fT: -0.0005 })).toThrow("fT must be non-negative");
+    expect(() => engine.netLockedIn({ ...base, fS: -0.002 })).toThrow("fS must be non-negative");
+    expect(() => engine.netLockedIn({ ...base, E: -0.00027 })).toThrow("E must be non-negative");
+  });
+  it("netLockedIn equals fixedLeg when every fee is zero", () => {
+    const { N, rFix, T } = base;
+    expect(engine.netLockedIn({ ...base, fT: 0, fS: 0, E: 0 })).toBeCloseTo(
+      engine.fixedLeg({ N, rFix, T }),
+      10,
+    );
+  });
+  it("netLockedIn equals fixedLeg minus takerFee, settlementFees and E", () => {
+    const { N, rFix, fT, fS, E, T } = base;
+    const parts =
+      engine.fixedLeg({ N, rFix, T }) -
+      engine.takerFee({ N, fT, T }) -
+      engine.settlementFees({ N, fS, T }) -
+      E;
+    expect(engine.netLockedIn(base)).toBeCloseTo(parts, 10);
+  });
+  it("netLockedIn matches effectiveFixedRate when scaled by 365 / (N T)", () => {
+    const { N, T } = base;
+    expect((engine.netLockedIn(base) / N) * (365 / T)).toBeCloseTo(
+      engine.effectiveFixedRate(base),
+      10,
+    );
+  });
+  it("netLockedIn can be negative when rFix is below the fees, without throwing", () => {
+    expect(engine.netLockedIn({ ...base, rFix: 0.001 })).toBeLessThan(0);
+    expect(engine.netLockedIn({ ...base, rFix: -0.02 })).toBeLessThan(0);
+  });
+});
+
 describe("takerFee", () => {
   // Worked example inputs. Each test changes one input with { ...base, input: value }.
   const base = { N: 10, fT: 0.0005, T: 60 };
@@ -199,6 +427,301 @@ describe("settlementFees", () => {
   });
   it("settlementFees allows a zero fee rate and returns about 0", () => {
     expect(engine.settlementFees({ ...base, fS: 0 })).toBeCloseTo(0, 10);
+  });
+});
+
+describe("effectiveFixedRate", () => {
+  // Worked example inputs. Each test changes one input with { ...base, input: value }.
+  const base = { rFix: 0.06, fT: 0.0005, fS: 0.002, E: 0.00027, N: 10, T: 60 };
+
+  it("effectiveFixedRate throws when rFix is NaN, null or infinite", () => {
+    expect(() => engine.effectiveFixedRate({ ...base, rFix: NaN })).toThrow(
+      "rFix must be a finite number",
+    );
+    expect(() => engine.effectiveFixedRate({ ...base, rFix: null })).toThrow(
+      "rFix must be a finite number",
+    );
+    expect(() => engine.effectiveFixedRate({ ...base, rFix: Infinity })).toThrow(
+      "rFix must be a finite number",
+    );
+    expect(() => engine.effectiveFixedRate({ ...base, rFix: -Infinity })).toThrow(
+      "rFix must be a finite number",
+    );
+  });
+  it("effectiveFixedRate throws when N is zero or below", () => {
+    expect(() => engine.effectiveFixedRate({ ...base, N: 0 })).toThrow("N must be positive");
+    expect(() => engine.effectiveFixedRate({ ...base, N: -10 })).toThrow("N must be positive");
+  });
+  it("effectiveFixedRate throws when T is zero or below", () => {
+    expect(() => engine.effectiveFixedRate({ ...base, T: 0 })).toThrow("T must be positive");
+    expect(() => engine.effectiveFixedRate({ ...base, T: -60 })).toThrow("T must be positive");
+  });
+  it("effectiveFixedRate throws when fT or fS is negative", () => {
+    expect(() => engine.effectiveFixedRate({ ...base, fT: -0.0005 })).toThrow(
+      "fT must be non-negative",
+    );
+    expect(() => engine.effectiveFixedRate({ ...base, fS: -0.002 })).toThrow(
+      "fS must be non-negative",
+    );
+  });
+  it("effectiveFixedRate throws when E is missing, null or negative", () => {
+    expect(() => engine.effectiveFixedRate({ ...base, E: undefined })).toThrow(
+      "E must be a finite number",
+    );
+    expect(() => engine.effectiveFixedRate({ ...base, E: null })).toThrow(
+      "E must be a finite number",
+    );
+    expect(() => engine.effectiveFixedRate({ ...base, E: -0.00027 })).toThrow(
+      "E must be non-negative",
+    );
+  });
+  it("effectiveFixedRate throws when N, T, fT or fS is not a finite number", () => {
+    expect(() => engine.effectiveFixedRate({ ...base, N: NaN })).toThrow(
+      "N must be a finite number",
+    );
+    expect(() => engine.effectiveFixedRate({ ...base, N: Infinity })).toThrow(
+      "N must be a finite number",
+    );
+    expect(() => engine.effectiveFixedRate({ ...base, T: NaN })).toThrow(
+      "T must be a finite number",
+    );
+    expect(() => engine.effectiveFixedRate({ ...base, T: Infinity })).toThrow(
+      "T must be a finite number",
+    );
+    expect(() => engine.effectiveFixedRate({ ...base, fT: undefined })).toThrow(
+      "fT must be a finite number",
+    );
+    expect(() => engine.effectiveFixedRate({ ...base, fT: NaN })).toThrow(
+      "fT must be a finite number",
+    );
+    expect(() => engine.effectiveFixedRate({ ...base, fS: undefined })).toThrow(
+      "fS must be a finite number",
+    );
+    expect(() => engine.effectiveFixedRate({ ...base, fS: Infinity })).toThrow(
+      "fS must be a finite number",
+    );
+  });
+  it("effectiveFixedRate allows a zero entrance fee", () => {
+    expect(() => engine.effectiveFixedRate({ ...base, E: 0 })).not.toThrow();
+  });
+  it("effectiveFixedRate allows a negative rFix and returns a negative rate, without throwing", () => {
+    expect(engine.effectiveFixedRate({ ...base, rFix: -0.02 })).toBeLessThan(0);
+  });
+});
+
+describe("rateSensitivity", () => {
+  // Worked example inputs. Each test changes one input with { ...base, input: value }.
+  const base = { N: 10, TRem: 60 };
+
+  it.todo("rateSensitivity values from Tasty's sheet");
+  it("rateSensitivity throws when N or TRem is not a finite number", () => {
+    expect(() => engine.rateSensitivity({ ...base, N: NaN })).toThrow("N must be a finite number");
+    expect(() => engine.rateSensitivity({ ...base, N: Infinity })).toThrow(
+      "N must be a finite number",
+    );
+    expect(() => engine.rateSensitivity({ ...base, N: undefined })).toThrow(
+      "N must be a finite number",
+    );
+    expect(() => engine.rateSensitivity({ ...base, N: null })).toThrow("N must be a finite number");
+    expect(() => engine.rateSensitivity({ ...base, TRem: NaN })).toThrow(
+      "TRem must be a finite number",
+    );
+    expect(() => engine.rateSensitivity({ ...base, TRem: Infinity })).toThrow(
+      "TRem must be a finite number",
+    );
+    expect(() => engine.rateSensitivity({ ...base, TRem: undefined })).toThrow(
+      "TRem must be a finite number",
+    );
+    expect(() => engine.rateSensitivity({ ...base, TRem: null })).toThrow(
+      "TRem must be a finite number",
+    );
+  });
+  it("rateSensitivity throws when N or TRem is zero or below", () => {
+    expect(() => engine.rateSensitivity({ ...base, N: 0 })).toThrow("N must be positive");
+    expect(() => engine.rateSensitivity({ ...base, N: -10 })).toThrow("N must be positive");
+    expect(() => engine.rateSensitivity({ ...base, TRem: 0 })).toThrow("TRem must be positive");
+    expect(() => engine.rateSensitivity({ ...base, TRem: -60 })).toThrow("TRem must be positive");
+  });
+});
+
+describe("dailyRange", () => {
+  // Valid inputs for the check tests only. sigmaD comes from history (spec inputs table),
+  // so 0.1 is a placeholder, not a market value.
+  const base = { N: 10, TRem: 60, sigmaD: 0.1 };
+
+  it.todo("dailyRange values from Tasty's sheet");
+  it("dailyRange throws when N, TRem or sigmaD is not a finite number", () => {
+    expect(() => engine.dailyRange({ ...base, N: NaN })).toThrow("N must be a finite number");
+    expect(() => engine.dailyRange({ ...base, N: Infinity })).toThrow("N must be a finite number");
+    expect(() => engine.dailyRange({ ...base, N: undefined })).toThrow("N must be a finite number");
+    expect(() => engine.dailyRange({ ...base, N: null })).toThrow("N must be a finite number");
+    expect(() => engine.dailyRange({ ...base, TRem: NaN })).toThrow("TRem must be a finite number");
+    expect(() => engine.dailyRange({ ...base, TRem: Infinity })).toThrow(
+      "TRem must be a finite number",
+    );
+    expect(() => engine.dailyRange({ ...base, TRem: undefined })).toThrow(
+      "TRem must be a finite number",
+    );
+    expect(() => engine.dailyRange({ ...base, TRem: null })).toThrow(
+      "TRem must be a finite number",
+    );
+    expect(() => engine.dailyRange({ ...base, sigmaD: NaN })).toThrow(
+      "sigmaD must be a finite number",
+    );
+    expect(() => engine.dailyRange({ ...base, sigmaD: Infinity })).toThrow(
+      "sigmaD must be a finite number",
+    );
+    expect(() => engine.dailyRange({ ...base, sigmaD: undefined })).toThrow(
+      "sigmaD must be a finite number",
+    );
+    expect(() => engine.dailyRange({ ...base, sigmaD: null })).toThrow(
+      "sigmaD must be a finite number",
+    );
+  });
+  it("dailyRange throws when N or TRem is zero or below", () => {
+    expect(() => engine.dailyRange({ ...base, N: 0 })).toThrow("N must be positive");
+    expect(() => engine.dailyRange({ ...base, N: -10 })).toThrow("N must be positive");
+    expect(() => engine.dailyRange({ ...base, TRem: 0 })).toThrow("TRem must be positive");
+    expect(() => engine.dailyRange({ ...base, TRem: -60 })).toThrow("TRem must be positive");
+  });
+  it("dailyRange throws when sigmaD is negative", () => {
+    expect(() => engine.dailyRange({ ...base, sigmaD: -0.1 })).toThrow(
+      "sigmaD must be non-negative",
+    );
+  });
+  it("dailyRange allows sigmaD = 0 and returns about 0", () => {
+    expect(engine.dailyRange({ ...base, sigmaD: 0 })).toBeCloseTo(0, 10);
+  });
+});
+
+describe("unrealisedPnl", () => {
+  // Worked example shock inputs. Each test changes one input with { ...base, input: value }.
+  const base = { side: "short", N: 10, rFix: 0.06, rMark: 0.16, TRem: 59 };
+
+  it.todo("unrealisedPnl values from Tasty's sheet");
+  it("unrealisedPnl throws when side is not 'long' or 'short'", () => {
+    expect(() => engine.unrealisedPnl({ ...base, side: "invalid" })).toThrow(
+      "side must be 'long' or 'short'",
+    );
+    expect(() => engine.unrealisedPnl({ ...base, side: undefined })).toThrow(
+      "side must be 'long' or 'short'",
+    );
+  });
+  it("unrealisedPnl throws when N, rFix, rMark or TRem is not a finite number", () => {
+    expect(() => engine.unrealisedPnl({ ...base, N: NaN })).toThrow("N must be a finite number");
+    expect(() => engine.unrealisedPnl({ ...base, rFix: Infinity })).toThrow(
+      "rFix must be a finite number",
+    );
+    expect(() => engine.unrealisedPnl({ ...base, rMark: NaN })).toThrow(
+      "rMark must be a finite number",
+    );
+    expect(() => engine.unrealisedPnl({ ...base, rMark: undefined })).toThrow(
+      "rMark must be a finite number",
+    );
+    expect(() => engine.unrealisedPnl({ ...base, TRem: Infinity })).toThrow(
+      "TRem must be a finite number",
+    );
+  });
+  it("unrealisedPnl throws when N or TRem is zero or below", () => {
+    expect(() => engine.unrealisedPnl({ ...base, N: 0 })).toThrow("N must be positive");
+    expect(() => engine.unrealisedPnl({ ...base, N: -10 })).toThrow("N must be positive");
+    expect(() => engine.unrealisedPnl({ ...base, TRem: 0 })).toThrow("TRem must be positive");
+    expect(() => engine.unrealisedPnl({ ...base, TRem: -60 })).toThrow("TRem must be positive");
+  });
+  it("unrealisedPnl is about 0 when rMark equals rFix", () => {
+    expect(engine.unrealisedPnl({ ...base, rMark: 0.06 })).toBeCloseTo(0, 10);
+  });
+  it("unrealisedPnl for long is minus short (mirror)", () => {
+    const short = engine.unrealisedPnl(base);
+    const long = engine.unrealisedPnl({ ...base, side: "long" });
+    expect(long).toBeCloseTo(-short, 10);
+  });
+  it("unrealisedPnl: short loses and long gains when rMark rises above rFix", () => {
+    expect(engine.unrealisedPnl(base)).toBeLessThan(0);
+    expect(engine.unrealisedPnl({ ...base, side: "long" })).toBeGreaterThan(0);
+  });
+  it("unrealisedPnl: short gains and long loses when rMark falls below rFix", () => {
+    expect(engine.unrealisedPnl({ ...base, rMark: 0.02 })).toBeGreaterThan(0);
+    expect(engine.unrealisedPnl({ ...base, side: "long", rMark: 0.02 })).toBeLessThan(0);
+  });
+  it("unrealisedPnl allows negative rFix and rMark", () => {
+    expect(() => engine.unrealisedPnl({ ...base, rFix: -0.02, rMark: -0.05 })).not.toThrow();
+    expect(engine.unrealisedPnl({ ...base, rFix: -0.02, rMark: -0.05 })).toBeGreaterThan(0);
+  });
+});
+
+describe("margin", () => {
+  // Worked example MM inputs after the shock. Each test changes one input with { ...base, input: value }.
+  const base = { factor: 0.99, N: 10, TRem: 59, tFloor: 7, rMark: 0.16, rFloor: 0.08 };
+
+  it.todo("margin values from Tasty's sheet");
+  it("margin throws when any input is not a finite number", () => {
+    expect(() => engine.margin({ ...base, factor: NaN })).toThrow("factor must be a finite number");
+    expect(() => engine.margin({ ...base, N: Infinity })).toThrow("N must be a finite number");
+    expect(() => engine.margin({ ...base, TRem: NaN })).toThrow("TRem must be a finite number");
+    expect(() => engine.margin({ ...base, tFloor: Infinity })).toThrow(
+      "tFloor must be a finite number",
+    );
+    expect(() => engine.margin({ ...base, rMark: NaN })).toThrow("rMark must be a finite number");
+    expect(() => engine.margin({ ...base, rMark: undefined })).toThrow(
+      "rMark must be a finite number",
+    );
+    expect(() => engine.margin({ ...base, rFloor: undefined })).toThrow(
+      "rFloor must be a finite number",
+    );
+    expect(() => engine.margin({ ...base, rFloor: null })).toThrow(
+      "rFloor must be a finite number",
+    );
+  });
+  it("margin throws when factor, N or TRem is zero or below", () => {
+    expect(() => engine.margin({ ...base, factor: 0 })).toThrow("factor must be positive");
+    expect(() => engine.margin({ ...base, factor: -0.99 })).toThrow("factor must be positive");
+    expect(() => engine.margin({ ...base, N: 0 })).toThrow("N must be positive");
+    expect(() => engine.margin({ ...base, N: -10 })).toThrow("N must be positive");
+    expect(() => engine.margin({ ...base, TRem: 0 })).toThrow("TRem must be positive");
+    expect(() => engine.margin({ ...base, TRem: -59 })).toThrow("TRem must be positive");
+  });
+  it("margin throws when tFloor or rFloor is negative", () => {
+    expect(() => engine.margin({ ...base, tFloor: -7 })).toThrow("tFloor must be non-negative");
+    expect(() => engine.margin({ ...base, rFloor: -0.08 })).toThrow("rFloor must be non-negative");
+  });
+  it("margin allows rMark = 0 and uses the rate floor", () => {
+    expect(() => engine.margin({ ...base, rMark: 0 })).not.toThrow();
+    expect(engine.margin({ ...base, rMark: 0 })).toBeCloseTo(
+      engine.margin({ ...base, rMark: base.rFloor }),
+      10,
+    );
+  });
+  it("margin allows a negative rMark and uses its absolute value", () => {
+    expect(engine.margin({ ...base, rMark: -0.16 })).toBeCloseTo(engine.margin(base), 10);
+    expect(engine.margin({ ...base, rMark: -0.16 })).toBeGreaterThan(0);
+  });
+  it("margin uses the rate floor when |rMark| is below it, including small negative rates", () => {
+    const atFloor = engine.margin({ ...base, rMark: 0.08 });
+    expect(engine.margin({ ...base, rMark: 0.02 })).toBeCloseTo(atFloor, 10);
+    expect(engine.margin({ ...base, rMark: -0.05 })).toBeCloseTo(atFloor, 10);
+  });
+  it("margin uses the time floor when TRem is below it", () => {
+    const atFloor = engine.margin({ ...base, TRem: 7 });
+    expect(engine.margin({ ...base, TRem: 3 })).toBeCloseTo(atFloor, 10);
+    expect(engine.margin({ ...base, TRem: 0.5 })).toBeCloseTo(atFloor, 10);
+  });
+  it("margin rises with |rMark| above the rate floor (MM moves with the mark rate)", () => {
+    expect(engine.margin({ ...base, rMark: 0.2 })).toBeGreaterThan(engine.margin(base));
+    expect(engine.margin({ ...base, rMark: -0.2 })).toBeGreaterThan(engine.margin(base));
+  });
+  it("margin scales with the factor, so IM and MM use the same function", () => {
+    const im = engine.margin({ ...base, factor: 1.5 });
+    const mm = engine.margin({ ...base, factor: 0.99 });
+    expect(mm / im).toBeCloseTo(0.99 / 1.5, 10);
+  });
+  it("margin with zero floors is factor x N x TRem/365 x |rMark|", () => {
+    const noFloors = { ...base, tFloor: 0, rFloor: 0 };
+    expect(engine.margin({ ...noFloors, rMark: -0.16 })).toBeCloseTo(
+      engine.margin({ ...noFloors, rMark: 0.16 }),
+      10,
+    );
+    expect(engine.margin({ ...noFloors, rMark: 0 })).toBeCloseTo(0, 10);
   });
 });
 

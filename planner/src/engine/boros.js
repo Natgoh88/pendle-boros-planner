@@ -84,19 +84,65 @@ export function periodPayment({ side, N, rFix, rFloat, h }) {
   }
 }
 
-/** Sum of periodPayment over a path of underlying rates (one per settlement). */
-export function totalSettlement(_args /* { side, N, rFix, rFloatPath, h } */) {
-  return notYet("totalSettlement");
+/**
+ * Sum of periodPayment over a path of underlying rates (one per settlement).
+ * rFloatPath's path length is the number of settlements.
+ * Returns collateral units: positive indicates received, negative indicates paid.
+ * Throws when side is not long or short, N, rFix or h is not a finite number, N or h <= 0,
+ * rFloatPath is not an array or is empty, or any rate in the path is not a finite number.
+ */
+export function totalSettlement({ side, N, rFix, rFloatPath, h }) {
+  requireSide("totalSettlement", side);
+  requirePositive("totalSettlement", "N", N);
+  requireFinite("totalSettlement", "rFix", rFix);
+  requirePositive("totalSettlement", "h", h);
+  if (!Array.isArray(rFloatPath)) {
+    throw new Error(`totalSettlement: rFloatPath must be an array. Got ${typeof rFloatPath}`);
+  }
+  if (rFloatPath.length === 0) {
+    throw new Error(`totalSettlement: rFloatPath must not be empty.`);
+  }
+  for (let i = 0; i < rFloatPath.length; i++) {
+    requireFinite("totalSettlement", `rFloat at index ${i}`, rFloatPath[i]);
+  }
+  const sTotal = rFloatPath.reduce(
+    (sum, rFloat) => sum + periodPayment({ side, N, rFix, rFloat, h }),
+    0,
+  );
+  return sTotal;
 }
 
-/** Fixed leg: total payments at the fixed rate until maturity. Returns a positive value that long pays and short receives. */
-export function fixedLeg(_args /* { N, rFix, T } */) {
-  return notYet("fixedLeg");
+/**
+ * Fixed leg: total payments at the fixed rate until maturity [S1].
+ * Returns collateral units. Sign depends on rFix.
+ * When rFix is positive, long pays and short receives.
+ * When rFix is negative, long receives and short pays.
+ * Equals the sum of the fixed side of each settlement only when 24T/h is whole (see settlementCount).
+ * Throws when N, rFix or T is not a finite number, or N or T <= 0. Negative and zero rFix are allowed.
+ */
+export function fixedLeg({ N, rFix, T }) {
+  requirePositive("fixedLeg", "N", N);
+  requireFinite("fixedLeg", "rFix", rFix);
+  requirePositive("fixedLeg", "T", T);
+  return N * rFix * (T / DAYS_PER_YEAR);
 }
 
-/** Net locked in: fixed leg minus Boros fees. Hedger only. */
-export function netLockedIn(_args /* { N, rFix, fT, fS, E, T } */) {
-  return notYet("netLockedIn");
+/**
+ * Net locked in: fixed leg minus Boros fees. Hedger only.
+ * Derived from the settlement payment [S1] and fees [S2]: fixedLeg - takerFee - settlementFees - E.
+ * Same assumptions as effectiveFixedRate (held to maturity, market order, first trade in the market, whole 24T/h).
+ * Returns collateral units. Can be negative when rFix is below the fees. That is a valid result, not an error.
+ * Throws when N, rFix, fT, fS, E or T is not a finite number, N or T <= 0, or fT, fS or E < 0.
+ * Zero fee rates and E = 0 are allowed.
+ */
+export function netLockedIn({ N, rFix, fT, fS, E, T }) {
+  requirePositive("netLockedIn", "N", N);
+  requireFinite("netLockedIn", "rFix", rFix);
+  requireNonNegative("netLockedIn", "fT", fT);
+  requireNonNegative("netLockedIn", "fS", fS);
+  requireNonNegative("netLockedIn", "E", E);
+  requirePositive("netLockedIn", "T", T);
+  return N * (T / DAYS_PER_YEAR) * (rFix - fT - fS) - E;
 }
 
 /**
@@ -125,29 +171,86 @@ export function settlementFees({ N, fS, T }) {
   return (N * fS * T) / DAYS_PER_YEAR;
 }
 
-/** Hedger's effective fixed rate if held to maturity (decimal per year). */
-export function effectiveFixedRate(_args /* { rFix, fT, fS, E, N, T } */) {
-  return notYet("effectiveFixedRate");
+/**
+ * Hedger's effective fixed rate if held to maturity (decimal per year). Derived from the settlement payment [S1] and fees [S2].
+ * Assumes the perp pays the same rate the oracle reads, the position is held to maturity with no liquidation,
+ * a market order, Alex's first trade in the market (E is charged once per market) and whole 24T/h.
+ * Can be negative when rFix is low or negative. That is a valid result, not an error.
+ * Throws when rFix, fT, fS, E, N or T is not a finite number, N or T <= 0, or fT, fS or E < 0.
+ * Zero fee rates and E = 0 are allowed.
+ */
+export function effectiveFixedRate({ rFix, fT, fS, E, N, T }) {
+  requireFinite("effectiveFixedRate", "rFix", rFix);
+  requirePositive("effectiveFixedRate", "N", N);
+  requireNonNegative("effectiveFixedRate", "fT", fT);
+  requireNonNegative("effectiveFixedRate", "fS", fS);
+  requirePositive("effectiveFixedRate", "T", T);
+  requireNonNegative("effectiveFixedRate", "E", E);
+  return rFix - fS - fT - (E / N) * (DAYS_PER_YEAR / T);
 }
 
-/** Value change per 1 percentage point move in implied APR. */
-export function rateSensitivity(_args /* { N, TRem } */) {
-  return notYet("rateSensitivity");
+/**
+ * Rate sensitivity: value change per 1 percentage point move in implied APR [S3].
+ * Returns collateral units per point. Same for long and short; the sign of the move decides who gains.
+ * Throws when N or TRem is not a finite number, or N or TRem <= 0.
+ */
+export function rateSensitivity({ N, TRem }) {
+  requirePositive("rateSensitivity", "N", N);
+  requirePositive("rateSensitivity", "TRem", TRem);
+  return N * (TRem / DAYS_PER_YEAR) * 0.01;
 }
 
-/** Typical daily P&L swing: rate sensitivity x daily volatility. */
-export function dailyRange(_args /* { N, TRem, sigmaD } */) {
-  return notYet("dailyRange");
+/**
+ * Typical daily P&L swing: rate sensitivity x daily volatility [S3].
+ * sigmaD is a decimal per day (the 7-day average of the daily implied APR range), so S x sigmaD / 0.01
+ * simplifies to N x TRem / 365 x sigmaD. Units of sigmaD are our reading, the docs don't state them.
+ * Returns collateral units, as a positive size of swing in either direction.
+ * Throws when N, TRem or sigmaD is not a finite number, N or TRem <= 0, or sigmaD < 0. sigmaD = 0 is allowed.
+ */
+export function dailyRange({ N, TRem, sigmaD }) {
+  requirePositive("dailyRange", "N", N);
+  requirePositive("dailyRange", "TRem", TRem);
+  requireNonNegative("dailyRange", "sigmaD", sigmaD);
+  return N * (TRem / DAYS_PER_YEAR) * sigmaD;
 }
 
-/** Unrealised P&L at the current mark rate. */
-export function unrealisedPnl(_args /* { side, N, rFix, rMark, TRem } */) {
-  return notYet("unrealisedPnl");
+/**
+ * Unrealised P&L at the current mark rate [S3, S15]. Uses the mark rate, not the last trade.
+ * Returns collateral units: long gains when rMark rises above rFix, short gains when it falls below.
+ * Throws when side is not long or short, N, rFix, rMark or TRem is not a finite number, or N or TRem <= 0.
+ * Negative rFix and rMark are allowed.
+ */
+export function unrealisedPnl({ side, N, rFix, rMark, TRem }) {
+  requireSide("unrealisedPnl", side);
+  requirePositive("unrealisedPnl", "N", N);
+  requirePositive("unrealisedPnl", "TRem", TRem);
+  requireFinite("unrealisedPnl", "rFix", rFix);
+  requireFinite("unrealisedPnl", "rMark", rMark);
+  const urPnL = N * (rMark - rFix) * (TRem / DAYS_PER_YEAR);
+  if (side === "long") {
+    return urPnL;
+  } else if (side === "short") {
+    return -urPnL;
+  }
 }
 
-/** Initial or maintenance margin, depending on the factor passed in. */
-export function margin(_args /* { factor, N, TRem, tFloor, rMark, rFloor } */) {
-  return notYet("margin");
+/**
+ * Initial margin if factor = fIM, maintenance margin if factor = fMM [S3]. Same formula, only the factor differs.
+ * fMM is passed in, not computed here (0.66 x fIM per [S15], but markets can differ).
+ * Uses both floors: max(TRem, tFloor) and max(|rMark|, rFloor). MM moves with the mark rate,
+ * so liquidation must call this at each mark rate tested, never use a fixed MM.
+ * Returns collateral units required (locked for IM, the liquidation threshold for MM), not a payment.
+ * Throws when factor, N, TRem, tFloor, rMark or rFloor is not a finite number, factor, N or TRem <= 0,
+ * or tFloor or rFloor < 0. Zero floors and zero or negative rMark are allowed.
+ */
+export function margin({ factor, N, TRem, tFloor, rMark, rFloor }) {
+  requirePositive("margin", "N", N);
+  requirePositive("margin", "factor", factor);
+  requirePositive("margin", "TRem", TRem);
+  requireNonNegative("margin", "tFloor", tFloor);
+  requireFinite("margin", "rMark", rMark);
+  requireNonNegative("margin", "rFloor", rFloor);
+  return factor * N * (Math.max(TRem, tFloor) / DAYS_PER_YEAR) * Math.max(Math.abs(rMark), rFloor);
 }
 
 /** Mark rate at which the position becomes liquidatable. Solve numerically. */
