@@ -9,17 +9,26 @@ import {
   ResponsiveContainer,
 } from "recharts";
 
-const LINE_COLORS = ["#2563eb", "#16a34a", "#dc2626", "#d97706", "#7c3aed", "#0891b2"];
+const LINE_COLORS = ["#2563eb", "#16a34a", "#d0598f", "#d97706", "#7c3aed", "#0891b2"];
 
 function formatCollateralTick(value, unit) {
   if (typeof value !== "number" || Number.isNaN(value)) return "";
-  return `${value.toFixed(2)} ${unit}`;
+  return `${value.toFixed(5)} ${unit}`;
 }
 
 function formatTooltipValue(value, unit) {
   if (typeof value !== "number" || Number.isNaN(value)) return "--";
-  return `${Number(value).toFixed(5)} ${unit}`;
+  return `${value.toFixed(5)} ${unit}`;
 }
+
+/**
+ * Renders cumulative P&L lines across scenarios with an optional liquidation level.
+ *
+ * @param {object} [inputs] - Form inputs, including collateralUnit (defaults to "ETH").
+ * @param {Array<Object<string, any>>} [seriesData] - Per-step rows shaped like { label, [scenarioId]: value }.
+ * @param {Array<{ id?: string, key?: string, label?: string }>} [scenarios] - Scenario definitions with id, key, or label.
+ * @param {number|null} [liquidationPnl] - Optional P&L threshold in collateral units for the reference line.
+ */
 
 export default function CumulativePnlChart({
   inputs = {},
@@ -44,7 +53,7 @@ export default function CumulativePnlChart({
           scenario and the liquidation level will appear here once data is connected.
         </p>
       ) : (
-        <div className="chart-wrap" style={{ width: "100%", height: 320 }}>
+        <div className="chart-wrap">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={seriesData} margin={{ top: 12, right: 16, left: 4, bottom: 8 }}>
               <XAxis dataKey="label" tick={{ fontSize: 12 }} />
@@ -69,7 +78,7 @@ export default function CumulativePnlChart({
                 return (
                   <Line
                     key={key}
-                    type="monotone"
+                    type="stepAfter"
                     dataKey={key}
                     name={scenario.label ?? key}
                     stroke={stroke}

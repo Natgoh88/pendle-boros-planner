@@ -2,7 +2,7 @@ import { useState } from "react";
 import Banner from "./components/Banner.jsx";
 import InputsForm from "./components/InputsForm.jsx";
 import Placeholder from "./components/Placeholder.jsx";
-import CumulativePnlChart from "./components/CumulativePnlChart";
+import CumulativePnlChart from "./components/CumulativePnlChart.jsx";
 import ResultsPanel from "./components/ResultsPanel.jsx";
 import * as engine from "./engine/boros.js";
 
