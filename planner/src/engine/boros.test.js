@@ -51,15 +51,32 @@ describe("worked example (docs/spec.md)", () => {
       engine.effectiveFixedRate({ rFix: 0.06, fT: 0.0005, fS: 0.002, E: 0.00027, N: 10, T: 60 }),
     ).toBeCloseTo(0.0573, 4);
   });
-  it.todo("rateSensitivity for N=10, TRem=60 is 0.01644");
-  it.todo("margin (IM) for fIM=1.5, N=10, TRem=60, rMark=0.06, rFloor=0.08 is 0.19726");
-  it.todo("unrealisedPnl for a short after a 6% to 16% jump with 59 days left is -0.16164");
+  it("rateSensitivity for N=10, TRem=60 is about 0.01644", () => {
+    expect(engine.rateSensitivity({ N: 10, TRem: 60 })).toBeCloseTo(0.01644, 5);
+  });
+  it("margin (IM) for fIM=1.5, N=10, TRem=60, tFloor=7, rMark=0.06, rFloor=0.08 is 0.19726", () => {
+    expect(
+      engine.margin({ factor: 1.5, N: 10, TRem: 60, tFloor: 7, rMark: 0.06, rFloor: 0.08 }),
+    ).toBeCloseTo(0.19726, 5);
+  });
+  it("margin (MM) for fMM=0.99, N=10, TRem=59, tFloor=7, rMark=0.16, rFloor=0.08 is 0.25604", () => {
+    expect(
+      engine.margin({ factor: 0.99, N: 10, TRem: 59, tFloor: 7, rMark: 0.16, rFloor: 0.08 }),
+    ).toBeCloseTo(0.25604, 5);
+  });
+  it("unrealisedPnl for a short after a 6% to 16% jump with 59 days left is -0.16164", () => {
+    expect(
+      engine.unrealisedPnl({ side: "short", N: 10, rFix: 0.06, rMark: 0.16, TRem: 59 }),
+    ).toBeCloseTo(-0.16164, 5);
+  });
   it.todo("liquidationRate for a short with C=1 is about 0.341");
   it.todo("liquidationRate for a short with C=0.3 is about 0.123");
 });
 
 describe("Boros docs cross-check", () => {
-  it.todo("rateSensitivity for N=1000, TRem=60 is about 1.64");
+  it("rateSensitivity for N=1000, TRem=60 is about 1.64", () => {
+    expect(engine.rateSensitivity({ N: 1000, TRem: 60 })).toBeCloseTo(1.64, 2);
+  });
 });
 
 describe("settlementCount", () => {
@@ -489,6 +506,222 @@ describe("effectiveFixedRate", () => {
   });
   it("effectiveFixedRate allows a negative rFix and returns a negative rate, without throwing", () => {
     expect(engine.effectiveFixedRate({ ...base, rFix: -0.02 })).toBeLessThan(0);
+  });
+});
+
+describe("rateSensitivity", () => {
+  // Worked example inputs. Each test changes one input with { ...base, input: value }.
+  const base = { N: 10, TRem: 60 };
+
+  it.todo("rateSensitivity values from Tasty's sheet");
+  it("rateSensitivity throws when N or TRem is not a finite number", () => {
+    expect(() => engine.rateSensitivity({ ...base, N: NaN })).toThrow("N must be a finite number");
+    expect(() => engine.rateSensitivity({ ...base, N: Infinity })).toThrow(
+      "N must be a finite number",
+    );
+    expect(() => engine.rateSensitivity({ ...base, N: undefined })).toThrow(
+      "N must be a finite number",
+    );
+    expect(() => engine.rateSensitivity({ ...base, N: null })).toThrow("N must be a finite number");
+    expect(() => engine.rateSensitivity({ ...base, TRem: NaN })).toThrow(
+      "TRem must be a finite number",
+    );
+    expect(() => engine.rateSensitivity({ ...base, TRem: Infinity })).toThrow(
+      "TRem must be a finite number",
+    );
+    expect(() => engine.rateSensitivity({ ...base, TRem: undefined })).toThrow(
+      "TRem must be a finite number",
+    );
+    expect(() => engine.rateSensitivity({ ...base, TRem: null })).toThrow(
+      "TRem must be a finite number",
+    );
+  });
+  it("rateSensitivity throws when N or TRem is zero or below", () => {
+    expect(() => engine.rateSensitivity({ ...base, N: 0 })).toThrow("N must be positive");
+    expect(() => engine.rateSensitivity({ ...base, N: -10 })).toThrow("N must be positive");
+    expect(() => engine.rateSensitivity({ ...base, TRem: 0 })).toThrow("TRem must be positive");
+    expect(() => engine.rateSensitivity({ ...base, TRem: -60 })).toThrow("TRem must be positive");
+  });
+});
+
+describe("dailyRange", () => {
+  // Valid inputs for the check tests only. sigmaD comes from history (spec inputs table),
+  // so 0.1 is a placeholder, not a market value.
+  const base = { N: 10, TRem: 60, sigmaD: 0.1 };
+
+  it.todo("dailyRange values from Tasty's sheet");
+  it("dailyRange throws when N, TRem or sigmaD is not a finite number", () => {
+    expect(() => engine.dailyRange({ ...base, N: NaN })).toThrow("N must be a finite number");
+    expect(() => engine.dailyRange({ ...base, N: Infinity })).toThrow("N must be a finite number");
+    expect(() => engine.dailyRange({ ...base, N: undefined })).toThrow("N must be a finite number");
+    expect(() => engine.dailyRange({ ...base, N: null })).toThrow("N must be a finite number");
+    expect(() => engine.dailyRange({ ...base, TRem: NaN })).toThrow("TRem must be a finite number");
+    expect(() => engine.dailyRange({ ...base, TRem: Infinity })).toThrow(
+      "TRem must be a finite number",
+    );
+    expect(() => engine.dailyRange({ ...base, TRem: undefined })).toThrow(
+      "TRem must be a finite number",
+    );
+    expect(() => engine.dailyRange({ ...base, TRem: null })).toThrow(
+      "TRem must be a finite number",
+    );
+    expect(() => engine.dailyRange({ ...base, sigmaD: NaN })).toThrow(
+      "sigmaD must be a finite number",
+    );
+    expect(() => engine.dailyRange({ ...base, sigmaD: Infinity })).toThrow(
+      "sigmaD must be a finite number",
+    );
+    expect(() => engine.dailyRange({ ...base, sigmaD: undefined })).toThrow(
+      "sigmaD must be a finite number",
+    );
+    expect(() => engine.dailyRange({ ...base, sigmaD: null })).toThrow(
+      "sigmaD must be a finite number",
+    );
+  });
+  it("dailyRange throws when N or TRem is zero or below", () => {
+    expect(() => engine.dailyRange({ ...base, N: 0 })).toThrow("N must be positive");
+    expect(() => engine.dailyRange({ ...base, N: -10 })).toThrow("N must be positive");
+    expect(() => engine.dailyRange({ ...base, TRem: 0 })).toThrow("TRem must be positive");
+    expect(() => engine.dailyRange({ ...base, TRem: -60 })).toThrow("TRem must be positive");
+  });
+  it("dailyRange throws when sigmaD is negative", () => {
+    expect(() => engine.dailyRange({ ...base, sigmaD: -0.1 })).toThrow(
+      "sigmaD must be non-negative",
+    );
+  });
+  it("dailyRange allows sigmaD = 0 and returns about 0", () => {
+    expect(engine.dailyRange({ ...base, sigmaD: 0 })).toBeCloseTo(0, 10);
+  });
+});
+
+describe("unrealisedPnl", () => {
+  // Worked example shock inputs. Each test changes one input with { ...base, input: value }.
+  const base = { side: "short", N: 10, rFix: 0.06, rMark: 0.16, TRem: 59 };
+
+  it.todo("unrealisedPnl values from Tasty's sheet");
+  it("unrealisedPnl throws when side is not 'long' or 'short'", () => {
+    expect(() => engine.unrealisedPnl({ ...base, side: "invalid" })).toThrow(
+      "side must be 'long' or 'short'",
+    );
+    expect(() => engine.unrealisedPnl({ ...base, side: undefined })).toThrow(
+      "side must be 'long' or 'short'",
+    );
+  });
+  it("unrealisedPnl throws when N, rFix, rMark or TRem is not a finite number", () => {
+    expect(() => engine.unrealisedPnl({ ...base, N: NaN })).toThrow("N must be a finite number");
+    expect(() => engine.unrealisedPnl({ ...base, rFix: Infinity })).toThrow(
+      "rFix must be a finite number",
+    );
+    expect(() => engine.unrealisedPnl({ ...base, rMark: NaN })).toThrow(
+      "rMark must be a finite number",
+    );
+    expect(() => engine.unrealisedPnl({ ...base, rMark: undefined })).toThrow(
+      "rMark must be a finite number",
+    );
+    expect(() => engine.unrealisedPnl({ ...base, TRem: Infinity })).toThrow(
+      "TRem must be a finite number",
+    );
+  });
+  it("unrealisedPnl throws when N or TRem is zero or below", () => {
+    expect(() => engine.unrealisedPnl({ ...base, N: 0 })).toThrow("N must be positive");
+    expect(() => engine.unrealisedPnl({ ...base, N: -10 })).toThrow("N must be positive");
+    expect(() => engine.unrealisedPnl({ ...base, TRem: 0 })).toThrow("TRem must be positive");
+    expect(() => engine.unrealisedPnl({ ...base, TRem: -60 })).toThrow("TRem must be positive");
+  });
+  it("unrealisedPnl is about 0 when rMark equals rFix", () => {
+    expect(engine.unrealisedPnl({ ...base, rMark: 0.06 })).toBeCloseTo(0, 10);
+  });
+  it("unrealisedPnl for long is minus short (mirror)", () => {
+    const short = engine.unrealisedPnl(base);
+    const long = engine.unrealisedPnl({ ...base, side: "long" });
+    expect(long).toBeCloseTo(-short, 10);
+  });
+  it("unrealisedPnl: short loses and long gains when rMark rises above rFix", () => {
+    expect(engine.unrealisedPnl(base)).toBeLessThan(0);
+    expect(engine.unrealisedPnl({ ...base, side: "long" })).toBeGreaterThan(0);
+  });
+  it("unrealisedPnl: short gains and long loses when rMark falls below rFix", () => {
+    expect(engine.unrealisedPnl({ ...base, rMark: 0.02 })).toBeGreaterThan(0);
+    expect(engine.unrealisedPnl({ ...base, side: "long", rMark: 0.02 })).toBeLessThan(0);
+  });
+  it("unrealisedPnl allows negative rFix and rMark", () => {
+    expect(() => engine.unrealisedPnl({ ...base, rFix: -0.02, rMark: -0.05 })).not.toThrow();
+    expect(engine.unrealisedPnl({ ...base, rFix: -0.02, rMark: -0.05 })).toBeGreaterThan(0);
+  });
+});
+
+describe("margin", () => {
+  // Worked example MM inputs after the shock. Each test changes one input with { ...base, input: value }.
+  const base = { factor: 0.99, N: 10, TRem: 59, tFloor: 7, rMark: 0.16, rFloor: 0.08 };
+
+  it.todo("margin values from Tasty's sheet");
+  it("margin throws when any input is not a finite number", () => {
+    expect(() => engine.margin({ ...base, factor: NaN })).toThrow("factor must be a finite number");
+    expect(() => engine.margin({ ...base, N: Infinity })).toThrow("N must be a finite number");
+    expect(() => engine.margin({ ...base, TRem: NaN })).toThrow("TRem must be a finite number");
+    expect(() => engine.margin({ ...base, tFloor: Infinity })).toThrow(
+      "tFloor must be a finite number",
+    );
+    expect(() => engine.margin({ ...base, rMark: NaN })).toThrow("rMark must be a finite number");
+    expect(() => engine.margin({ ...base, rMark: undefined })).toThrow(
+      "rMark must be a finite number",
+    );
+    expect(() => engine.margin({ ...base, rFloor: undefined })).toThrow(
+      "rFloor must be a finite number",
+    );
+    expect(() => engine.margin({ ...base, rFloor: null })).toThrow(
+      "rFloor must be a finite number",
+    );
+  });
+  it("margin throws when factor, N or TRem is zero or below", () => {
+    expect(() => engine.margin({ ...base, factor: 0 })).toThrow("factor must be positive");
+    expect(() => engine.margin({ ...base, factor: -0.99 })).toThrow("factor must be positive");
+    expect(() => engine.margin({ ...base, N: 0 })).toThrow("N must be positive");
+    expect(() => engine.margin({ ...base, N: -10 })).toThrow("N must be positive");
+    expect(() => engine.margin({ ...base, TRem: 0 })).toThrow("TRem must be positive");
+    expect(() => engine.margin({ ...base, TRem: -59 })).toThrow("TRem must be positive");
+  });
+  it("margin throws when tFloor or rFloor is negative", () => {
+    expect(() => engine.margin({ ...base, tFloor: -7 })).toThrow("tFloor must be non-negative");
+    expect(() => engine.margin({ ...base, rFloor: -0.08 })).toThrow("rFloor must be non-negative");
+  });
+  it("margin allows rMark = 0 and uses the rate floor", () => {
+    expect(() => engine.margin({ ...base, rMark: 0 })).not.toThrow();
+    expect(engine.margin({ ...base, rMark: 0 })).toBeCloseTo(
+      engine.margin({ ...base, rMark: base.rFloor }),
+      10,
+    );
+  });
+  it("margin allows a negative rMark and uses its absolute value", () => {
+    expect(engine.margin({ ...base, rMark: -0.16 })).toBeCloseTo(engine.margin(base), 10);
+    expect(engine.margin({ ...base, rMark: -0.16 })).toBeGreaterThan(0);
+  });
+  it("margin uses the rate floor when |rMark| is below it, including small negative rates", () => {
+    const atFloor = engine.margin({ ...base, rMark: 0.08 });
+    expect(engine.margin({ ...base, rMark: 0.02 })).toBeCloseTo(atFloor, 10);
+    expect(engine.margin({ ...base, rMark: -0.05 })).toBeCloseTo(atFloor, 10);
+  });
+  it("margin uses the time floor when TRem is below it", () => {
+    const atFloor = engine.margin({ ...base, TRem: 7 });
+    expect(engine.margin({ ...base, TRem: 3 })).toBeCloseTo(atFloor, 10);
+    expect(engine.margin({ ...base, TRem: 0.5 })).toBeCloseTo(atFloor, 10);
+  });
+  it("margin rises with |rMark| above the rate floor (MM moves with the mark rate)", () => {
+    expect(engine.margin({ ...base, rMark: 0.2 })).toBeGreaterThan(engine.margin(base));
+    expect(engine.margin({ ...base, rMark: -0.2 })).toBeGreaterThan(engine.margin(base));
+  });
+  it("margin scales with the factor, so IM and MM use the same function", () => {
+    const im = engine.margin({ ...base, factor: 1.5 });
+    const mm = engine.margin({ ...base, factor: 0.99 });
+    expect(mm / im).toBeCloseTo(0.99 / 1.5, 10);
+  });
+  it("margin with zero floors is factor x N x TRem/365 x |rMark|", () => {
+    const noFloors = { ...base, tFloor: 0, rFloor: 0 };
+    expect(engine.margin({ ...noFloors, rMark: -0.16 })).toBeCloseTo(
+      engine.margin({ ...noFloors, rMark: 0.16 }),
+      10,
+    );
+    expect(engine.margin({ ...noFloors, rMark: 0 })).toBeCloseTo(0, 10);
   });
 });
 
