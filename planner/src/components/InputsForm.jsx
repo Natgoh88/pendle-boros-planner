@@ -87,13 +87,17 @@ export default function InputsForm({
     }
   };
 
+  const selectedScenario = scenarios?.find((item) => item.id === selectedScenarioId) || null;
+  const scenarioData = selectedScenario?.data || null;
+  const hasScalarFundingRate = typeof scenarioData?.inputs?.rFloat === "number";
+  const fundingRatePercent = hasScalarFundingRate
+    ? `${Number((scenarioData.inputs.rFloat * 100).toFixed(2))}%`
+    : null;
+
   return (
     <section className="card">
       <h2>Inputs</h2>
-      <div
-        className="preset-controls"
-        style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", marginBottom: "0.75rem" }}
-      >
+      <div className="preset-controls">
         <button type="button" onClick={onLoadWorkedExample}>
           Load worked example
         </button>
@@ -112,6 +116,19 @@ export default function InputsForm({
           </select>
         )}
       </div>
+
+      {scenarioData && (
+        <p className="preset-note">
+          {scenarioData.description}
+          {fundingRatePercent !== null ? ` Illustrative funding rate: ${fundingRatePercent}.` : ""}
+        </p>
+      )}
+      {!selectedScenarioId && Number(inputs.sigmaD) === 0.01 && Number(inputs.fL) === 0 && (
+        <p className="preset-note">
+          Assumed values: sigmaD is 0.01 and fL is 0, outside the spec worked example.
+        </p>
+      )}
+
       <div className="input-group">
         <label htmlFor="side">Side</label>
         <select id="side" name="side" value={inputs.side} onChange={handleFieldChange}>
