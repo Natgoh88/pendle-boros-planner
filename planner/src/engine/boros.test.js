@@ -17,6 +17,7 @@ const SPEC_FUNCTIONS = [
   "margin",
   "liquidationRate",
   "liquidationPenalty",
+  "liquidationStatus",
   "liquidationFee",
 ];
 
@@ -26,7 +27,6 @@ describe("engine surface", () => {
   });
 });
 
-// Kabir: turn each todo into a real test as you implement the function.
 // Expected values come from the worked example in docs/spec.md (and later from Tasty's sheet).
 describe("worked example (docs/spec.md)", () => {
   it("settlementCount(60, 8) is 180", () => {
@@ -1030,6 +1030,133 @@ describe("liquidationPenalty", () => {
       engine.liquidationPenalty(base).low,
     );
   });
+});
+
+describe("liquidationStatus", () => {
+  const base = {
+    side: "short",
+    N: 10,
+    rFix: 0.06,
+    C: 1,
+    TRem: 59,
+    fMM: 0.99,
+    tFloor: 7,
+    rFloor: 0.08,
+  };
+  // MM at the fixed rate, built from the engine's own functions.
+  const mmAtFix = (p) =>
+    engine.margin({
+      factor: p.fMM,
+      N: p.N,
+      TRem: p.TRem,
+      tFloor: p.tFloor,
+      rMark: p.rFix,
+      rFloor: p.rFloor,
+    });
+
+  // Input checks built from base
+  it("liquidationStatus throws when any input is not a finite number", () => {
+    expect(() => engine.liquidationStatus({ ...base, N: NaN })).toThrow(
+      "N must be a finite number",
+    );
+    expect(() => engine.liquidationStatus({ ...base, rFix: Infinity })).toThrow(
+      "rFix must be a finite number",
+    );
+    expect(() => engine.liquidationStatus({ ...base, C: NaN })).toThrow(
+      "C must be a finite number",
+    );
+    expect(() => engine.liquidationStatus({ ...base, TRem: Infinity })).toThrow(
+      "TRem must be a finite number",
+    );
+    expect(() => engine.liquidationStatus({ ...base, fMM: undefined })).toThrow(
+      "fMM must be a finite number",
+    );
+    expect(() => engine.liquidationStatus({ ...base, tFloor: NaN })).toThrow(
+      "tFloor must be a finite number",
+    );
+    expect(() => engine.liquidationStatus({ ...base, rFloor: null })).toThrow(
+      "rFloor must be a finite number",
+    );
+  });
+  it("liquidationStatus throws when N, TRem or fMM is zero or below", () => {
+    expect(() => engine.liquidationStatus({ ...base, N: 0 })).toThrow("N must be positive");
+    expect(() => engine.liquidationStatus({ ...base, TRem: -59 })).toThrow("TRem must be positive");
+    expect(() => engine.liquidationStatus({ ...base, fMM: 0 })).toThrow("fMM must be positive");
+  });
+  it("liquidationStatus throws when C, tFloor or rFloor is negative", () => {
+    expect(() => engine.liquidationStatus({ ...base, C: -1 })).toThrow("C must be non-negative");
+    expect(() => engine.liquidationStatus({ ...base, tFloor: -7 })).toThrow(
+      "tFloor must be non-negative",
+    );
+    expect(() => engine.liquidationStatus({ ...base, rFloor: -0.08 })).toThrow(
+      "rFloor must be non-negative",
+    );
+  });
+  it("liquidationStatus allows zero floors, like liquidationRate and margin", () => {
+    expect(() => engine.liquidationStatus({ ...base, rFloor: 0 })).not.toThrow();
+    expect(() => engine.liquidationStatus({ ...base, tFloor: 0 })).not.toThrow();
+  });
+  it("liquidationStatus throws when side is not long or short", () => {
+    expect(() => engine.liquidationStatus({ ...base, side: "buy" })).toThrow(
+      "side must be 'long' or 'short'",
+    );
+  });
+
+  // Status checks
+
+  it("liquidationStatus returns ALREADY_LIQUIDATABLE where cushion = 0", () => {
+    expect(engine.liquidationStatus({ ...base, C: mmAtFix(base) })).toBe("ALREADY_LIQUIDATABLE");
+    expect(engine.liquidationStatus({ ...base, side: "long", C: mmAtFix(base) })).toBe(
+      "ALREADY_LIQUIDATABLE",
+    );
+  });
+  it("liquidationStatus returns ALREADY_LIQUIDATABLE where cushion < 0", () => {
+    expect(engine.liquidationStatus({ ...base, C: 0.1 })).toBe("ALREADY_LIQUIDATABLE");
+    expect(engine.liquidationStatus({ ...base, side: "long", C: 0.1 })).toBe(
+      "ALREADY_LIQUIDATABLE",
+    );
+  });
+  it("liquidationStatus returns NOT_LIQUIDATABLE when the position is not liquidatable within the cap", () => {
+    expect(engine.liquidationStatus({ ...base, C: 1e6 })).toBe("NOT_LIQUIDATABLE");
+    expect(engine.liquidationStatus({ ...base, side: "long", C: 1e6 })).toBe("NOT_LIQUIDATABLE");
+  });
+  it("liquidationStatus returns LIQUIDATABLE for a valid position", () => {
+    expect(engine.liquidationStatus({ ...base, C: 0.5 })).toBe("LIQUIDATABLE");
+    expect(engine.liquidationStatus({ ...base, side: "long", C: 0.5 })).toBe("LIQUIDATABLE");
+  });
+
+  // Consistency: the status explains every null from liquidationRate and liquidationPenalty.
+  // Expected statuses come from the inputs, not from running the engine:
+  // C = 0.1 is below MM at rFix (0.99 x 10 x 59/365 x 0.08 = 0.12802), C = 1 is the spec's
+  // worked example, and C = 1e6 puts the crossing far beyond the search cap.
+  const consistencyCases = [
+    ["short, already liquidatable", { ...base, C: 0.1 }, "ALREADY_LIQUIDATABLE"],
+    ["long, already liquidatable", { ...base, side: "long", C: 0.1 }, "ALREADY_LIQUIDATABLE"],
+    ["short, cushion exactly 0", { ...base, C: mmAtFix(base) }, "ALREADY_LIQUIDATABLE"],
+    ["short, worked example", base, "LIQUIDATABLE"],
+    ["long, worked example inputs", { ...base, side: "long" }, "LIQUIDATABLE"],
+    ["short, TRem below tFloor", { ...base, TRem: 3 }, "LIQUIDATABLE"],
+    ["short, not liquidatable within the cap", { ...base, C: 1e6 }, "NOT_LIQUIDATABLE"],
+    [
+      "long, not liquidatable within the cap",
+      { ...base, side: "long", C: 1e6 },
+      "NOT_LIQUIDATABLE",
+    ],
+  ];
+  for (const [name, p, expected] of consistencyCases) {
+    it(`liquidationStatus matches liquidationRate and liquidationPenalty: ${name}`, () => {
+      expect(engine.liquidationStatus(p)).toBe(expected);
+      const rate = engine.liquidationRate(p);
+      const penalty = engine.liquidationPenalty(p);
+      if (expected === "LIQUIDATABLE") {
+        expect(rate).not.toBeNull();
+        expect(penalty).not.toBeNull();
+      } else {
+        expect(rate).toBeNull();
+        expect(penalty).toBeNull();
+      }
+    });
+  }
 });
 
 describe("liquidationFee", () => {
