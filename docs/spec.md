@@ -107,7 +107,7 @@ Checked: Partly matches. k × MM and the 25% and 50% ends match [S3]. [S3] gives
 
 ## Engine functions
 
-These are stubbed in `planner/src/engine/boros.js`. Signatures may change before 6 Dec, not after.
+These are implemented in `planner/src/engine/boros.js`. Signatures were fixed at the 6 Dec gate, except `liquidationStatus`, which was added on 16 Dec so the UI can explain a null liquidation rate.
 
 | Function | Returns |
 | --- | --- |
