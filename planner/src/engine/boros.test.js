@@ -69,8 +69,34 @@ describe("worked example (docs/spec.md)", () => {
       engine.unrealisedPnl({ side: "short", N: 10, rFix: 0.06, rMark: 0.16, TRem: 59 }),
     ).toBeCloseTo(-0.16164, 5);
   });
-  it.todo("liquidationRate for a short with C=1 is about 0.341");
-  it.todo("liquidationRate for a short with C=0.3 is about 0.123");
+  it("liquidationRate for a short with C=1 is about 0.341", () => {
+    expect(
+      engine.liquidationRate({
+        side: "short",
+        N: 10,
+        rFix: 0.06,
+        C: 1,
+        TRem: 59,
+        fMM: 0.99,
+        tFloor: 7,
+        rFloor: 0.08,
+      }),
+    ).toBeCloseTo(0.341, 3);
+  });
+  it("liquidationRate for a short with C=0.3 is about 0.123", () => {
+    expect(
+      engine.liquidationRate({
+        side: "short",
+        N: 10,
+        rFix: 0.06,
+        C: 0.3,
+        TRem: 59,
+        fMM: 0.99,
+        tFloor: 7,
+        rFloor: 0.08,
+      }),
+    ).toBeCloseTo(0.123, 3);
+  });
 });
 
 describe("Boros docs cross-check", () => {
@@ -722,6 +748,287 @@ describe("margin", () => {
       10,
     );
     expect(engine.margin({ ...noFloors, rMark: 0 })).toBeCloseTo(0, 10);
+  });
+});
+
+describe("liquidationRate", () => {
+  // Worked example inputs after the shock. Each test changes one input with { ...base, input: value }.
+  const base = {
+    side: "short",
+    N: 10,
+    rFix: 0.06,
+    C: 1,
+    TRem: 59,
+    fMM: 0.99,
+    tFloor: 7,
+    rFloor: 0.08,
+  };
+  it.todo("liquidationRate values from Tasty's sheet");
+  it("liquidationRate throws when any input is not a finite number", () => {
+    expect(() => engine.liquidationRate({ ...base, N: NaN })).toThrow("N must be a finite number");
+    expect(() => engine.liquidationRate({ ...base, TRem: Infinity })).toThrow(
+      "TRem must be a finite number",
+    );
+    expect(() => engine.liquidationRate({ ...base, tFloor: NaN })).toThrow(
+      "tFloor must be a finite number",
+    );
+    expect(() => engine.liquidationRate({ ...base, rFix: Infinity })).toThrow(
+      "rFix must be a finite number",
+    );
+    expect(() => engine.liquidationRate({ ...base, rFix: NaN })).toThrow(
+      "rFix must be a finite number",
+    );
+    expect(() => engine.liquidationRate({ ...base, rFloor: Infinity })).toThrow(
+      "rFloor must be a finite number",
+    );
+    expect(() => engine.liquidationRate({ ...base, rFloor: NaN })).toThrow(
+      "rFloor must be a finite number",
+    );
+    expect(() => engine.liquidationRate({ ...base, C: Infinity })).toThrow(
+      "C must be a finite number",
+    );
+    expect(() => engine.liquidationRate({ ...base, C: NaN })).toThrow("C must be a finite number");
+    expect(() => engine.liquidationRate({ ...base, fMM: NaN })).toThrow(
+      "fMM must be a finite number",
+    );
+    expect(() => engine.liquidationRate({ ...base, fMM: Infinity })).toThrow(
+      "fMM must be a finite number",
+    );
+  });
+  it("liquidationRate throws when N, TRem or fMM is zero or below", () => {
+    expect(() => engine.liquidationRate({ ...base, N: 0 })).toThrow("N must be positive");
+    expect(() => engine.liquidationRate({ ...base, N: -10 })).toThrow("N must be positive");
+    expect(() => engine.liquidationRate({ ...base, TRem: 0 })).toThrow("TRem must be positive");
+    expect(() => engine.liquidationRate({ ...base, TRem: -60 })).toThrow("TRem must be positive");
+    expect(() => engine.liquidationRate({ ...base, fMM: 0 })).toThrow("fMM must be positive");
+    expect(() => engine.liquidationRate({ ...base, fMM: -0.99 })).toThrow("fMM must be positive");
+  });
+  it("liquidationRate throws when tFloor or rFloor is negative", () => {
+    expect(() => engine.liquidationRate({ ...base, tFloor: -7 })).toThrow(
+      "tFloor must be non-negative",
+    );
+    expect(() => engine.liquidationRate({ ...base, rFloor: -0.08 })).toThrow(
+      "rFloor must be non-negative",
+    );
+  });
+  it("liquidationRate throws when C is negative", () => {
+    expect(() => engine.liquidationRate({ ...base, C: -1 })).toThrow("C must be non-negative");
+  });
+
+  // Helpers for the cases below. cushionAt is built from the engine's own unrealisedPnl and margin,
+  // so the boundary tests check a property, not a number copied from running liquidationRate.
+  const cushionAt = (p, r) =>
+    p.C +
+    engine.unrealisedPnl({ side: p.side, N: p.N, rFix: p.rFix, rMark: r, TRem: p.TRem }) -
+    engine.margin({
+      factor: p.fMM,
+      N: p.N,
+      TRem: p.TRem,
+      tFloor: p.tFloor,
+      rMark: r,
+      rFloor: p.rFloor,
+    });
+
+  it("liquidationRate throws when side is not long or short", () => {
+    expect(() => engine.liquidationRate({ ...base, side: "buy" })).toThrow(
+      "side must be 'long' or 'short'",
+    );
+    expect(() => engine.liquidationRate({ ...base, side: undefined })).toThrow(
+      "side must be 'long' or 'short'",
+    );
+  });
+
+  // Already liquidatable: C is below MM at rFix (MM at entry is 0.12802 with the worked example inputs).
+  it("liquidationRate returns null when the position is liquidatable at rFix", () => {
+    expect(engine.liquidationRate({ ...base, side: "long", C: 0.1 })).toBeNull();
+  });
+
+  // Never liquidatable within the cap: collateral so large the crossing is beyond ±512 points.
+  it("liquidationRate returns null when the position is not liquidatable within the cap", () => {
+    expect(engine.liquidationRate({ ...base, C: 1e6 })).toBeNull();
+    expect(engine.liquidationRate({ ...base, side: "long", C: 1e6 })).toBeNull();
+  });
+
+  it("liquidationRate searches up for a short and down for a long", () => {
+    expect(engine.liquidationRate(base)).toBeGreaterThan(base.rFix);
+    expect(engine.liquidationRate({ ...base, side: "long" })).toBeLessThan(base.rFix);
+  });
+
+  it("liquidationRate moves further from rFix as collateral increases", () => {
+    expect(engine.liquidationRate({ ...base, C: 2 })).toBeGreaterThan(engine.liquidationRate(base));
+    expect(engine.liquidationRate({ ...base, side: "long", C: 2 })).toBeLessThan(
+      engine.liquidationRate({ ...base, side: "long" }),
+    );
+  });
+
+  it("liquidationRate for a short rises when rFix rises", () => {
+    expect(engine.liquidationRate({ ...base, rFix: 0.2 })).toBeGreaterThan(
+      engine.liquidationRate(base),
+    );
+  });
+
+  // Boundary: the cushion is at or below zero at the result, and still positive just before it.
+  // Cases cover both sides, a crossing inside the rate floor, negative rates and the time floor.
+  const boundaryCases = [
+    ["short, worked example C = 1", base],
+    ["short, worked example C = 0.3", { ...base, C: 0.3 }],
+    ["long, worked example inputs", { ...base, side: "long" }],
+    ["short, crossing inside the rate floor", { ...base, C: 0.14 }],
+    ["long, crossing inside the rate floor", { ...base, side: "long", C: 0.2 }],
+    ["short, negative rFix", { ...base, rFix: -0.2 }],
+    ["long, crossing below zero", { ...base, side: "long", C: 0.5 }],
+    ["short, TRem below tFloor", { ...base, TRem: 3 }],
+    ["long, TRem below tFloor", { ...base, side: "long", TRem: 3, C: 0.05 }],
+    [
+      "long, TRem below tFloor, cushion rises before it falls",
+      { ...base, side: "long", rFix: 0.3, TRem: 3, C: 0.1 },
+    ],
+  ];
+  for (const [name, p] of boundaryCases) {
+    it(`liquidationRate lands on the boundary: ${name}`, () => {
+      const r = engine.liquidationRate(p);
+      const d = p.side === "short" ? 1 : -1;
+      expect(r).not.toBeNull();
+      expect((r - p.rFix) * d).toBeGreaterThan(0);
+      expect(cushionAt(p, r)).toBeLessThanOrEqual(0);
+      expect(cushionAt(p, r - d * 1e-6)).toBeGreaterThan(0);
+    });
+  }
+});
+
+describe("liquidationPenalty", () => {
+  // Same inputs as the liquidationRate block. Each test changes one input with { ...base, input: value }.
+  const base = {
+    side: "short",
+    N: 10,
+    rFix: 0.06,
+    C: 1,
+    TRem: 59,
+    fMM: 0.99,
+    tFloor: 7,
+    rFloor: 0.08,
+  };
+  // MM at the liquidation rate, built from the engine's own functions. The tests below check that the
+  // penalty is 25% and 50% of this, a consistency check, not a number copied from running liquidationPenalty.
+  const mmAtLiquidation = (p) =>
+    engine.margin({
+      factor: p.fMM,
+      N: p.N,
+      TRem: p.TRem,
+      tFloor: p.tFloor,
+      rMark: engine.liquidationRate(p),
+      rFloor: p.rFloor,
+    });
+
+  it.todo("liquidationPenalty values from Tasty's sheet");
+
+  it("liquidationPenalty throws when any input is not a finite number", () => {
+    expect(() => engine.liquidationPenalty({ ...base, N: NaN })).toThrow(
+      "N must be a finite number",
+    );
+    expect(() => engine.liquidationPenalty({ ...base, rFix: Infinity })).toThrow(
+      "rFix must be a finite number",
+    );
+    expect(() => engine.liquidationPenalty({ ...base, C: NaN })).toThrow(
+      "C must be a finite number",
+    );
+    expect(() => engine.liquidationPenalty({ ...base, TRem: Infinity })).toThrow(
+      "TRem must be a finite number",
+    );
+    expect(() => engine.liquidationPenalty({ ...base, fMM: undefined })).toThrow(
+      "fMM must be a finite number",
+    );
+    expect(() => engine.liquidationPenalty({ ...base, tFloor: NaN })).toThrow(
+      "tFloor must be a finite number",
+    );
+    expect(() => engine.liquidationPenalty({ ...base, rFloor: null })).toThrow(
+      "rFloor must be a finite number",
+    );
+  });
+  it("liquidationPenalty throws when N, TRem or fMM is zero or below", () => {
+    expect(() => engine.liquidationPenalty({ ...base, N: 0 })).toThrow("N must be positive");
+    expect(() => engine.liquidationPenalty({ ...base, TRem: -59 })).toThrow(
+      "TRem must be positive",
+    );
+    expect(() => engine.liquidationPenalty({ ...base, fMM: 0 })).toThrow("fMM must be positive");
+  });
+  it("liquidationPenalty throws when C, tFloor or rFloor is negative", () => {
+    expect(() => engine.liquidationPenalty({ ...base, C: -1 })).toThrow("C must be non-negative");
+    expect(() => engine.liquidationPenalty({ ...base, tFloor: -7 })).toThrow(
+      "tFloor must be non-negative",
+    );
+    expect(() => engine.liquidationPenalty({ ...base, rFloor: -0.08 })).toThrow(
+      "rFloor must be non-negative",
+    );
+  });
+  it("liquidationPenalty allows zero floors, like liquidationRate and margin", () => {
+    expect(() => engine.liquidationPenalty({ ...base, rFloor: 0 })).not.toThrow();
+    expect(() => engine.liquidationPenalty({ ...base, tFloor: 0 })).not.toThrow();
+  });
+  it("liquidationPenalty throws when side is not long or short", () => {
+    expect(() => engine.liquidationPenalty({ ...base, side: "buy" })).toThrow(
+      "side must be 'long' or 'short'",
+    );
+  });
+
+  // Already liquidatable: C is below MM at rFix (0.12802 with these inputs).
+  it("liquidationPenalty returns null when the position is liquidatable at rFix", () => {
+    expect(engine.liquidationPenalty({ ...base, C: 0.1 })).toBeNull();
+  });
+
+  // Never liquidatable within the cap: collateral so large the crossing is beyond ±512 points.
+  it("liquidationPenalty returns null when the position is not liquidatable within the cap", () => {
+    expect(engine.liquidationPenalty({ ...base, C: 1e6 })).toBeNull();
+    expect(engine.liquidationPenalty({ ...base, side: "long", C: 1e6 })).toBeNull();
+  });
+
+  it("liquidationPenalty returns { low, high } with high twice low", () => {
+    const pen = engine.liquidationPenalty(base);
+    expect(Object.keys(pen).sort()).toEqual(["high", "low"]);
+    expect(pen.low).toBeGreaterThan(0);
+    expect(pen.high).toBeCloseTo(2 * pen.low, 12);
+  });
+
+  // Same cases as the liquidationRate boundary tests: both sides, crossings inside the rate floor,
+  // negative rates and TRem below the time floor.
+  const penaltyCases = [
+    ["short, C = 1", base],
+    ["short, C = 0.3", { ...base, C: 0.3 }],
+    ["long, C = 1", { ...base, side: "long" }],
+    ["short, crossing inside the rate floor", { ...base, C: 0.14 }],
+    ["long, crossing inside the rate floor", { ...base, side: "long", C: 0.2 }],
+    ["short, negative rFix", { ...base, rFix: -0.2 }],
+    ["short, TRem below tFloor", { ...base, TRem: 3 }],
+    ["long, TRem below tFloor", { ...base, side: "long", TRem: 3, C: 0.05 }],
+  ];
+  for (const [name, p] of penaltyCases) {
+    it(`liquidationPenalty is 25% and 50% of MM at the liquidation rate: ${name}`, () => {
+      const pen = engine.liquidationPenalty(p);
+      const mm = mmAtLiquidation(p);
+      expect(pen.low).toBeCloseTo(0.25 * mm, 10);
+      expect(pen.high).toBeCloseTo(0.5 * mm, 10);
+    });
+  }
+
+  it("liquidationPenalty uses the rate floor when the liquidation rate is inside it", () => {
+    // C = 0.14 puts the short's liquidation rate below rFloor, so MM there is the floored MM at entry.
+    const p = { ...base, C: 0.14 };
+    const flooredMM = engine.margin({
+      factor: p.fMM,
+      N: p.N,
+      TRem: p.TRem,
+      tFloor: p.tFloor,
+      rMark: p.rFloor,
+      rFloor: p.rFloor,
+    });
+    expect(engine.liquidationPenalty(p).low).toBeCloseTo(0.25 * flooredMM, 10);
+  });
+
+  it("liquidationPenalty grows when the liquidation rate is further out", () => {
+    // More collateral pushes the liquidation rate further away, so MM there, and the penalty, is larger.
+    expect(engine.liquidationPenalty({ ...base, C: 2 }).low).toBeGreaterThan(
+      engine.liquidationPenalty(base).low,
+    );
   });
 });
 
