@@ -5,16 +5,12 @@
  * Rules: pure functions only, rates as decimals (0.06 = 6%), days for time,
  * results in collateral units unless stated. No network, no clock, no globals.
  *
- * Each stub throws until it's implemented, so a missing function fails loudly.
  * Note: Engine returns unrounded results, UI displays collateral amounts to 5 dp and rates as percentages to 2 dp.
  */
 
-const notYet = (name) => {
-  throw new Error(`${name} is not implemented yet. See docs/spec.md.`);
-};
-
 const DAYS_PER_YEAR = 365;
 const HOURS_PER_YEAR = 8760; // 365 * 24
+const CAP = 10; // max step size in liquidationRate, to avoid infinite loops
 const isWhole = (x) => Math.abs(x - Math.round(x)) < 1e-9;
 
 /*
@@ -253,14 +249,126 @@ export function margin({ factor, N, TRem, tFloor, rMark, rFloor }) {
   return factor * N * (Math.max(TRem, tFloor) / DAYS_PER_YEAR) * Math.max(Math.abs(rMark), rFloor);
 }
 
-/** Mark rate at which the position becomes liquidatable. Solve numerically. */
-export function liquidationRate(_args /* { side, N, rFix, C, TRem, fMM, tFloor, rFloor } */) {
-  return notYet("liquidationRate");
+/*
+ * Cushion at mark rate r: collateral plus unrealised P&L minus MM, with MM recomputed at r by margin().
+ * The position is liquidatable when this is at or below 0. Shared by liquidationRate and liquidationStatus.
+ * Inputs are checked by the caller, not here.
+ */
+const cushionAt = ({ side, N, rFix, C, TRem, fMM, tFloor, rFloor }, r) =>
+  C +
+  unrealisedPnl({ side, N, rFix, rMark: r, TRem }) -
+  margin({ factor: fMM, N, TRem, tFloor, rMark: r, rFloor });
+
+/**
+ * Mark rate at which the position becomes liquidatable [S3]: collateral plus unrealised P&L falls to MM.
+ * MM is recomputed with margin() at every trial rate, so it moves with the mark rate.
+ * Solved numerically: steps out from rFix, doubling each time (1, 2, 4 ... 512 points), then bisects.
+ * Only movements in the adverse direction are considered: long liquidates when rMark falls, short liquidates when rMark rises.
+ * Favorable-side liquidation is only possible when fMM × max(TRem, tFloor) > TRem (or fMM > 1),
+ * about 6.93 days with fMM 0.99 and tFloor 7. Between 6.93 and 7 days the time floor applies, but MM still grows more slowly than the P&L.
+ * Limitation: liquidationRate only checks for liquidation in the adverse direction, not in the favorable direction.
+ * Returns the mark rate (decimal per year) at which the position becomes liquidatable, accurate to 1e-10, on the liquidatable side.
+ * Returns null in two cases, so the result is always a rate or null:
+ * - already liquidatable: collateral plus P&L is at or below MM at rMark = rFix.
+ * - not liquidatable within ±512 points of rFix (the last step tried before the next would pass CAP = 10).
+ * Use liquidationStatus() to tell the two apart.
+ * Throws when side is not long or short, N, rFix, C, TRem, fMM, tFloor or rFloor is not a finite number,
+ * N, TRem or fMM <= 0, or C, tFloor or rFloor < 0.
+ */
+export function liquidationRate({ side, N, rFix, C, TRem, fMM, tFloor, rFloor }) {
+  requireSide("liquidationRate", side);
+  requirePositive("liquidationRate", "N", N);
+  requireFinite("liquidationRate", "rFix", rFix);
+  requireNonNegative("liquidationRate", "C", C);
+  requirePositive("liquidationRate", "TRem", TRem);
+  requirePositive("liquidationRate", "fMM", fMM);
+  requireNonNegative("liquidationRate", "tFloor", tFloor);
+  requireNonNegative("liquidationRate", "rFloor", rFloor);
+  const inputs = { side, N, rFix, C, TRem, fMM, tFloor, rFloor };
+  const cushion = (r) => cushionAt(inputs, r);
+  if (cushion(rFix) <= 0) {
+    return null; // already liquidatable at rFix
+  }
+  let markRate = rFix;
+  const d = side === "short" ? 1 : -1;
+  let step = 0.01;
+  let markNew = rFix + d * step;
+  while (cushion(markNew) > 0) {
+    markRate = markNew;
+    step = step * 2;
+    if (step > CAP) return null;
+    markNew = rFix + d * step;
+  }
+  for (let i = 0; i < 100 && Math.abs(markNew - markRate) > 1e-10; i++) {
+    const markMid = (markRate + markNew) / 2;
+    if (cushion(markMid) > 0) {
+      markRate = markMid;
+    } else {
+      markNew = markMid;
+    }
+  }
+  return markNew;
 }
 
-/** Liquidation penalty. Incentive paid to liquidator. Returns a range from 25-50% MM [S3] at liquidation rate. Return shape is { low, high }, returns null for edge cases (already liquidatable and never liquidatable). */
-export function liquidationPenalty(_args /* { side, N, rFix, C, TRem, fMM, tFloor, rFloor } */) {
-  return notYet("liquidationPenalty");
+/**
+ * Which liquidation case the position is in, so the UI can explain a null from liquidationRate().
+ * Tested at rMark = rFix with TRem days left (at entry only when TRem = T).
+ * Returns one of:
+ * - "ALREADY_LIQUIDATABLE": collateral plus P&L is at or below MM at rMark = rFix.
+ *   A position can't be opened with collateral below IM, and IM > MM, so this only comes from inputs
+ *   a real position couldn't have at entry.
+ * - "NOT_LIQUIDATABLE": not liquidatable within ±512 points of rFix in the adverse direction.
+ *   This means "not within the search", not "can never be liquidated".
+ * - "LIQUIDATABLE": liquidationRate() returns a rate.
+ * Throws when side is not long or short, N, rFix, C, TRem, fMM, tFloor or rFloor is not a finite number,
+ * N, TRem or fMM <= 0, or C, tFloor or rFloor < 0.
+ */
+export function liquidationStatus({ side, N, rFix, C, TRem, fMM, tFloor, rFloor }) {
+  requireSide("liquidationStatus", side);
+  requirePositive("liquidationStatus", "N", N);
+  requireFinite("liquidationStatus", "rFix", rFix);
+  requireNonNegative("liquidationStatus", "C", C);
+  requirePositive("liquidationStatus", "TRem", TRem);
+  requirePositive("liquidationStatus", "fMM", fMM);
+  requireNonNegative("liquidationStatus", "tFloor", tFloor);
+  requireNonNegative("liquidationStatus", "rFloor", rFloor);
+  if (cushionAt({ side, N, rFix, C, TRem, fMM, tFloor, rFloor }, rFix) <= 0) {
+    return "ALREADY_LIQUIDATABLE";
+  } else if (liquidationRate({ side, N, rFix, C, TRem, fMM, tFloor, rFloor }) === null) {
+    return "NOT_LIQUIDATABLE";
+  } else {
+    return "LIQUIDATABLE";
+  }
+}
+
+/**
+ * Liquidation penalty [S3]. Deducted from the liquidated user's remaining collateral as the liquidator's incentive.
+ * The liquidation rate comes from liquidationRate(), and MM from margin() at that rate, so MM moves with the mark rate.
+ * k is 25% when the position first becomes liquidatable and rises to 50%. [S3] gives no schedule in between,
+ * so this returns both ends.
+ * Returns { low, high } in collateral units: 25% and 50% of MM at the liquidation rate.
+ * Returns null whenever liquidationRate() does: already liquidatable at rMark = rFix, or not liquidatable
+ * within ±512 points of rFix. Use liquidationStatus() to tell the two apart.
+ * Throws when side is not long or short, N, rFix, C, TRem, fMM, tFloor or rFloor is not a finite number,
+ * N, TRem or fMM <= 0, or C, tFloor or rFloor < 0.
+ */
+export function liquidationPenalty({ side, N, rFix, C, TRem, fMM, tFloor, rFloor }) {
+  requireSide("liquidationPenalty", side);
+  requirePositive("liquidationPenalty", "N", N);
+  requireFinite("liquidationPenalty", "rFix", rFix);
+  requireNonNegative("liquidationPenalty", "C", C);
+  requirePositive("liquidationPenalty", "TRem", TRem);
+  requirePositive("liquidationPenalty", "fMM", fMM);
+  requireNonNegative("liquidationPenalty", "tFloor", tFloor);
+  requireNonNegative("liquidationPenalty", "rFloor", rFloor);
+  const rLiq = liquidationRate({ side, N, rFix, C, TRem, fMM, tFloor, rFloor });
+  if (rLiq === null) {
+    return null;
+  }
+  const mm = margin({ factor: fMM, N, TRem, tFloor, rMark: rLiq, rFloor });
+  const penaltyLow = 0.25 * mm;
+  const penaltyHigh = 0.5 * mm;
+  return { low: penaltyLow, high: penaltyHigh };
 }
 
 /**

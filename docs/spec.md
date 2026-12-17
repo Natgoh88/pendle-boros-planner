@@ -93,7 +93,7 @@ IM = f_{IM} \, |N| \, \frac{\max(T_{rem}, t_{floor})}{365} \, \max(|r_{mark}|, r
 
 Checked: Matches [S3]. fMM is 66% of fIM and the time unit is years [S15]. "Higher of the two floors" is read as both floors applying, matching the [S3] formula. [S15] gives a simplified formula with no time floor, so the spec follows [S3]. The worked example's 0.19726 and 0.25604 reproduce.
 
-**Liquidation.** A position can be liquidated once `C + PnL < MM`, where `C` is the current collateral balance [S3]. MM depends on the mark rate through the floors and |rMark|, so it changes as the mark rate moves against the position and the answer is piecewise. Solve numerically (bisection is fine). A liquidated position is closed at the mark rate. The penalty is 25% to 50% of MM [S3], plus a protocol fee [S2].
+**Liquidation.** A position can be liquidated once `C + PnL < MM`, where `C` is the current collateral balance [S3]. MM depends on the mark rate through the floors and |rMark|, so it changes as the mark rate moves against the position and the answer is piecewise. Solve numerically (bisection is fine). The planner treats `C + PnL = MM` as liquidatable too. It searches in the adverse direction only (up for a short, down for a long), doubling the step out to ±512 points from rFix, then bisects. It returns null when the position is already liquidatable at rMark = rFix or no crossing is found, and `liquidationStatus` tells the UI which. A liquidated position is closed at the mark rate. The penalty is 25% to 50% of MM [S3], plus a protocol fee [S2].
 
 Checked: Matches [S3]. The trigger is net balance (C + PnL) below MM. Above the floors the solve has a closed form, which reproduces the worked example's 34.1% and 12.3%. The penalty is k × MM, with k rising from 25% to 50% [S3]. The protocol fee only partly matches: [S2] describes it but gives no rate, so it is the fL input with its value TODO.
 
@@ -107,14 +107,14 @@ Checked: Partly matches. k × MM and the 25% and 50% ends match [S3]. [S3] gives
 
 ## Engine functions
 
-These are stubbed in `planner/src/engine/boros.js`. Signatures may change before 6 Dec, not after.
+These are implemented in `planner/src/engine/boros.js`. Signatures were fixed at the 6 Dec gate, except `liquidationStatus`, which was added on 16 Dec so the UI can explain a null liquidation rate.
 
 | Function | Returns |
 | --- | --- |
 | `settlementCount(T, h)` | number of settlements |
 | `periodPayment({ side, N, rFix, rFloat, h })` | collateral units for one settlement |
 | `totalSettlement({ side, N, rFix, rFloatPath, h })` | collateral units over the path |
-| `fixedLeg({ N, rFix, T })` | collateral units, positive (long pays, short receives) |
+| `fixedLeg({ N, rFix, T })` | collateral units. Positive when rFix > 0 (long pays, short receives). Negative when rFix < 0 (long receives, short pays) |
 | `netLockedIn({ N, rFix, fT, fS, E, T })` | collateral units, hedger only |
 | `takerFee({ N, fT, T })` | collateral units |
 | `settlementFees({ N, fS, T })` | collateral units |
@@ -123,8 +123,9 @@ These are stubbed in `planner/src/engine/boros.js`. Signatures may change before
 | `dailyRange({ N, TRem, sigmaD })` | collateral units |
 | `unrealisedPnl({ side, N, rFix, rMark, TRem })` | collateral units |
 | `margin({ factor, N, TRem, tFloor, rMark, rFloor })` | collateral units (IM or MM) |
-| `liquidationRate({ side, N, rFix, C, TRem, fMM, tFloor, rFloor })` | decimal per year |
-| `liquidationPenalty({ side, N, rFix, C, TRem, fMM, tFloor, rFloor })` | `{ low, high }` in collateral units (25% and 50% of MM at the liquidation rate), or null when already or never liquidatable |
+| `liquidationRate({ side, N, rFix, C, TRem, fMM, tFloor, rFloor })` | decimal per year, or null when already liquidatable at rMark = rFix, or not liquidatable within ±512 points of rFix in the adverse direction. `liquidationStatus` says which |
+| `liquidationPenalty({ side, N, rFix, C, TRem, fMM, tFloor, rFloor })` | `{ low, high }` in collateral units (25% and 50% of MM at the liquidation rate), or null whenever `liquidationRate` is null |
+| `liquidationStatus({ side, N, rFix, C, TRem, fMM, tFloor, rFloor })` | `"ALREADY_LIQUIDATABLE"`, `"NOT_LIQUIDATABLE"` (not within ±512 points of rFix) or `"LIQUIDATABLE"` |
 | `liquidationFee({ N, fL, TRem })` | collateral units, fL TODO |
 
 ## Scenarios
