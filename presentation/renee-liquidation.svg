@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" font-family="Arial, sans-serif" fill="#1f1f1e">
+<rect width="1200" height="620" fill="#fff"/>
+<text x="36" y="46" font-size="27" font-weight="bold">The rate is fixed, but the position can still be liquidated</text>
+<text x="36" y="76" font-size="17" fill="#6b6a66">How far the mark rate can rise before Alex can be liquidated, by collateral posted</text>
+<path d="M240 105V480" stroke="#e8e7e3"/><text x="240" y="502" font-size="15" fill="#6b6a66" text-anchor="middle">0%</text>
+<path d="M365 105V480" stroke="#e8e7e3"/><text x="365" y="502" font-size="15" fill="#6b6a66" text-anchor="middle">10%</text>
+<path d="M490 105V480" stroke="#e8e7e3"/><text x="490" y="502" font-size="15" fill="#6b6a66" text-anchor="middle">20%</text>
+<path d="M615 105V480" stroke="#e8e7e3"/><text x="615" y="502" font-size="15" fill="#6b6a66" text-anchor="middle">30%</text>
+<path d="M740 105V480" stroke="#e8e7e3"/><text x="740" y="502" font-size="15" fill="#6b6a66" text-anchor="middle">40%</text>
+<path d="M865 105V480" stroke="#e8e7e3"/><text x="865" y="502" font-size="15" fill="#6b6a66" text-anchor="middle">50%</text>
+<path d="M990 105V480" stroke="#e8e7e3"/><text x="990" y="502" font-size="15" fill="#6b6a66" text-anchor="middle">60%</text>
+<path d="M1115 105V480" stroke="#e8e7e3"/><text x="1115" y="502" font-size="15" fill="#6b6a66" text-anchor="middle">70%</text>
+<rect x="290.25" y="175" width="15.8" height="40" fill="#2a78d6"/>
+<text x="226" y="192" font-size="18" font-weight="bold" text-anchor="end">0.049 ETH posted</text><text x="226" y="215" font-size="15" fill="#6b6a66" text-anchor="end">the minimum to open</text>
+<text x="318.0" y="196" font-size="22" font-weight="bold">about 5.3%</text><text x="318.0" y="218" font-size="15" fill="#6b6a66">up about 1.3 points</text>
+<rect x="290.25" y="285" width="191.0" height="40" fill="#2a78d6"/>
+<text x="226" y="302" font-size="18" font-weight="bold" text-anchor="end">0.3 ETH posted</text><text x="226" y="325" font-size="15" fill="#6b6a66" text-anchor="end">about 6x the minimum</text>
+<text x="493.2" y="306" font-size="22" font-weight="bold">about 19%</text><text x="493.2" y="328" font-size="15" fill="#6b6a66">up about 15 points</text>
+<rect x="290.25" y="395" width="673.5" height="40" fill="#2a78d6"/>
+<text x="226" y="412" font-size="18" font-weight="bold" text-anchor="end">1 ETH posted</text><text x="226" y="435" font-size="15" fill="#6b6a66" text-anchor="end">about 20x the minimum</text>
+<text x="975.8" y="416" font-size="22" font-weight="bold">about 58%</text><text x="975.8" y="438" font-size="15" fill="#6b6a66">up about 54 points</text>
+<path d="M290.25 140V480" stroke="#1f1f1e" stroke-width="2"/><text x="290.25" y="130" font-size="16">Alex fixes at 4.02%</text>
+<text x="677" y="532" font-size="16" fill="#6b6a66" text-anchor="middle">Boros mark rate at which Alex can be liquidated (a year)</text>
+<text x="36" y="574" font-size="14" fill="#6b6a66">Alex: short 10 YU-ETHUSDT-Binance, about 46 days to maturity. Right after entry, before fees and settlements. Simulated funds only.</text>
+<text x="36" y="598" font-size="14" fill="#6b6a66">Inputs: Boros market 251, 13 Dec 2026, 14:32 to 14:35 UTC (PR #93). Formula: docs/spec.md, Liquidation.</text>
+</svg>

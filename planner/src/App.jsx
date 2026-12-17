@@ -2,6 +2,7 @@ import { useState } from "react";
 import Banner from "./components/Banner.jsx";
 import InputsForm from "./components/InputsForm.jsx";
 import Placeholder from "./components/Placeholder.jsx";
+import ScenarioComparison from "./components/ScenarioComparison.jsx";
 import ResultsPanel from "./components/ResultsPanel.jsx";
 import * as engine from "./engine/boros.js";
 import flatScenario from "./scenarios/flat.json";
@@ -212,9 +213,29 @@ export default function App() {
           />
           <ResultsPanel engineResult={engineResults} inputs={numericInputs} />
         </div>
-        <Placeholder title="Scenario comparison" owner="Alger" due="13 Dec" />
+        <ScenarioComparison inputs={numericInputs} buildResults={buildResults} />
         <Placeholder title="Cumulative P&L by scenario" owner="Alger" due="20 Dec" />
-        <Placeholder title="Limitations" owner="Renee and Alger" due="20 Dec" />
+        <section className="card" aria-labelledby="limitations-heading">
+          <h2 id="limitations-heading">Limitations</h2>
+          <p className="lead">
+            Key model boundaries and data caveats for this learning tool (owner: Renee and Alger,
+            due 20 Dec). Market data uses the 13 Dec 2026 snapshot and simulated funds only.
+          </p>
+          <ul>
+            <li>
+              This planner is for education and scenario exploration only, not financial or trading
+              advice.
+            </li>
+            <li>
+              Market figures reflect the 13 Dec 2026 snapshot and may differ from live Boros or
+              exchange conditions.
+            </li>
+            <li>
+              Specific model, liquidity, and execution limitations from the research notes will be
+              updated with Renee.
+            </li>
+          </ul>
+        </section>
       </main>
       <footer>
         NUS FinTech Society, Team 2. Formulas: <code>docs/spec.md</code>. Market data as of the 13
