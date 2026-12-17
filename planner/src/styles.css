@@ -97,3 +97,16 @@ footer {
   height: 320px;
   margin-top: 0.5rem;
 }
+
+.preset-controls {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+
+.preset-note {
+  margin: 0 0 0.75rem;
+  font-size: 0.875rem;
+  color: #555;
+}

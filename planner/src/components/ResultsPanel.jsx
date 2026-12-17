@@ -1,12 +1,4 @@
-function formatPercent(value) {
-  if (typeof value !== "number" || Number.isNaN(value)) return "--";
-  return `${(value * 100).toFixed(2)}%`;
-}
-
-function formatCollateral(value, unit = "ETH") {
-  if (typeof value !== "number" || Number.isNaN(value)) return "--";
-  return `${value.toFixed(5)} ${unit}`;
-}
+import { formatCollateral, formatPercent } from "../format.js";
 
 export default function ResultsPanel({ inputs = {}, engineResult = null }) {
   const unit = inputs.collateralUnit || "ETH";
