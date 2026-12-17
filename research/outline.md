@@ -89,16 +89,31 @@ Due Sun 6 Dec (M1). Bullets are fine. Keep each part to about half a page.
 
 ## Part B: Boros (Renee)
 
-**Thesis in one sentence:**
+**Thesis in one sentence:** Shorting YU lets Alex swap changing Binance funding for a fixed rate, but Alex only ends up with that rate after fees, and only if the position survives to maturity and Binance pays the same funding rate Boros reads.
 
 **What it means to fix a funding rate**
--
+- 1 YU is the floating funding on 1 unit of collateral, here 1 ETH. [S15]
+- Short YU pays the floating rate and receives the fixed rate set at entry. [S1]
+- Alex collects funding on the Binance short and pays it out on Boros. The two roughly cancel, which leaves the fixed rate.
+- On 13 Dec 2026 the quoted rate was 4.02% a year. With about 46 days left, that is about 3.85% after Boros fees. [S2, 13 Dec snapshot, docs/spec.md]
+- The fix is in ETH, not USD. It covers 10 ETH of notional and ends at maturity.
 
 **Costs and exposures outside the fixed rate**
--
+- Fees: taker, settlement and entrance fees all come out of the fixed rate. [S2]
+- Liquidation: if the mark rate rises, the short YU loses value and can be closed before maturity. Alex is then back on floating funding. [S3, S20]
+- Auto-deleveraging: in extreme cases even a healthy position can be closed, and it may share bad debt. [S20]
+- Funding mismatch: the hedge only cancels if Binance pays what Boros reads. Binance can also change how often it pays. [S21]
+- Two margin accounts: an ETH price spike can liquidate the Binance short while the Boros side is fine.
+- Liquidity: hedging needs a deep enough YU order book to avoid slippage. [S23]
+- Rollover: after maturity Alex has to take whatever rate the market offers.
+- Contract and admin risk: the contracts can be upgraded or paused, and liquidations rely on accounts Pendle approves. [S22]
 
 **Hedger persona** (decided):
-- Alex, a basis trader: long 10 ETH spot, short 10 ETH of the ETHUSDT perp on Binance, collecting funding. Worried funding will fall, so shorts YU on Boros to fix it. The note, the planner and the backtest all use Alex.
+- Alex is a basis trader: long 10 ETH spot and short 10 ETH of the ETHUSDT perp on Binance. The two sides roughly cancel ETH price moves, so the income is the funding.
+- Alex is worried funding will fall or turn negative. When it is negative, shorts pay longs. [S21]
+- Alex shorts 10 YU-ETHUSDT-Binance to match the 10 ETH perp.
+- The cost of being wrong: if funding spikes, Alex gives up the extra income.
+- The note, the planner and the backtest all use Alex.
 
 **Running example market** (name, venue, maturity, implied APR, date and time pulled):
 - **Market:** YU-ETHUSDT-Binance, displayed as ETHUSDT on Boros, market ID 251.
