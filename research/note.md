@@ -121,13 +121,13 @@ Examine the remaining exposure to negative yield, underlying asset depreciation,
 
 | | Pendle PT | Boros short YU |
 | --- | --- | --- |
-| What is fixed | | |
-| Units it's fixed in | | |
-| How cash flows arrive | | |
-| Collateral and margin | | |
-| Can you be liquidated | | |
-| Exiting early | | |
-| Who it's for | | |
+| What is fixed | Implied yield determined by the purchase discount and expected redemption value, conditional on successful redemption at maturity. [S5, S8, S9] | |
+| Units it's fixed in | Market-specific accounting asset (stETH in the running example), rather than USD. [S5, S14] | |
+| How cash flows arrive | Principal redemption at maturity; no periodic underlying yield payments to the PT holder. [S5, S7] | |
+| Collateral and margin | Upfront purchase cost; no additional margin required for an unleveraged PT holding. [S5, S7] | |
+| Can you be liquidated | No for an unleveraged PT holding; liquidation risk may arise when PT is used as borrowing collateral. [S5, S11] | |
+| Exiting early | Sell at prevailing market prices, subject to implied yield movements, liquidity, fees and slippage. [S7, S9, S10] | |
+| Who it's for | Holders seeking a predetermined implied return in their accounting asset while accepting underlying asset and protocol risks. [S5, S7, S8] | |
 
 ## Did fixing pay? Backtest on Boros history (Renee, numbers from Tasty)
 
