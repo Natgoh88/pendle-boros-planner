@@ -23,7 +23,82 @@ Explain how Pendle separates yield-bearing assets into SY, PT and YT, allowing p
 
 ### What is fixed, and in what units
 
-Explain how the purchase discount, expected redemption value and remaining maturity determine the implied APY in the accounting asset, using PT-wstETH as the quantitative running example. [S5, S9, S14]
+A PT buyer locks in an implied yield through the difference
+between the purchase price and expected redemption value
+at maturity. This return is denominated in the market's
+accounting asset rather than USD. [S5, S9]
+
+#### Running example: PT-wstETH
+
+The selected market is PT-wstETH on Ethereum, maturing
+on 30 December 2027. Historical market data was recovered
+for 13 December 2026 at 14:00 UTC. [S14, S18]
+
+| Parameter | Value |
+| --- | ---: |
+| Total market TVL [S18] | $3,459,356.99 |
+| PT price (USD) [S18] | $1,440.58 |
+| stETH price (USD) [S19] | $1,478.83 |
+| PT price (stETH) | 0.97414 |
+| Days to maturity | 381.41667 |
+| Underlying APY [S18] | 2.31% |
+| Reported implied APY [S18] | 2.53% |
+| Independently calculated APY | 2.54% |
+
+#### Independent implied APY calculation
+
+The PT price in its accounting asset is obtained by dividing
+the USD price of PT by the USD price of stETH:
+
+$$
+P_{PT} = \frac{P_{PT,USD}}{P_{stETH,USD}}
+\approx 0.97414
+$$
+
+Assuming redemption at par, the expected holding-period
+return is:
+
+$$
+R = \frac{1-P_{PT}}{P_{PT}}
+\approx 2.65\%
+$$
+
+Using a 365-day year, the annualised implied yield is:
+
+$$
+APY = \left(\frac{1}{P_{PT}}\right)^{365/T}-1
+$$
+
+$$
+APY \approx
+\left(\frac{1}{0.97414}\right)^{365/381.41667}-1
+\approx 2.54\%
+$$
+
+where T is the remaining number of days until maturity.
+[S5, S9]
+
+#### Explaining the APY discrepancy
+
+The independently calculated implied APY of 2.54% exceeds
+Pendle's reported implied APY of 2.53% by 1.04 basis points,
+calculated using unrounded inputs.
+
+The discrepancy may arise from differences in pricing
+methodology, since the independent calculation uses the
+ratio of USD asset prices rather than Pendle's directly
+implied market exchange rate. The observations were also
+recorded 19 seconds apart. [S9, S18, S19]
+
+The close agreement supports the discounted-principal
+interpretation of PT pricing. However, the calculated APY
+remains conditional on successful redemption at par and
+excludes transaction fees, slippage and potential principal
+impairment. [S5, S8, S10]
+
+Historical observations were recovered on 15 December 2026.
+All calculations use unrounded inputs; displayed figures
+are rounded according to the project's numerical conventions.
 
 ### Assumptions behind the fixed outcome
 
@@ -78,13 +153,13 @@ So Alex does swap a floating rate for a fixed one, but the result still depends 
 
 | | Pendle PT | Boros short YU |
 | --- | --- | --- |
-| What is fixed | | The funding rate quoted at entry (implied APR), before fees, if the position is held to maturity and not liquidated. [S1, S2, S3] |
-| Units it's fixed in | | A yearly rate paid in the market's collateral asset (ETH in the running example), not USD. [S1, S15] |
-| How cash flows arrive | | A payment every 8 hours on Binance markets, added to or taken from collateral, until maturity. [S1] |
-| Collateral and margin | | Initial margin to open, then a maintenance margin that rises when the mark rate rises. [S3] |
-| Can you be liquidated | | Yes. It happens when collateral plus unrealised P&L falls below maintenance margin, with a penalty and a fee on top. [S2, S3] |
-| Exiting early | | Close at the market's current rate, which can mean a gain or a loss, and pay another taker fee on a market order. [S1, S2] |
-| Who it's for | | Traders who collect floating funding and want a steadier rate, and who can watch their margin. Alex is our example. [S1, S3] |
+| What is fixed | Implied yield determined by the purchase discount and expected redemption value, conditional on successful redemption at maturity. [S5, S8, S9] | The funding rate quoted at entry (implied APR), before fees, if the position is held to maturity and not liquidated. [S1, S2, S3] |
+| Units it's fixed in | Market-specific accounting asset (stETH in the running example), rather than USD. [S5, S14] | A yearly rate paid in the market's collateral asset (ETH in the running example), not USD. [S1, S15] |
+| How cash flows arrive | Principal redemption at maturity; no periodic underlying yield payments to the PT holder. [S5, S7] | A payment every 8 hours on Binance markets, added to or taken from collateral, until maturity. [S1] |
+| Collateral and margin | Upfront purchase cost; no additional margin required for an unleveraged PT holding. [S5, S7] | Initial margin to open, then a maintenance margin that rises when the mark rate rises. [S3] |
+| Can you be liquidated | No for an unleveraged PT holding; liquidation risk may arise when PT is used as borrowing collateral. [S5, S11] | Yes. It happens when collateral plus unrealised P&L falls below maintenance margin, with a penalty and a fee on top. [S2, S3] |
+| Exiting early | Sell at prevailing market prices, subject to implied yield movements, liquidity, fees and slippage. [S7, S9, S10] | Close at the market's current rate, which can mean a gain or a loss, and pay another taker fee on a market order. [S1, S2] |
+| Who it's for | Holders seeking a predetermined implied return in their accounting asset while accepting underlying asset and protocol risks. [S5, S7, S8] | Traders who collect floating funding and want a steadier rate, and who can watch their margin. Alex is our example. [S1, S3] |
 
 ## Did fixing pay? Backtest on Boros history (Renee, numbers from Tasty)
 
