@@ -73,8 +73,13 @@ the official team snapshot. Annualisation assumes a
 - Alex, a basis trader: long 10 ETH spot, short 10 ETH of the ETHUSDT perp on Binance, collecting funding. Worried funding will fall, so shorts YU on Boros to fix it. The note, the planner and the backtest all use Alex.
 
 **Running example market** (name, venue, maturity, implied APR, date and time pulled):
-- Decided: YU-ETHUSDT-Binance, the maturity closest to 60 days out on 13 Dec. Fallback if not listed: the ETH market with the most open interest.
-- TODO Tasty: confirm it is listed, add maturity and numbers from the 13 Dec snapshot
+- **Market:** YU-ETHUSDT-Binance, displayed as ETHUSDT on Boros, market ID 251.
+- **Venue:** Binance. Collateral: ETH.
+- **Maturity displayed:** 29 January 2027.
+- **Implied APR:** 4.02%, a displayed quote rather than a guaranteed execution rate.
+- **Captured:** 13 December 2026 at 14:32 UTC (22:32 Singapore time), recorded to the minute.
+- **Selection:** Of the two listed Binance ETHUSDT maturities, 25 December 2026 and 29 January 2027, the latter was closest to 60 days from 13 December 2026. No fallback was needed.
+- **Source for these observations:** [Boros market 251](https://boros.pendle.finance/markets/251), Pendle/Boros's own market data, preserved in the [13 Dec snapshot](../planner/public/data/snapshot-2026-12-13.json) (`market` and `marketObservation`) and [market-page screenshot](../planner/public/data/evidence/2026-12-13/market-2232-SGT.png).
 
 ## Open questions for Nathaniel
 -
