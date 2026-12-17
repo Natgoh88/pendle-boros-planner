@@ -5,11 +5,17 @@ import Placeholder from "./components/Placeholder.jsx";
 import ScenarioComparison from "./components/ScenarioComparison.jsx";
 import ResultsPanel from "./components/ResultsPanel.jsx";
 import * as engine from "./engine/boros.js";
+import flatScenario from "./scenarios/flat.json";
+import fundingDriesUpScenario from "./scenarios/funding-dries-up.json";
+import fundingFlipsNegativeScenario from "./scenarios/funding-flips-negative.json";
+import fundingSpikesScenario from "./scenarios/funding-spikes.json";
+import rateShockScenario from "./scenarios/rate-shock.json";
 
 const NUMERIC_FIELDS = [
   "N",
   "rFix",
   "rMark",
+  "rFloat",
   "T",
   "TRem",
   "h",
@@ -23,6 +29,36 @@ const NUMERIC_FIELDS = [
   "fS",
   "E",
   "fL",
+];
+
+const WORKED_EXAMPLE_INPUTS = {
+  side: "short",
+  collateralUnit: "ETH",
+  N: 10,
+  rFix: 0.06,
+  rMark: 0.06,
+  rFloat: 0.06,
+  T: 60,
+  TRem: 59,
+  h: 8,
+  C: 1.0,
+  fIM: 1.5,
+  fMM: 0.99,
+  rFloor: 0.08,
+  tFloor: 7,
+  sigmaD: 0.01,
+  fT: 0.0005,
+  fS: 0.002,
+  E: 0.00027,
+  fL: 0,
+};
+
+const SAVED_SCENARIOS = [
+  { id: "flat", data: flatScenario },
+  { id: "funding-dries-up", data: fundingDriesUpScenario },
+  { id: "funding-flips-negative", data: fundingFlipsNegativeScenario },
+  { id: "funding-spikes", data: fundingSpikesScenario },
+  { id: "rate-shock", data: rateShockScenario },
 ];
 
 function toNumericInputs(rawInputs) {
@@ -111,33 +147,43 @@ function buildResults(numericInputs) {
 }
 
 export default function App() {
-  const [inputs, setInputs] = useState({
-    side: "short",
-    collateralUnit: "ETH",
-    N: 10,
-    rFix: 0.06,
-    rMark: 0.06,
-    T: 60,
-    TRem: 59,
-    h: 8,
-    C: 1.0,
-    fIM: 1.5,
-    fMM: 0.99,
-    rFloor: 0.08,
-    tFloor: 7,
-    sigmaD: 0.01,
-    fT: 0.0005,
-    fS: 0.002,
-    E: 0.00027,
-    fL: 0,
-  });
+  const [inputs, setInputs] = useState(() => ({ ...WORKED_EXAMPLE_INPUTS }));
+  const [presetVersion, setPresetVersion] = useState(0);
+  const [selectedScenarioId, setSelectedScenarioId] = useState("");
 
   const handleChange = (e) => {
     const { name, value } = e.target;
+    setSelectedScenarioId("");
     setInputs((prev) => ({
       ...prev,
       [name]: value,
     }));
+  };
+
+  const applyPreset = (overrides, scenarioId = "") => {
+    setInputs({
+      ...WORKED_EXAMPLE_INPUTS,
+      ...overrides,
+    });
+    setSelectedScenarioId(scenarioId);
+    setPresetVersion((v) => v + 1);
+  };
+
+  const handleLoadWorkedExample = () => {
+    applyPreset({}, "");
+  };
+
+  const handleSelectScenario = (scenarioId) => {
+    if (!scenarioId) {
+      setSelectedScenarioId("");
+      return;
+    }
+    const found = SAVED_SCENARIOS.find((item) => item.id === scenarioId);
+    if (!found) {
+      setSelectedScenarioId("");
+      return;
+    }
+    applyPreset(found.data?.inputs || {}, found.id);
   };
 
   const numericInputs = toNumericInputs(inputs);
@@ -156,7 +202,15 @@ export default function App() {
         </header>
 
         <div className="grid">
-          <InputsForm inputs={inputs} onChange={handleChange} />
+          <InputsForm
+            key={presetVersion}
+            inputs={inputs}
+            onChange={handleChange}
+            onLoadWorkedExample={handleLoadWorkedExample}
+            scenarios={SAVED_SCENARIOS}
+            selectedScenarioId={selectedScenarioId}
+            onSelectScenario={handleSelectScenario}
+          />
           <ResultsPanel engineResult={engineResults} inputs={numericInputs} />
         </div>
         <ScenarioComparison inputs={numericInputs} buildResults={buildResults} />

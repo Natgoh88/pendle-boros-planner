@@ -34,7 +34,14 @@ function buildDraftMap(inputs) {
   return map;
 }
 
-export default function InputsForm({ inputs, onChange }) {
+export default function InputsForm({
+  inputs,
+  onChange,
+  onLoadWorkedExample,
+  scenarios,
+  selectedScenarioId,
+  onSelectScenario,
+}) {
   const [drafts, setDrafts] = useState(() => buildDraftMap(inputs));
 
   const handleFieldBlur = (e) => {
@@ -80,9 +87,47 @@ export default function InputsForm({ inputs, onChange }) {
     }
   };
 
+  const selectedScenario = scenarios?.find((item) => item.id === selectedScenarioId) || null;
+  const scenarioData = selectedScenario?.data || null;
+  const hasScalarFundingRate = typeof scenarioData?.inputs?.rFloat === "number";
+  const fundingRatePercent = hasScalarFundingRate
+    ? `${Number((scenarioData.inputs.rFloat * 100).toFixed(2))}%`
+    : null;
+
   return (
     <section className="card">
       <h2>Inputs</h2>
+      <div className="preset-controls">
+        <button type="button" onClick={onLoadWorkedExample}>
+          Load worked example
+        </button>
+        {scenarios?.length > 0 && (
+          <select
+            aria-label="Saved scenario"
+            value={selectedScenarioId || ""}
+            onChange={(e) => onSelectScenario?.(e.target.value)}
+          >
+            <option value="">Choose a saved scenario</option>
+            {scenarios.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.data?.name || item.id}
+              </option>
+            ))}
+          </select>
+        )}
+      </div>
+
+      {scenarioData && (
+        <p className="preset-note">
+          {scenarioData.description}
+          {fundingRatePercent !== null ? ` Illustrative funding rate: ${fundingRatePercent}.` : ""}
+        </p>
+      )}
+      {!selectedScenarioId && Number(inputs.sigmaD) === 0.01 && Number(inputs.fL) === 0 && (
+        <p className="preset-note">
+          Assumed values: sigmaD is 0.01 and fL is 0, outside the spec worked example.
+        </p>
+      )}
 
       <div className="input-group">
         <label htmlFor="side">Side</label>
