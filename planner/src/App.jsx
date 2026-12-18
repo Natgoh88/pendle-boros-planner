@@ -1,7 +1,7 @@
 import { useState } from "react";
 import Banner from "./components/Banner.jsx";
 import InputsForm from "./components/InputsForm.jsx";
-import Placeholder from "./components/Placeholder.jsx";
+import CumulativePnlChart from "./components/CumulativePnlChart.jsx";
 import ScenarioComparison from "./components/ScenarioComparison.jsx";
 import ResultsPanel from "./components/ResultsPanel.jsx";
 import * as engine from "./engine/boros.js";
@@ -214,7 +214,7 @@ export default function App() {
           <ResultsPanel engineResult={engineResults} inputs={numericInputs} />
         </div>
         <ScenarioComparison inputs={numericInputs} buildResults={buildResults} />
-        <Placeholder title="Cumulative P&L by scenario" owner="Alger" due="20 Dec" />
+        <CumulativePnlChart inputs={numericInputs} />
         <section className="card" aria-labelledby="limitations-heading">
           <h2 id="limitations-heading">Limitations</h2>
           <p className="lead">
