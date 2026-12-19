@@ -93,9 +93,9 @@ IM = f_{IM} \, |N| \, \frac{\max(T_{rem}, t_{floor})}{365} \, \max(|r_{mark}|, r
 
 Checked: Matches [S3]. fMM is 66% of fIM and the time unit is years [S15]. "Higher of the two floors" is read as both floors applying, matching the [S3] formula. [S15] gives a simplified formula with no time floor, so the spec follows [S3]. The worked example's 0.19726 and 0.25604 reproduce.
 
-**Liquidation.** A position can be liquidated once `C + PnL < MM`, where `C` is the current collateral balance [S3]. MM depends on the mark rate through the floors and |rMark|, so it changes as the mark rate moves against the position and the answer is piecewise. Solve numerically (bisection is fine). The planner treats `C + PnL = MM` as liquidatable too. It searches in the adverse direction only (up for a short, down for a long), doubling the step out to ±512 points from rFix, then bisects. It returns null when the position is already liquidatable at rMark = rFix or no crossing is found, and `liquidationStatus` tells the UI which. A liquidated position is closed at the mark rate. The penalty is 25% to 50% of MM [S3], plus a protocol fee [S2].
+**Liquidation.** A position can be liquidated once `C + PnL < MM`, where `C` is the current collateral balance [S3]. MM depends on the mark rate through the floors and |rMark|, so it changes as the mark rate moves against the position and the answer is piecewise. Solve numerically (bisection is fine). A balance exactly equal to MM is not liquidatable yet. The planner searches in the adverse direction only (up for a short, down for a long), doubling the step out to ±512 points from rFix, then bisects. It returns null when the position is already liquidatable at rMark = rFix or no crossing is found, and `liquidationStatus` tells the UI which. A liquidated position is closed at the mark rate. The penalty is 25% to 50% of MM [S3], plus a protocol fee [S2].
 
-Checked: Matches [S3]. The trigger is net balance (C + PnL) below MM. Above the floors the solve has a closed form, which reproduces the worked example's 34.1% and 12.3%. The penalty is k × MM, with k rising from 25% to 50% [S3]. The protocol fee only partly matches: [S2] describes it but gives no rate, so it is the fL input with its value TODO.
+Checked: Matches [S3]. The trigger is net balance (C + PnL) below MM. [S15] says the same. The table in [S29] counts a health ratio of exactly 1.0 (balance equal to MM) as liquidatable, but its text says "drops below" and the contract code requires a health ratio below 1.0 [S30], so the planner doesn't count a tie. We read the public code (file last changed 11 Aug 2025) and haven't checked it against the live contract. Above the floors the solve has a closed form, which reproduces the worked example's 34.1% and 12.3%. The penalty is k × MM, with k rising from 25% to 50% [S3]. The protocol fee only partly matches: [S2] describes it but gives no rate, so it is the fL input with its value TODO.
 
 **Liquidation penalty** [S3]. Deducted from the liquidated user's remaining collateral, as the liquidator's incentive. k is 25% when the position first becomes liquidatable (health ratio 1.0) and rises linearly to 50% as it becomes more distressed. The planner returns both ends, with MM taken at the liquidation rate.
 
@@ -105,9 +105,25 @@ Checked: Matches [S3]. The trigger is net balance (C + PnL) below MM. Above the 
 
 Checked: Partly matches. k × MM and the 25% and 50% ends match [S3]. [S3] gives no health ratio formula and no schedule between the ends, and says k can change when a market is in distress, so the planner shows a range, not one value. [S3] says the position is closed at the mark rate, which we read as the whole position. Using TRem assumes the mark rate reaches rLiq with TRem days left. Not in the worked example, so expected values come from Tasty's sheet.
 
+**Form checks.** `validateInputs` checks what the user enters, so the form can show a message beside each field that needs changing. It takes the raw form values, where a blank is still `""`.
+
+| Field | Rule |
+| --- | --- |
+| `side` | long or short |
+| `N`, `T`, `TRem`, `h`, `fIM`, `fMM` | above 0 |
+| `C`, `rFloor`, `tFloor`, `sigmaD`, `fT`, `fS`, `E`, `fL` | 0 or more |
+| `rFix`, `rMark` | any number |
+| `T` and `TRem` | a whole number of settlements each, and `TRem` is not more than `T` |
+| `fMM` | below `fIM` |
+| `C` | at least IM, only at entry (`TRem` = `T`) |
+
+Blank fields and text always get a message. `C` equal to IM is allowed. After entry, `C` isn't compared with IM, because settlements and fees can take the balance below it.
+
+Checked: Partly matches. [S29] says a position can open when total initial margin is at or below total value. Total value includes unrealised P&L, which this check leaves out, so it assumes the mark rate is close to rFix at entry. [S3] says MM uses a lower factor than IM. The other rules are ours and match what the engine functions accept.
+
 ## Engine functions
 
-These are implemented in `planner/src/engine/boros.js`. Signatures were fixed at the 6 Dec gate, except `liquidationStatus`, which was added on 16 Dec so the UI can explain a null liquidation rate.
+These are implemented in `planner/src/engine/boros.js`. Signatures were fixed at the 6 Dec gate, except two that were added later: `liquidationStatus` on 16 Dec, so the UI can explain a null liquidation rate, and `validateInputs` on 19 Dec, so the form can show messages for invalid inputs.
 
 | Function | Returns |
 | --- | --- |
@@ -127,6 +143,7 @@ These are implemented in `planner/src/engine/boros.js`. Signatures were fixed at
 | `liquidationPenalty({ side, N, rFix, C, TRem, fMM, tFloor, rFloor })` | `{ low, high }` in collateral units (25% and 50% of MM at the liquidation rate), or null whenever `liquidationRate` is null |
 | `liquidationStatus({ side, N, rFix, C, TRem, fMM, tFloor, rFloor })` | `"ALREADY_LIQUIDATABLE"`, `"NOT_LIQUIDATABLE"` (not within ±512 points of rFix) or `"LIQUIDATABLE"` |
 | `liquidationFee({ N, fL, TRem })` | collateral units, fL TODO |
+| `validateInputs(inputs)` | messages keyed by input name, or `{}` when every input is fine |
 
 ## Scenarios
 
@@ -167,3 +184,5 @@ Checked: Recomputed in a spreadsheet, every value matches to 5 d.p.
 - [S3] [Boros Margin and Liquidations](https://docs.pendle.finance/boros-docs/boros-systems/margin-and-liquidations)
 - [S15] [Boros Glossary](https://docs.pendle.finance/boros-docs/about-boros/glossary)
 - [S16] [Boros Order Book: Mark Rate](https://docs.pendle.finance/boros-docs/boros-systems/orderbook#mark-rate)
+- [S29] [Boros Developer Docs: Margin](https://docs.pendle.finance/boros-dev/Mechanics/Margin)
+- [S30] [Boros contract code: LiquidationViewUtils.sol](https://github.com/pendle-finance/boros-core-public/blob/78403bfe26d9a4c2cf8121726f4d6d9c1539009c/contracts/core/market/margin/LiquidationViewUtils.sol)
