@@ -19,6 +19,7 @@ const SPEC_FUNCTIONS = [
   "liquidationPenalty",
   "liquidationStatus",
   "liquidationFee",
+  "validateInputs",
 ];
 
 describe("engine surface", () => {
@@ -867,7 +868,7 @@ describe("liquidationRate", () => {
     );
   });
 
-  // Boundary: the cushion is at or below zero at the result, and still positive just before it.
+  // Boundary: the cushion is below zero at the result, and at or above zero just before it.
   // Cases cover both sides, a crossing inside the rate floor, negative rates and the time floor.
   const boundaryCases = [
     ["short, worked example C = 1", base],
@@ -889,9 +890,9 @@ describe("liquidationRate", () => {
       const r = engine.liquidationRate(p);
       const d = p.side === "short" ? 1 : -1;
       expect(r).not.toBeNull();
-      expect((r - p.rFix) * d).toBeGreaterThan(0);
-      expect(cushionAt(p, r)).toBeLessThanOrEqual(0);
-      expect(cushionAt(p, r - d * 1e-6)).toBeGreaterThan(0);
+      expect((r - p.rFix) * d).toBeGreaterThanOrEqual(0);
+      expect(cushionAt(p, r)).toBeLessThan(0);
+      expect(cushionAt(p, r - d * 1e-6)).toBeGreaterThanOrEqual(0);
     });
   }
 });
@@ -1104,11 +1105,17 @@ describe("liquidationStatus", () => {
 
   // Status checks
 
-  it("liquidationStatus returns ALREADY_LIQUIDATABLE where cushion = 0", () => {
-    expect(engine.liquidationStatus({ ...base, C: mmAtFix(base) })).toBe("ALREADY_LIQUIDATABLE");
+  it("liquidationStatus returns LIQUIDATABLE where cushion = 0", () => {
+    expect(engine.liquidationStatus({ ...base, C: mmAtFix(base) })).toBe("LIQUIDATABLE");
     expect(engine.liquidationStatus({ ...base, side: "long", C: mmAtFix(base) })).toBe(
-      "ALREADY_LIQUIDATABLE",
+      "LIQUIDATABLE",
     );
+  });
+  it("liquidationRate is the fixed rate where cushion = 0", () => {
+    for (const side of ["short", "long"]) {
+      const p = { ...base, side, C: mmAtFix(base) };
+      expect(engine.liquidationRate(p)).toBeCloseTo(base.rFix, 9);
+    }
   });
   it("liquidationStatus returns ALREADY_LIQUIDATABLE where cushion < 0", () => {
     expect(engine.liquidationStatus({ ...base, C: 0.1 })).toBe("ALREADY_LIQUIDATABLE");
@@ -1132,7 +1139,7 @@ describe("liquidationStatus", () => {
   const consistencyCases = [
     ["short, already liquidatable", { ...base, C: 0.1 }, "ALREADY_LIQUIDATABLE"],
     ["long, already liquidatable", { ...base, side: "long", C: 0.1 }, "ALREADY_LIQUIDATABLE"],
-    ["short, cushion exactly 0", { ...base, C: mmAtFix(base) }, "ALREADY_LIQUIDATABLE"],
+    ["short, cushion exactly 0", { ...base, C: mmAtFix(base) }, "LIQUIDATABLE"],
     ["short, worked example", base, "LIQUIDATABLE"],
     ["long, worked example inputs", { ...base, side: "long" }, "LIQUIDATABLE"],
     ["short, TRem below tFloor", { ...base, TRem: 3 }, "LIQUIDATABLE"],
@@ -1195,5 +1202,220 @@ describe("liquidationFee", () => {
   });
   it("liquidationFee allows a zero fee rate and returns about 0", () => {
     expect(engine.liquidationFee({ ...base, fL: 0 })).toBeCloseTo(0, 10);
+  });
+});
+
+describe("validateInputs", () => {
+  const base = {
+    side: "short",
+    N: 10,
+    rFix: 0.06,
+    C: 1,
+    T: 60,
+    rMark: 0.06,
+    TRem: 59,
+    h: 8,
+    fIM: 1.5,
+    fMM: 0.99,
+    rFloor: 0.08,
+    tFloor: 7,
+    sigmaD: 0.01,
+    fT: 0.0005,
+    fS: 0.002,
+    E: 0.00027,
+    fL: 0,
+  };
+
+  const FIELD_RULES = {
+    side: { label: "Side", rule: "side" },
+    N: { label: "Notional", rule: "positive" },
+    rFix: { label: "Fixed rate", rule: "finite" },
+    C: { label: "Current balance", rule: "nonNegative" },
+    T: { label: "Days to maturity at entry", rule: "positive" },
+    rMark: { label: "Mark rate now", rule: "finite" },
+    TRem: { label: "Days to maturity now", rule: "positive" },
+    h: { label: "Settlement interval", rule: "positive" },
+    fIM: { label: "Initial margin factor", rule: "positive" },
+    fMM: { label: "Maintenance margin factor", rule: "positive" },
+    rFloor: { label: "Rate floor", rule: "nonNegative" },
+    tFloor: { label: "Time floor", rule: "nonNegative" },
+    sigmaD: { label: "Daily volatility", rule: "nonNegative" },
+    fT: { label: "Taker fee rate", rule: "nonNegative" },
+    fS: { label: "Settlement fee rate", rule: "nonNegative" },
+    E: { label: "Entrance fee", rule: "nonNegative" },
+    fL: { label: "Liquidation fee", rule: "nonNegative" },
+  };
+
+  // Checks blank inputs
+  for (const [field, { label, rule }] of Object.entries(FIELD_RULES)) {
+    if (rule !== "side") {
+      it(`Blank inputs return ${label} is blank. Enter a value.`, () => {
+        expect(engine.validateInputs({ ...base, [field]: "" })).toEqual({
+          [field]: `${label} is blank. Enter a value.`,
+        });
+      });
+    }
+  }
+  it("blank side asks for long or short", () => {
+    expect(engine.validateInputs({ ...base, side: "" })).toEqual({
+      side: "Choose long or short.",
+    });
+  });
+
+  // Checks negative inputs
+  for (const [field, { label, rule }] of Object.entries(FIELD_RULES)) {
+    if (rule === "nonNegative") {
+      it(`Negative inputs return ${label} can't be negative.`, () => {
+        expect(engine.validateInputs({ ...base, [field]: "-1" })).toEqual({
+          [field]: `${label} can't be negative.`,
+        });
+      });
+    }
+  }
+
+  // Checks non-positive inputs
+  for (const [field, { label, rule }] of Object.entries(FIELD_RULES)) {
+    if (rule === "positive") {
+      it(`Non-positive inputs return ${label} must be above 0.`, () => {
+        expect(engine.validateInputs({ ...base, [field]: "-1" })).toEqual({
+          [field]: `${label} must be above 0.`,
+        });
+        expect(engine.validateInputs({ ...base, [field]: "0" })).toEqual({
+          [field]: `${label} must be above 0.`,
+        });
+      });
+    }
+  }
+
+  // Checks non-finite, non-numeric inputs
+  for (const [field, { label, rule }] of Object.entries(FIELD_RULES)) {
+    if (rule !== "side") {
+      it(`Non-finite, non-numeric inputs return ${label} must be a finite number.`, () => {
+        expect(engine.validateInputs({ ...base, [field]: "Invalid" })).toEqual({
+          [field]: `${label} must be a finite number.`,
+        });
+        expect(engine.validateInputs({ ...base, [field]: "NaN" })).toEqual({
+          [field]: `${label} must be a finite number.`,
+        });
+        expect(engine.validateInputs({ ...base, [field]: "Infinity" })).toEqual({
+          [field]: `${label} must be a finite number.`,
+        });
+      });
+    }
+  }
+
+  // Checks for TRem > T - Days to maturity now can't be more than days to maturity at entry
+  it("Catches TRem > T with 'Days to maturity now can't be more than days to maturity at entry.'", () => {
+    expect(engine.validateInputs({ ...base, TRem: "61" })).toEqual({
+      TRem: "Days to maturity now can't be more than days to maturity at entry.",
+    });
+  });
+
+  // Checks that the number of settlement intervals is a whole number
+  it("Catches partial periods", () => {
+    expect(engine.validateInputs({ ...base, TRem: "59.5" })).toEqual({
+      TRem: "Days to maturity now must be a whole number of 8-hour settlements.",
+    });
+    expect(engine.validateInputs({ ...base, T: "59.5" })).toEqual({
+      T: "Days to maturity at entry must be a whole number of 8-hour settlements.",
+    });
+  });
+
+  // Checks that fMM < fIM
+  it("Catches fMM ≥ fIM with 'Maintenance margin factor must be below the initial margin factor.'", () => {
+    expect(engine.validateInputs({ ...base, fMM: "1.6" })).toEqual({
+      fMM: "Maintenance margin factor must be below the initial margin factor.",
+    });
+  });
+
+  // Checks that C ≥ IM at entry
+  it("Catches C < IM at entry with 'Current balance is below the initial margin needed to open this position.'", () => {
+    expect(engine.validateInputs({ ...base, C: "0.1", TRem: "60" })).toEqual({
+      C: "Current balance is below the initial margin needed to open this position.",
+    });
+  });
+
+  // The spec's IM at entry is 0.19726, so 0.19 is below it and 0.2 is above it
+  it("compares C with the spec's IM of 0.19726 at entry", () => {
+    expect(engine.validateInputs({ ...base, TRem: 60, C: 0.19 })).toEqual({
+      C: "Current balance is below the initial margin needed to open this position.",
+    });
+    expect(engine.validateInputs({ ...base, TRem: 60, C: 0.2 })).toEqual({});
+  });
+
+  // By hand: IM = 1.5 x 1 x 365/365 x 0.5 = 0.75
+  it("allows C exactly equal to IM at entry", () => {
+    const atEntry = { ...base, N: 1, T: 365, TRem: 365, rFloor: 0.5 };
+    expect(engine.validateInputs({ ...atEntry, C: 0.75 })).toEqual({});
+    expect(engine.validateInputs({ ...atEntry, C: 0.7499 })).toEqual({
+      C: "Current balance is below the initial margin needed to open this position.",
+    });
+  });
+
+  it("doesn't compare C with IM after entry", () => {
+    expect(engine.validateInputs({ ...base, C: 0.19 })).toEqual({});
+    expect(engine.validateInputs({ ...base, C: 0 })).toEqual({});
+  });
+
+  it("returns no messages for the worked example, on either side", () => {
+    expect(engine.validateInputs(base)).toEqual({});
+    expect(engine.validateInputs({ ...base, side: "long" })).toEqual({});
+  });
+
+  it("rejects a side that isn't long or short", () => {
+    expect(engine.validateInputs({ ...base, side: "buy" })).toEqual({
+      side: "Choose long or short.",
+    });
+  });
+
+  it("allows 0 where the engine does, and negative rates", () => {
+    const zeros = { C: 0, rFloor: 0, tFloor: 0, sigmaD: 0, fT: 0, fS: 0, E: 0, fL: 0 };
+    expect(engine.validateInputs({ ...base, ...zeros })).toEqual({});
+    expect(engine.validateInputs({ ...base, rFix: -0.02, rMark: -0.02 })).toEqual({});
+  });
+
+  it("treats null and undefined as blank", () => {
+    for (const blank of [null, undefined]) {
+      expect(engine.validateInputs({ ...base, C: blank })).toEqual({
+        C: "Current balance is blank. Enter a value.",
+      });
+    }
+  });
+
+  it("rejects fMM equal to fIM", () => {
+    expect(engine.validateInputs({ ...base, fMM: 1.5 })).toEqual({
+      fMM: "Maintenance margin factor must be below the initial margin factor.",
+    });
+  });
+
+  it("puts a message on both T and TRem when h doesn't fit either", () => {
+    expect(engine.validateInputs({ ...base, h: 7 })).toEqual({
+      T: "Days to maturity at entry must be a whole number of 7-hour settlements.",
+      TRem: "Days to maturity now must be a whole number of 7-hour settlements.",
+    });
+  });
+
+  // 61.1 is more than T and also isn't a whole number of settlements
+  it("keeps only the first message for a field", () => {
+    expect(engine.validateInputs({ ...base, TRem: 61.1 })).toEqual({
+      TRem: "Days to maturity now can't be more than days to maturity at entry.",
+    });
+  });
+
+  it("reports several fields at once and skips comparisons that use a bad field", () => {
+    expect(engine.validateInputs({ ...base, T: "", TRem: 61, N: 0 })).toEqual({
+      T: "Days to maturity at entry is blank. Enter a value.",
+      N: "Notional must be above 0.",
+    });
+  });
+
+  it("returns a message for every field, without throwing, when all are blank", () => {
+    const blanks = Object.fromEntries(Object.keys(base).map((field) => [field, ""]));
+    const errors = engine.validateInputs(blanks);
+    expect(Object.keys(errors).sort()).toEqual(Object.keys(base).sort());
+  });
+
+  it("ignores keys that aren't in the form", () => {
+    expect(engine.validateInputs({ ...base, rFloat: "x", collateralUnit: "ETH" })).toEqual({});
   });
 });
