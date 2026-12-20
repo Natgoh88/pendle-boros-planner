@@ -8,6 +8,101 @@
  * Note: Engine returns unrounded results, UI displays collateral amounts to 5 dp and rates as percentages to 2 dp.
  */
 
+/*
+ * Label and kind of check for every input in the form. Labels are shown to the user in the messages.
+ */
+const FIELD_RULES = {
+  side: { label: "Side", rule: "side" },
+  N: { label: "Notional", rule: "positive" },
+  rFix: { label: "Fixed rate", rule: "finite" },
+  C: { label: "Current balance", rule: "nonNegative" },
+  T: { label: "Days to maturity at entry", rule: "positive" },
+  rMark: { label: "Mark rate now", rule: "finite" },
+  TRem: { label: "Days to maturity now", rule: "positive" },
+  h: { label: "Settlement interval", rule: "positive" },
+  fIM: { label: "Initial margin factor", rule: "positive" },
+  fMM: { label: "Maintenance margin factor", rule: "positive" },
+  rFloor: { label: "Rate floor", rule: "nonNegative" },
+  tFloor: { label: "Time floor", rule: "nonNegative" },
+  sigmaD: { label: "Daily volatility", rule: "nonNegative" },
+  fT: { label: "Taker fee rate", rule: "nonNegative" },
+  fS: { label: "Settlement fee rate", rule: "nonNegative" },
+  E: { label: "Entrance fee", rule: "nonNegative" },
+  fL: { label: "Liquidation fee", rule: "nonNegative" },
+};
+
+const isBlank = (value) => value === "" || value === null || value === undefined;
+
+/*
+ * Checks one input on its own. Returns a message, or null when the value is fine.
+ * Blank is checked first because Number("") is 0.
+ * Checks for non-positive T, TRem, N, h, fMM, fIM
+ * Checks for negative C, tFloor, rFloor, sigmaD, fT, fS, fL, E
+ * Checks for non-finite rFix, rMark
+ * Checks for invalid side
+ */
+const checkField = (value, { label, rule }) => {
+  if (rule === "side") {
+    return value === "long" || value === "short" ? null : "Choose long or short.";
+  }
+  if (isBlank(value)) return `${label} is blank. Enter a value.`;
+  const number = Number(value);
+  if (!Number.isFinite(number)) return `${label} must be a finite number.`;
+  if (rule === "positive" && number <= 0) return `${label} must be above 0.`;
+  if (rule === "nonNegative" && number < 0) return `${label} can't be negative.`;
+  return null;
+};
+
+/**
+ * Checks the form inputs so the UI can show a message beside each field that needs changing.
+ * Takes the raw form values, where a blank is "", not the numeric ones, where a blank is already 0.
+ * Returns an object of messages keyed by input name, or {} when every input is fine. Never throws.
+ * Each field is checked on its own first. The checks that compare fields only run when
+ * all the fields they use passed, and a field keeps its first message.
+ * C is compared with initial margin only at entry (TRem = T), so a position that has
+ * lost collateral since entry can still be entered.
+ */
+export function validateInputs(inputs) {
+  const errors = {};
+  const values = {}; // numeric values of the fields that passed their own check
+
+  for (const [name, fieldRule] of Object.entries(FIELD_RULES)) {
+    const message = checkField(inputs[name], fieldRule);
+    if (message !== null) {
+      errors[name] = message;
+    } else if (name !== "side") {
+      values[name] = Number(inputs[name]);
+    }
+  }
+
+  const passed = (...names) => names.every((name) => name in values);
+  const addError = (name, message) => {
+    if (!(name in errors)) errors[name] = message;
+  };
+  const { N, C, T, TRem, h, rMark, fIM, fMM, rFloor, tFloor } = values;
+
+  if (passed("T", "TRem") && TRem > T) {
+    addError("TRem", "Days to maturity now can't be more than days to maturity at entry.");
+  }
+  if (passed("T", "h") && !isWhole((24 * T) / h)) {
+    addError("T", `Days to maturity at entry must be a whole number of ${h}-hour settlements.`);
+  }
+  if (passed("TRem", "h") && !isWhole((24 * TRem) / h)) {
+    addError("TRem", `Days to maturity now must be a whole number of ${h}-hour settlements.`);
+  }
+  if (passed("fIM", "fMM") && fMM >= fIM) {
+    addError("fMM", "Maintenance margin factor must be below the initial margin factor.");
+  }
+  if (passed("N", "C", "T", "TRem", "rMark", "fIM", "rFloor", "tFloor") && TRem === T) {
+    const initialMargin = margin({ factor: fIM, N, TRem, tFloor, rMark, rFloor });
+    if (C < initialMargin) {
+      addError("C", "Current balance is below the initial margin needed to open this position.");
+    }
+  }
+
+  return errors;
+}
+
 const DAYS_PER_YEAR = 365;
 const HOURS_PER_YEAR = 8760; // 365 * 24
 const CAP = 10; // max step size in liquidationRate, to avoid infinite loops
@@ -251,7 +346,7 @@ export function margin({ factor, N, TRem, tFloor, rMark, rFloor }) {
 
 /*
  * Cushion at mark rate r: collateral plus unrealised P&L minus MM, with MM recomputed at r by margin().
- * The position is liquidatable when this is at or below 0. Shared by liquidationRate and liquidationStatus.
+ * The position is liquidatable when this is below 0. Shared by liquidationRate and liquidationStatus.
  * Inputs are checked by the caller, not here.
  */
 const cushionAt = ({ side, N, rFix, C, TRem, fMM, tFloor, rFloor }, r) =>
@@ -260,7 +355,7 @@ const cushionAt = ({ side, N, rFix, C, TRem, fMM, tFloor, rFloor }, r) =>
   margin({ factor: fMM, N, TRem, tFloor, rMark: r, rFloor });
 
 /**
- * Mark rate at which the position becomes liquidatable [S3]: collateral plus unrealised P&L falls to MM.
+ * Mark rate at which the position becomes liquidatable [S3]: collateral plus unrealised P&L falls below MM.
  * MM is recomputed with margin() at every trial rate, so it moves with the mark rate.
  * Solved numerically: steps out from rFix, doubling each time (1, 2, 4 ... 512 points), then bisects.
  * Only movements in the adverse direction are considered: long liquidates when rMark falls, short liquidates when rMark rises.
@@ -269,7 +364,7 @@ const cushionAt = ({ side, N, rFix, C, TRem, fMM, tFloor, rFloor }, r) =>
  * Limitation: liquidationRate only checks for liquidation in the adverse direction, not in the favorable direction.
  * Returns the mark rate (decimal per year) at which the position becomes liquidatable, accurate to 1e-10, on the liquidatable side.
  * Returns null in two cases, so the result is always a rate or null:
- * - already liquidatable: collateral plus P&L is at or below MM at rMark = rFix.
+ * - already liquidatable: collateral plus P&L is below MM at rMark = rFix.
  * - not liquidatable within ±512 points of rFix (the last step tried before the next would pass CAP = 10).
  * Use liquidationStatus() to tell the two apart.
  * Throws when side is not long or short, N, rFix, C, TRem, fMM, tFloor or rFloor is not a finite number,
@@ -286,14 +381,14 @@ export function liquidationRate({ side, N, rFix, C, TRem, fMM, tFloor, rFloor })
   requireNonNegative("liquidationRate", "rFloor", rFloor);
   const inputs = { side, N, rFix, C, TRem, fMM, tFloor, rFloor };
   const cushion = (r) => cushionAt(inputs, r);
-  if (cushion(rFix) <= 0) {
+  if (cushion(rFix) < 0) {
     return null; // already liquidatable at rFix
   }
   let markRate = rFix;
   const d = side === "short" ? 1 : -1;
   let step = 0.01;
   let markNew = rFix + d * step;
-  while (cushion(markNew) > 0) {
+  while (cushion(markNew) >= 0) {
     markRate = markNew;
     step = step * 2;
     if (step > CAP) return null;
@@ -301,7 +396,7 @@ export function liquidationRate({ side, N, rFix, C, TRem, fMM, tFloor, rFloor })
   }
   for (let i = 0; i < 100 && Math.abs(markNew - markRate) > 1e-10; i++) {
     const markMid = (markRate + markNew) / 2;
-    if (cushion(markMid) > 0) {
+    if (cushion(markMid) >= 0) {
       markRate = markMid;
     } else {
       markNew = markMid;
@@ -314,7 +409,7 @@ export function liquidationRate({ side, N, rFix, C, TRem, fMM, tFloor, rFloor })
  * Which liquidation case the position is in, so the UI can explain a null from liquidationRate().
  * Tested at rMark = rFix with TRem days left (at entry only when TRem = T).
  * Returns one of:
- * - "ALREADY_LIQUIDATABLE": collateral plus P&L is at or below MM at rMark = rFix.
+ * - "ALREADY_LIQUIDATABLE": collateral plus P&L is below MM at rMark = rFix.
  *   A position can't be opened with collateral below IM, and IM > MM, so this only comes from inputs
  *   a real position couldn't have at entry.
  * - "NOT_LIQUIDATABLE": not liquidatable within ±512 points of rFix in the adverse direction.
@@ -332,7 +427,7 @@ export function liquidationStatus({ side, N, rFix, C, TRem, fMM, tFloor, rFloor 
   requirePositive("liquidationStatus", "fMM", fMM);
   requireNonNegative("liquidationStatus", "tFloor", tFloor);
   requireNonNegative("liquidationStatus", "rFloor", rFloor);
-  if (cushionAt({ side, N, rFix, C, TRem, fMM, tFloor, rFloor }, rFix) <= 0) {
+  if (cushionAt({ side, N, rFix, C, TRem, fMM, tFloor, rFloor }, rFix) < 0) {
     return "ALREADY_LIQUIDATABLE";
   } else if (liquidationRate({ side, N, rFix, C, TRem, fMM, tFloor, rFloor }) === null) {
     return "NOT_LIQUIDATABLE";
