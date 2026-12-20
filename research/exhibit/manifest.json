@@ -1,0 +1,87 @@
+{
+  "scenario": "provisional_constant_settings_zero_entrance",
+  "provisional": true,
+  "notebook": "analysis/backtest.ipynb",
+  "notebook_source_sha256": "1a8af5b83fbfbc422caf3b4bc5dc040162a1bf438030776c5f0451773813a88d",
+  "source_hash_method": "SHA-256 of UTF-8 JSON list of cell id, cell_type and joined source; sorted keys; compact separators; no execution outputs",
+  "settings_retrieved_at_utc": "2026-12-15T06:31:55.913Z",
+  "notional_yu": 10,
+  "collateral_multiples": [
+    1.5,
+    2,
+    3
+  ],
+  "candidate_markets": 260,
+  "attempted_entries_both_sides": 1560,
+  "rate_windows_per_side": {
+    "short": 446,
+    "long": 446
+  },
+  "assumptions": [
+    "Saved per-market financial settings held constant throughout earlier holding periods.",
+    "Entrance fee assumed zero; opening and settlement fees included.",
+    "Exact hourly mid-APR entry without slippage; nominal-boundary settlement attribution.",
+    "Simplified spec maintenance margin; published additional near-expiry branch omitted.",
+    "Historical rule applicability unverified; recorded branch diagnostic covers short YU only.",
+    "Hourly marks, settlement-first ordering, no top-ups, no partial liquidation or exact contract rounding.",
+    "Carry is hypothetical hold-to-maturity, not realised profit of liquidated positions.",
+    "Equal weight per valid entry window; overlapping horizons are not independent observations.",
+    "Unresolved cases are retained, not counted as survivors.",
+    "Full-lifetime universe eligibility and independent engine cross-check remain unresolved."
+  ],
+  "input_files": [
+    {
+      "file": "markets.csv",
+      "bytes": 22458,
+      "sha256": "6fb0a415696601eaaa512eaa67b8805a725d7df59bdac5898c8687ada4f98384"
+    },
+    {
+      "file": "data/raw/market-data.zip",
+      "bytes": 8107469,
+      "sha256": "6b7d2b562b160cdd49239a8995fd800716c9367a5a00e961e321c4ec40297058"
+    },
+    {
+      "file": "data/raw/settlement.zip",
+      "bytes": 9044908,
+      "sha256": "bbe278637d544288b8ba641bae04ac46ee3de9d1a2a1b364bdb69a09a1d55cb4"
+    },
+    {
+      "file": "data/raw/metadata/markets-matured.json",
+      "bytes": 716315,
+      "sha256": "b4f86bb31dd69ca00991aa4d53a9ef5e00142a26abcc817a7e9d21639fed1e8b"
+    },
+    {
+      "file": "data/raw/metadata/assets.json",
+      "bytes": 5411,
+      "sha256": "14339fe76c65eaa5686f8b8371da6e346911eb2936a53b20b8eb4a6fe2176e67"
+    },
+    {
+      "file": "boros_data.py",
+      "bytes": 2853,
+      "sha256": "d2761e82a03683dcfab4ba96b9d5c568b8e89a6e1acad701e0973cd421db7d55"
+    },
+    {
+      "file": "validate_markets.py",
+      "bytes": 14608,
+      "sha256": "1228ea23f4e052e2f177a80c376719e8868844204c4c1e49a8b3154739970e28"
+    },
+    {
+      "file": "requirements.txt",
+      "bytes": 118,
+      "sha256": "997c2d1363ef78f831ef94d50d239816ad0e0d885ede6acccc5107a3502c0d78"
+    }
+  ],
+  "environment": {
+    "Python": "3.15.2",
+    "pandas": "3.1.1",
+    "matplotlib": "3.11.2",
+    "pytest": "9.2.0",
+    "ipykernel": "7.4.0"
+  },
+  "artifact_sha256": {
+    "backtest.png": "ba7ee4064aebc8b66eba4c49b2f1ad11e8ccc7d89397b1c5b8690fd459e2c416",
+    "summary.csv": "29e7f0bd2e21f04af23aea092597cf68430863346d0aed76149e41f0f22915ce",
+    "entry_results.csv": "29ebfbab09cdc53df5a8b1bfcec463e7b690dde8392ff5daa9c1923bb5f72ce8",
+    "README.md": "ee670223ccdd87f00e20b19e5b0353cabd4b1b2127a60bf21a10b40b31c192fa"
+  }
+}
