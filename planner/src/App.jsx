@@ -109,6 +109,7 @@ function buildResults(numericInputs) {
     fT,
     fS,
     E,
+    fL,
   } = numericInputs;
 
   return {
@@ -180,7 +181,7 @@ function buildResults(numericInputs) {
       tFloor,
       rFloor,
     }),
-    liquidationFee: null,
+    liquidationFee: callSafely(engine.liquidationFee, { N, fL, TRem }),
   };
 }
 
@@ -224,6 +225,7 @@ export default function App() {
     applyPreset(found.data?.inputs || {}, found.id);
   };
 
+  const inputErrors = engine.validateInputs(inputs);
   const numericInputs = toNumericInputs(inputs);
   const engineResults = buildResults(numericInputs);
 
@@ -243,6 +245,7 @@ export default function App() {
           <InputsForm
             key={presetVersion}
             inputs={inputs}
+            errors={inputErrors}
             onChange={handleChange}
             onLoadWorkedExample={handleLoadWorkedExample}
             scenarios={SAVED_SCENARIOS}

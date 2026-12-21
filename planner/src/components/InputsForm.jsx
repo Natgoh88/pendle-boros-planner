@@ -1,6 +1,20 @@
 import { useState } from "react";
 
 const RATE_FIELDS = new Set(["rFix", "rMark", "rFloor", "fT", "fS", "sigmaD"]);
+const HIDDEN_FIELDS = [
+  "rMark",
+  "TRem",
+  "h",
+  "fIM",
+  "fMM",
+  "rFloor",
+  "tFloor",
+  "sigmaD",
+  "fT",
+  "fS",
+  "E",
+  "fL",
+];
 
 function toPercentString(val) {
   if (val === "" || val === null || val === undefined) return "";
@@ -34,8 +48,18 @@ function buildDraftMap(inputs) {
   return map;
 }
 
+function FieldError({ name, errors }) {
+  if (!errors[name]) return null;
+  return (
+    <small id={`${name}-error`} className="field-error" role="alert">
+      {errors[name]}
+    </small>
+  );
+}
+
 export default function InputsForm({
   inputs,
+  errors = {},
   onChange,
   onLoadWorkedExample,
   scenarios,
@@ -93,6 +117,7 @@ export default function InputsForm({
   const fundingRatePercent = hasScalarFundingRate
     ? `${Number((scenarioData.inputs.rFloat * 100).toFixed(2))}%`
     : null;
+  const hiddenError = HIDDEN_FIELDS.some((name) => errors[name]);
 
   return (
     <section className="card">
@@ -150,7 +175,10 @@ export default function InputsForm({
           value={getDisplayValue("N", inputs, drafts)}
           onChange={handleFieldChange}
           onBlur={handleFieldBlur}
+          aria-invalid={Boolean(errors.N)}
+          aria-describedby={errors.N ? "N-error" : undefined}
         />
+        <FieldError name="N" errors={errors} />
         <small className="tooltip">
           Size of the position in Yield Units (1 YU = funding on 1 unit of collateral).
         </small>
@@ -166,7 +194,10 @@ export default function InputsForm({
           value={getDisplayValue("rFix", inputs, drafts)}
           onChange={handleFieldChange}
           onBlur={handleFieldBlur}
+          aria-invalid={Boolean(errors.rFix)}
+          aria-describedby={errors.rFix ? "rFix-error" : undefined}
         />
+        <FieldError name="rFix" errors={errors} />
         <small className="tooltip">
           Fixed annualised rate locked in when opening the Boros position (enter in %, e.g. 6 for
           6.00%).
@@ -183,7 +214,10 @@ export default function InputsForm({
           value={getDisplayValue("C", inputs, drafts)}
           onChange={handleFieldChange}
           onBlur={handleFieldBlur}
+          aria-invalid={Boolean(errors.C)}
+          aria-describedby={errors.C ? "C-error" : undefined}
         />
+        <FieldError name="C" errors={errors} />
         <small className="tooltip">
           Current balance backing the position and absorbing mark-to-market swings.
         </small>
@@ -199,10 +233,17 @@ export default function InputsForm({
           value={getDisplayValue("T", inputs, drafts)}
           onChange={handleFieldChange}
           onBlur={handleFieldBlur}
+          aria-invalid={Boolean(errors.T)}
+          aria-describedby={errors.T ? "T-error" : undefined}
         />
+        <FieldError name="T" errors={errors} />
         <small className="tooltip">Total days remaining until the contract matures at entry.</small>
       </div>
-
+      {hiddenError && (
+        <p className="field-error" role="alert">
+          Some fields in Market &amp; Fee Parameters need changing.
+        </p>
+      )}
       <details style={{ marginTop: "1rem" }}>
         <summary style={{ cursor: "pointer", fontWeight: "600" }}>
           Market &amp; Fee Parameters
@@ -218,7 +259,10 @@ export default function InputsForm({
             value={getDisplayValue("rMark", inputs, drafts)}
             onChange={handleFieldChange}
             onBlur={handleFieldBlur}
+            aria-invalid={Boolean(errors.rMark)}
+            aria-describedby={errors.rMark ? "rMark-error" : undefined}
           />
+          <FieldError name="rMark" errors={errors} />
           <small className="tooltip">
             Current TWAP implied APR used by Boros to calculate unrealised P&amp;L and margin (%).
           </small>
@@ -234,7 +278,10 @@ export default function InputsForm({
             value={getDisplayValue("TRem", inputs, drafts)}
             onChange={handleFieldChange}
             onBlur={handleFieldBlur}
+            aria-invalid={Boolean(errors.TRem)}
+            aria-describedby={errors.TRem ? "TRem-error" : undefined}
           />
+          <FieldError name="TRem" errors={errors} />
           <small className="tooltip">
             Remaining days to maturity at the time of evaluation or rate shock.
           </small>
@@ -250,7 +297,10 @@ export default function InputsForm({
             value={getDisplayValue("h", inputs, drafts)}
             onChange={handleFieldChange}
             onBlur={handleFieldBlur}
+            aria-invalid={Boolean(errors.h)}
+            aria-describedby={errors.h ? "h-error" : undefined}
           />
+          <FieldError name="h" errors={errors} />
           <small className="tooltip">
             How often floating vs. fixed funding payments settle (e.g. 8 for Binance).
           </small>
@@ -266,7 +316,10 @@ export default function InputsForm({
             value={getDisplayValue("fIM", inputs, drafts)}
             onChange={handleFieldChange}
             onBlur={handleFieldBlur}
+            aria-invalid={Boolean(errors.fIM)}
+            aria-describedby={errors.fIM ? "fIM-error" : undefined}
           />
+          <FieldError name="fIM" errors={errors} />
           <small className="tooltip">
             Multiplier applied to notional, time, and rate floors to set initial margin.
           </small>
@@ -282,7 +335,10 @@ export default function InputsForm({
             value={getDisplayValue("fMM", inputs, drafts)}
             onChange={handleFieldChange}
             onBlur={handleFieldBlur}
+            aria-invalid={Boolean(errors.fMM)}
+            aria-describedby={errors.fMM ? "fMM-error" : undefined}
           />
+          <FieldError name="fMM" errors={errors} />
           <small className="tooltip">
             Minimum margin multiplier required before liquidation is triggered.
           </small>
@@ -298,7 +354,10 @@ export default function InputsForm({
             value={getDisplayValue("rFloor", inputs, drafts)}
             onChange={handleFieldChange}
             onBlur={handleFieldBlur}
+            aria-invalid={Boolean(errors.rFloor)}
+            aria-describedby={errors.rFloor ? "rFloor-error" : undefined}
           />
+          <FieldError name="rFloor" errors={errors} />
           <small className="tooltip">
             Minimum rate floor used in Boros margin calculations when implied APR is low (%).
           </small>
@@ -314,7 +373,10 @@ export default function InputsForm({
             value={getDisplayValue("tFloor", inputs, drafts)}
             onChange={handleFieldChange}
             onBlur={handleFieldBlur}
+            aria-invalid={Boolean(errors.tFloor)}
+            aria-describedby={errors.tFloor ? "tFloor-error" : undefined}
           />
+          <FieldError name="tFloor" errors={errors} />
           <small className="tooltip">
             Minimum days-to-maturity floor used in margin calculations near expiry.
           </small>
@@ -330,7 +392,10 @@ export default function InputsForm({
             value={getDisplayValue("sigmaD", inputs, drafts)}
             onChange={handleFieldChange}
             onBlur={handleFieldBlur}
+            aria-invalid={Boolean(errors.sigmaD)}
+            aria-describedby={errors.sigmaD ? "sigmaD-error" : undefined}
           />
+          <FieldError name="sigmaD" errors={errors} />
           <small className="tooltip">
             7-day average of daily implied APR range used to estimate typical daily P&amp;L swing
             (%).
@@ -347,7 +412,10 @@ export default function InputsForm({
             value={getDisplayValue("fT", inputs, drafts)}
             onChange={handleFieldChange}
             onBlur={handleFieldBlur}
+            aria-invalid={Boolean(errors.fT)}
+            aria-describedby={errors.fT ? "fT-error" : undefined}
           />
+          <FieldError name="fT" errors={errors} />
           <small className="tooltip">
             Annualised trading fee scaled by time to maturity upon opening (%).
           </small>
@@ -363,7 +431,10 @@ export default function InputsForm({
             value={getDisplayValue("fS", inputs, drafts)}
             onChange={handleFieldChange}
             onBlur={handleFieldBlur}
+            aria-invalid={Boolean(errors.fS)}
+            aria-describedby={errors.fS ? "fS-error" : undefined}
           />
+          <FieldError name="fS" errors={errors} />
           <small className="tooltip">
             Ongoing fee rate charged across each settlement period (%).
           </small>
@@ -379,7 +450,10 @@ export default function InputsForm({
             value={getDisplayValue("E", inputs, drafts)}
             onChange={handleFieldChange}
             onBlur={handleFieldBlur}
+            aria-invalid={Boolean(errors.E)}
+            aria-describedby={errors.E ? "E-error" : undefined}
           />
+          <FieldError name="E" errors={errors} />
           <small className="tooltip">
             Flat one-time protocol fee charged in collateral units at entry.
           </small>
@@ -395,7 +469,10 @@ export default function InputsForm({
             value={getDisplayValue("fL", inputs, drafts)}
             onChange={handleFieldChange}
             onBlur={handleFieldBlur}
+            aria-invalid={Boolean(errors.fL)}
+            aria-describedby={errors.fL ? "fL-error" : undefined}
           />
+          <FieldError name="fL" errors={errors} />
           <small className="tooltip">Liquidation fee parameter (value TODO per spec).</small>
         </div>
       </details>
