@@ -1,4 +1,4 @@
-import { formatCollateral, formatPercent } from "../format.js";
+import { formatCollateral, formatCollateralRange, formatPercent } from "../format.js";
 
 export default function ResultsPanel({ inputs = {}, engineResult = null }) {
   const unit = inputs.collateralUnit || "ETH";
@@ -54,7 +54,7 @@ export default function ResultsPanel({ inputs = {}, engineResult = null }) {
     },
     {
       label: "Liquidation penalty",
-      value: formatCollateral(engineResult?.liquidationPenalty, unit),
+      value: formatCollateralRange(engineResult?.liquidationPenalty, unit),
     },
     {
       label: "Liquidation fee",

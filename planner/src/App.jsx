@@ -90,10 +90,39 @@ function callSafely(fn, arg) {
 }
 
 function buildResults(numericInputs) {
-  const { side, N, rFix, rMark, T, TRem, C, fIM, fMM, rFloor, tFloor, sigmaD, fT, fS, E } =
-    numericInputs;
+  const {
+    side,
+    N,
+    rFix,
+    rFloat,
+    rFloatPath,
+    rMark,
+    T,
+    TRem,
+    h,
+    C,
+    fIM,
+    fMM,
+    rFloor,
+    tFloor,
+    sigmaD,
+    fT,
+    fS,
+    E,
+  } = numericInputs;
 
   return {
+    totalSettlement: callSafely(
+      () =>
+        engine.totalSettlement({
+          side,
+          N,
+          rFix,
+          rFloatPath: rFloatPath ?? Array(engine.settlementCount(T, h)).fill(rFloat),
+          h,
+        }),
+      null,
+    ),
     effectiveFixedRate: callSafely(engine.effectiveFixedRate, {
       rFix,
       fT,
@@ -102,7 +131,7 @@ function buildResults(numericInputs) {
       N,
       T,
     }),
-    netLockedIn: null,
+    netLockedIn: callSafely(engine.netLockedIn, { N, rFix, fT, fS, E, T }),
     takerFee: callSafely(engine.takerFee, { N, fT, T }),
     settlementFees: callSafely(engine.settlementFees, { N, fS, T }),
     entranceFee: E,
@@ -141,7 +170,16 @@ function buildResults(numericInputs) {
       tFloor,
       rFloor,
     }),
-    liquidationPenalty: null,
+    liquidationPenalty: callSafely(engine.liquidationPenalty, {
+      side,
+      N,
+      rFix,
+      C,
+      TRem,
+      fMM,
+      tFloor,
+      rFloor,
+    }),
     liquidationFee: null,
   };
 }
