@@ -120,11 +120,14 @@ inputs or each other. No network requests occur during validation.
 
 Report columns are `market_id`, `market_name`, `lookback_days`, `status`, `reason`,
 `assumptions`. The inventory retains its original nine columns. It records known
-contract metadata and definitive exclusions; `included` remains blank for other
-markets because window checks alone do not certify the final universe. A blank is
-pending, not true. In the matured-only API download, metadata for post-cutoff markets
-is absent and stays blank rather than being guessed. Archive
-filenames and folder names are retained unchanged as inputs. The validator requires
+contract metadata and definitive exclusions. `included` is `false` for definitive
+exclusions and explicitly `pending` for other markets, because window checks alone
+do not certify the final universe. The existing `exclusion_reason` column also
+records pending-review reasons and entry-window status counts. No blank flags are
+emitted. The notebook accepts legacy blanks as pending, never as true. In the
+matured-only API download, metadata for post-cutoff markets is absent and stays
+blank rather than being guessed. Archive filenames and folder names are retained
+unchanged as inputs. The validator requires
 the original market directory structure; loose mixed-market NDJSON is not supported.
 
 Before finalising the backtest universe, separately establish launch-to-expiry

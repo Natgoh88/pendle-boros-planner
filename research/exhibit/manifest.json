@@ -2,7 +2,7 @@
   "scenario": "provisional_constant_settings_zero_entrance",
   "provisional": true,
   "notebook": "analysis/backtest.ipynb",
-  "notebook_source_sha256": "1a8af5b83fbfbc422caf3b4bc5dc040162a1bf438030776c5f0451773813a88d",
+  "notebook_source_sha256": "0875d595c65feb777558d06a7e33daaa599e1b557e4a3b64f68fc66d9bb151dd",
   "source_hash_method": "SHA-256 of UTF-8 JSON list of cell id, cell_type and joined source; sorted keys; compact separators; no execution outputs",
   "settings_retrieved_at_utc": "2026-12-15T06:31:55.913Z",
   "notional_yu": 10,
@@ -27,13 +27,14 @@
     "Carry is hypothetical hold-to-maturity, not realised profit of liquidated positions.",
     "Equal weight per valid entry window; overlapping horizons are not independent observations.",
     "Unresolved cases are retained, not counted as survivors.",
-    "Full-lifetime universe eligibility and independent engine cross-check remain unresolved."
+    "Liquidation requires equity strictly below maintenance margin; equality survives.",
+    "Synthetic engine cross-check passed; full-lifetime universe eligibility remains unresolved."
   ],
   "input_files": [
     {
       "file": "markets.csv",
-      "bytes": 22458,
-      "sha256": "6fb0a415696601eaaa512eaa67b8805a725d7df59bdac5898c8687ada4f98384"
+      "bytes": 47155,
+      "sha256": "de61841f00ede04d6ebe7cac008af6ff39bbe20fcfa58af38f2c055b231b2343"
     },
     {
       "file": "data/raw/market-data.zip",
@@ -62,8 +63,18 @@
     },
     {
       "file": "validate_markets.py",
-      "bytes": 14608,
-      "sha256": "1228ea23f4e052e2f177a80c376719e8868844204c4c1e49a8b3154739970e28"
+      "bytes": 14927,
+      "sha256": "ae310d7563b9f4311582c19993d1abdff9cac8dd1d6dd01fc5728254c1e59772"
+    },
+    {
+      "file": "engine_crosscheck.py",
+      "bytes": 6391,
+      "sha256": "365166c0828b09f72484e443ba8208838e53bc245c80ad073f368edec9d5eea5"
+    },
+    {
+      "file": "../planner/src/engine/boros.js",
+      "bytes": 21991,
+      "sha256": "914cb291b81effdad64734b99146e23c85754a4bc7044c52d2f6c569951977bd"
     },
     {
       "file": "requirements.txt",
@@ -78,10 +89,19 @@
     "pytest": "9.2.0",
     "ipykernel": "7.4.0"
   },
+  "engine_crosscheck": {
+    "synthetic_cases": 11,
+    "hourly_checks": 239,
+    "agreement_decimal_places": 4,
+    "max_absolute_difference": 8.326672684688674e-17,
+    "first_breach_timestamps_agree": true,
+    "boundary_cases_match_hand_calculation": true,
+    "node": "v24.18.0"
+  },
   "artifact_sha256": {
     "backtest.png": "ba7ee4064aebc8b66eba4c49b2f1ad11e8ccc7d89397b1c5b8690fd459e2c416",
     "summary.csv": "29e7f0bd2e21f04af23aea092597cf68430863346d0aed76149e41f0f22915ce",
     "entry_results.csv": "29ebfbab09cdc53df5a8b1bfcec463e7b690dde8392ff5daa9c1923bb5f72ce8",
-    "README.md": "ee670223ccdd87f00e20b19e5b0353cabd4b1b2127a60bf21a10b40b31c192fa"
+    "README.md": "55214451c9b90e524d384b936cd74af177a993b92fd323c1e34fde01c4895616"
   }
 }
