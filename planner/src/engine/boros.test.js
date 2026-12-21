@@ -20,6 +20,8 @@ const SPEC_FUNCTIONS = [
   "liquidationStatus",
   "liquidationFee",
   "validateInputs",
+  "cumulativeBalance",
+  "liquidationLevel",
 ];
 
 describe("engine surface", () => {
@@ -1417,5 +1419,242 @@ describe("validateInputs", () => {
 
   it("ignores keys that aren't in the form", () => {
     expect(engine.validateInputs({ ...base, rFloat: "x", collateralUnit: "ETH" })).toEqual({});
+  });
+});
+
+// Chart function tests
+
+describe("cumulativeBalance", () => {
+  const base = {
+    side: "short",
+    N: 10,
+    rFix: 0.06,
+    rFloat: 0,
+    C: 1,
+    TRem: 60,
+    h: 8,
+    fS: 0.002,
+  };
+
+  // Input checks
+  it("cumulativeBalance throws for an invalid side, naming cumulativeBalance", () => {
+    expect(() => engine.cumulativeBalance({ ...base, side: "invalid" })).toThrow(
+      "cumulativeBalance: side must be 'long' or 'short'",
+    );
+    expect(() => engine.cumulativeBalance({ ...base, side: undefined })).toThrow(
+      "cumulativeBalance: side must be 'long' or 'short'",
+    );
+  });
+  for (const field of ["N", "rFix", "rFloat", "C", "TRem", "fS", "h"]) {
+    it(`cumulativeBalance throws when ${field} is not a finite number`, () => {
+      for (const value of [NaN, Infinity, undefined, "1"]) {
+        expect(() => engine.cumulativeBalance({ ...base, [field]: value })).toThrow(
+          `cumulativeBalance: ${field} must be a finite number`,
+        );
+      }
+    });
+  }
+  for (const field of ["N", "TRem", "h"]) {
+    it(`cumulativeBalance throws when ${field} is zero or below`, () => {
+      for (const value of [0, -1]) {
+        expect(() => engine.cumulativeBalance({ ...base, [field]: value })).toThrow(
+          `cumulativeBalance: ${field} must be positive`,
+        );
+      }
+    });
+  }
+  for (const field of ["C", "fS"]) {
+    it(`cumulativeBalance throws when ${field} is negative and allows 0`, () => {
+      expect(() => engine.cumulativeBalance({ ...base, [field]: -1 })).toThrow(
+        `cumulativeBalance: ${field} must be non-negative`,
+      );
+      expect(() => engine.cumulativeBalance({ ...base, [field]: 0 })).not.toThrow();
+    });
+  }
+  it("cumulativeBalance allows negative rFix and rFloat", () => {
+    expect(() => engine.cumulativeBalance({ ...base, rFix: -0.02, rFloat: -0.05 })).not.toThrow();
+  });
+  it("cumulativeBalance throws when TRem is not a whole number of settlements", () => {
+    expect(() => engine.cumulativeBalance({ ...base, TRem: 59.9 })).toThrow("not whole");
+  });
+
+  // Tests with spec values
+  it("cumulativeBalance returns 181 points with settlements every 8 hours for 60 days", () => {
+    expect(engine.cumulativeBalance({ ...base })).toHaveLength(181);
+  });
+  it("cumulativeBalance with rFloat = rFix returns an array with entry 180 = 0.99671", () => {
+    expect(engine.cumulativeBalance({ ...base, rFloat: 0.06 })[180]).toBeCloseTo(0.99671, 5);
+  });
+
+  // Tests with sheet values
+  it("cumulativeBalance returns an array with entry 0 = C", () => {
+    expect(engine.cumulativeBalance({ ...base })[0]).toBeCloseTo(1, 5);
+  });
+  it("cumulativeBalance with rFloat 0 returns an array with entry 1 = 1.00053", () => {
+    expect(engine.cumulativeBalance({ ...base })[1]).toBeCloseTo(1.00053, 5);
+  });
+  it("cumulativeBalance with rFloat 0 returns an array with entry 90 = 1.04767", () => {
+    expect(engine.cumulativeBalance({ ...base })[90]).toBeCloseTo(1.04767, 5);
+  });
+  it("cumulativeBalance with rFloat 0 returns an array with entry 180 = 1.09534", () => {
+    expect(engine.cumulativeBalance({ ...base })[180]).toBeCloseTo(1.09534, 5);
+  });
+  it("cumulativeBalance with rFloat 0.3 returns an array with entry 1 = 0.99779", () => {
+    expect(engine.cumulativeBalance({ ...base, rFloat: 0.3 })[1]).toBeCloseTo(0.99779, 5);
+  });
+  it("cumulativeBalance with rFloat 0.3 returns an array with entry 90 = 0.80110", () => {
+    expect(engine.cumulativeBalance({ ...base, rFloat: 0.3 })[90]).toBeCloseTo(0.8011, 5);
+  });
+  it("cumulativeBalance with rFloat 0.3 returns an array with entry 180 = 0.60219", () => {
+    expect(engine.cumulativeBalance({ ...base, rFloat: 0.3 })[180]).toBeCloseTo(0.60219, 5);
+  });
+
+  // Shape and properties. Expected values are counts, C, or come from the sheet values above.
+  it("cumulativeBalance returns 178 points with 59 days left", () => {
+    expect(engine.cumulativeBalance({ ...base, TRem: 59 })).toHaveLength(178);
+  });
+  it("cumulativeBalance returns C and one settlement when one settlement is left", () => {
+    // One settlement at rFloat 0 is the sheet's entry 1 above.
+    const result = engine.cumulativeBalance({ ...base, TRem: 1 / 3 });
+    expect(result).toHaveLength(2);
+    expect(result[0]).toBeCloseTo(1, 10);
+    expect(result[1]).toBeCloseTo(1.00053, 5);
+  });
+  it("cumulativeBalance stays at C when rFloat = rFix and there are no fees", () => {
+    for (const side of ["short", "long"]) {
+      for (const balance of engine.cumulativeBalance({ ...base, side, rFloat: 0.06, fS: 0 })) {
+        expect(balance).toBeCloseTo(1, 10);
+      }
+    }
+  });
+  it("cumulativeBalance for a long with rFloat = rFix also ends at 0.99671, since only fees are paid", () => {
+    expect(engine.cumulativeBalance({ ...base, side: "long", rFloat: 0.06 })[180]).toBeCloseTo(
+      0.99671,
+      5,
+    );
+  });
+  it("cumulativeBalance for long and short add to 2C at every point when there are no fees", () => {
+    const short = engine.cumulativeBalance({ ...base, rFloat: 0.3, fS: 0 });
+    const long = engine.cumulativeBalance({ ...base, side: "long", rFloat: 0.3, fS: 0 });
+    short.forEach((balance, k) => expect(balance + long[k]).toBeCloseTo(2, 10));
+  });
+  it("cumulativeBalance keeps going below zero, since it doesn't stop at liquidation", () => {
+    // Sheet: C = 1 ends at 0.60219, so C = 0.3 ends 0.7 lower, at -0.09781.
+    expect(engine.cumulativeBalance({ ...base, C: 0.3, rFloat: 0.3 })[180]).toBeCloseTo(
+      -0.09781,
+      5,
+    );
+  });
+});
+
+describe("liquidationLevel", () => {
+  // Inputs from Tasty's sheet values on issue #58: the worked example with TRem = 60.
+  const base = {
+    side: "short",
+    N: 10,
+    rFix: 0.06,
+    rMark: 0.06,
+    TRem: 60,
+    fMM: 0.99,
+    tFloor: 7,
+    rFloor: 0.08,
+    h: 8,
+  };
+
+  // Input checks
+  it("liquidationLevel throws for an invalid side, naming liquidationLevel", () => {
+    expect(() => engine.liquidationLevel({ ...base, side: "invalid" })).toThrow(
+      "liquidationLevel: side must be 'long' or 'short'",
+    );
+    expect(() => engine.liquidationLevel({ ...base, side: undefined })).toThrow(
+      "liquidationLevel: side must be 'long' or 'short'",
+    );
+  });
+  for (const field of ["N", "rFix", "rMark", "TRem", "fMM", "tFloor", "rFloor", "h"]) {
+    it(`liquidationLevel throws when ${field} is not a finite number`, () => {
+      for (const value of [NaN, Infinity, undefined, "1"]) {
+        expect(() => engine.liquidationLevel({ ...base, [field]: value })).toThrow(
+          `liquidationLevel: ${field} must be a finite number`,
+        );
+      }
+    });
+  }
+  for (const field of ["N", "TRem", "fMM", "h"]) {
+    it(`liquidationLevel throws when ${field} is zero or below`, () => {
+      for (const value of [0, -1]) {
+        expect(() => engine.liquidationLevel({ ...base, [field]: value })).toThrow(
+          `liquidationLevel: ${field} must be positive`,
+        );
+      }
+    });
+  }
+  for (const field of ["tFloor", "rFloor"]) {
+    it(`liquidationLevel throws when ${field} is negative and allows 0`, () => {
+      expect(() => engine.liquidationLevel({ ...base, [field]: -1 })).toThrow(
+        `liquidationLevel: ${field} must be non-negative`,
+      );
+      expect(() => engine.liquidationLevel({ ...base, [field]: 0 })).not.toThrow();
+    });
+  }
+  it("liquidationLevel allows negative rFix and rMark", () => {
+    expect(() => engine.liquidationLevel({ ...base, rFix: -0.02, rMark: -0.05 })).not.toThrow();
+  });
+  it("liquidationLevel throws when TRem is not a whole number of settlements", () => {
+    expect(() => engine.liquidationLevel({ ...base, TRem: 59.9 })).toThrow("not whole");
+  });
+
+  // Tests with sheet values (#58)
+  it("liquidationLevel with the mark at 6% is 0.13019, 0.06510 and 0.01519 at entries 0, 90 and 179", () => {
+    const level = engine.liquidationLevel(base);
+    expect(level[0]).toBeCloseTo(0.13019, 5);
+    expect(level[90]).toBeCloseTo(0.0651, 5);
+    expect(level[179]).toBeCloseTo(0.01519, 5);
+  });
+  it("liquidationLevel with the mark at 16% is 0.42477, 0.21238 and 0.03129 at entries 0, 90 and 179", () => {
+    const level = engine.liquidationLevel({ ...base, rMark: 0.16 });
+    expect(level[0]).toBeCloseTo(0.42477, 5);
+    expect(level[90]).toBeCloseTo(0.21238, 5);
+    expect(level[179]).toBeCloseTo(0.03129, 5);
+  });
+
+  // Shape: one value per settlement before maturity, none at maturity
+  it("liquidationLevel returns 180 points and no value at maturity", () => {
+    const level = engine.liquidationLevel(base);
+    expect(level).toHaveLength(180);
+    expect(level[180]).toBeUndefined();
+    for (const value of level) expect(Number.isFinite(value)).toBe(true);
+  });
+  it("liquidationLevel returns one point when one settlement is left", () => {
+    // Same as the sheet's entry 179: the 7-day floor applies and P&L is 0 at rMark = rFix.
+    const level = engine.liquidationLevel({ ...base, TRem: 1 / 3 });
+    expect(level).toHaveLength(1);
+    expect(level[0]).toBeCloseTo(0.01519, 5);
+  });
+
+  // Consistency with the other engine functions
+  it("liquidationLevel at entry 0 is C when the mark is at liquidationRate", () => {
+    // liquidationRate is where C + P&L meets MM, so the level there is C.
+    for (const side of ["short", "long"]) {
+      for (const C of [1, 0.3]) {
+        const rMark = engine.liquidationRate({ ...base, side, C });
+        expect(engine.liquidationLevel({ ...base, side, rMark })[0]).toBeCloseTo(C, 6);
+      }
+    }
+  });
+  it("liquidationLevel for long and short add to 2 x MM at every point", () => {
+    // P&L is equal and opposite for the two sides, so it cancels.
+    const short = engine.liquidationLevel({ ...base, rMark: 0.16 });
+    const long = engine.liquidationLevel({ ...base, side: "long", rMark: 0.16 });
+    short.forEach((value, k) => {
+      const mm = engine.margin({
+        factor: 0.99,
+        N: 10,
+        TRem: 60 - (k * 8) / 24,
+        tFloor: 7,
+        rMark: 0.16,
+        rFloor: 0.08,
+      });
+      expect(value + long[k]).toBeCloseTo(2 * mm, 10);
+    });
   });
 });

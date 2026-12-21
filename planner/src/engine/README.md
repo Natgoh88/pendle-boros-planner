@@ -2,7 +2,7 @@
 
 Owner: Kabir. Code: [`boros.js`](boros.js). Formulas and how each was checked: [`docs/spec.md`](../../../docs/spec.md). If this page and the spec disagree, the spec is right.
 
-The engine does the maths for the planner. Each function takes a position's details and returns one result for the UI to show, such as a fee, a margin or a liquidation rate. Results describe the position at one moment, set by the inputs. The engine doesn't simulate the position day by day.
+The engine does the maths for the planner. Each function takes a position's details and returns one result for the UI to show, such as a fee, a margin or a liquidation rate. Most results describe the position at one moment, set by the inputs. The two chart functions step through each settlement to maturity, but with the rates held constant, so they don't replay a real path.
 
 - **Pure functions.** No network calls, no clock and no global state. The same inputs always give the same result.
 - **Unrounded results.** The UI does the rounding: 5 decimal places for collateral, 2 for percentages.
@@ -55,7 +55,7 @@ Collateral units are the market's collateral, which is ETH in our examples.
 
 Every function except `validateInputs` checks its inputs and throws an error if one isn't allowed. The message names the function and the input, for example `takerFee: N must be positive. Got 0`. Missing values, text, `NaN` and `Infinity` all throw too.
 
-Two functions have extra checks, listed under each one: `settlementCount` and `totalSettlement`.
+Two functions have extra checks, listed under each one: `settlementCount` and `totalSettlement`. The chart functions use `settlementCount`, so they also throw when 24`TRem` / `h` isn't whole, with a message that names `settlementCount`.
 
 `App.jsx` catches these errors and shows `--`, so the user doesn't see the message. `validateInputs` gives messages the form can show instead.
 
@@ -252,6 +252,62 @@ The part of the remaining collateral that goes to the liquidator. It is a share 
 - **Assumes** the mark reaches the liquidation rate with `TRem` days left.
 - **Source:** [S3] for the 25% and 50%, and [S29] for the formula in between.
 
+## Chart series
+
+These two give the lines on the cumulative P&L chart. Each returns an array with one value per settlement. Position 0 is now, and position k is after k settlements. Rates are held constant, so each call draws one scenario.
+
+```js
+// Alex: short 10 YU at 6%, 60 days left, 8-hour settlements, so 180 settlements
+const balance = engine.cumulativeBalance({
+  side: "short",
+  N: 10,
+  rFix: 0.06,
+  rFloat: 0,
+  C: 1,
+  TRem: 60,
+  fS: 0.002,
+  h: 8,
+});
+// balance.length is 181, balance[0] is 1 and balance[180] is about 1.09534
+
+const level = engine.liquidationLevel({
+  side: "short",
+  N: 10,
+  rFix: 0.06,
+  rMark: 0.16,
+  TRem: 60,
+  fMM: 0.99,
+  tFloor: 7,
+  rFloor: 0.08,
+  h: 8,
+});
+// level.length is 180, level[0] is about 0.42477 and level[180] is undefined
+```
+
+The values are Tasty's sheet values for the worked example (issue #58), not market data.
+
+**The arrays are different lengths.** Build the chart's rows by looping over the balance array and reading `level[k]` beside it. Looping over the level array would drop the last balance. Recharts leaves a gap where the level is `undefined`, so the red line stops one settlement before maturity.
+
+### `cumulativeBalance({ side, N, rFix, rFloat, C, TRem, fS, h })`
+
+The collateral balance after each settlement from now to maturity: `C` plus k settlements of `periodPayment` minus one settlement's fee.
+
+- **Returns:** an array of 24`TRem` / `h` + 1 numbers in collateral units. The first is `C` and the last is the balance after the settlement at maturity.
+- **`C` is the balance now,** so the taker and entrance fees are already paid. `netLockedIn` counts them from entry.
+- **Assumes** `rFloat` stays the same at every settlement, and the last settlement is at maturity.
+- **It doesn't stop at liquidation.** The balance can keep falling below the liquidation level and below 0.
+- **Source:** our formula, from the settlement payment [S1] and the settlement fee [S2].
+
+### `liquidationLevel({ side, N, rFix, rMark, TRem, fMM, tFloor, rFloor, h })`
+
+The balance the position needs at each settlement to avoid liquidation: MM minus unrealised P&L, both worked out with the days left at that settlement. The position can be liquidated when its balance is below this level.
+
+- **Returns:** an array of 24`TRem` / `h` numbers in collateral units, one for each settlement before maturity. There's no value at maturity, because nothing is left to liquidate.
+- **Assumes** `rMark` stays the same, so the chart should label the line "mark rate held constant".
+- **MM moves with time.** It uses both floors at every step, so near maturity the 7-day floor keeps MM up while the P&L shrinks.
+- **Matches `liquidationRate`:** with `rMark` at the liquidation rate for a balance `C`, the first level is `C`.
+- **Source:** our formula, from [S3].
+
 ## Tests
 
 Run these from `planner/`:
@@ -260,7 +316,7 @@ Run these from `planner/`:
 npm test
 ```
 
-- `boros.test.js` checks each function against the spec's worked example, and tests bad inputs and edge cases.
+- `boros.test.js` checks each function against the spec's worked example or Tasty's sheet values, and tests bad inputs and edge cases.
 - `scenarios.test.js` checks every saved scenario in `planner/src/scenarios/` against its expected values, to 4 decimal places.
 
 Expected values come from the spec or Tasty's calculation sheet, never from running the engine.

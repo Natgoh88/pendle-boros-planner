@@ -121,9 +121,19 @@ Blank fields and text always get a message. `C` equal to IM is allowed. After en
 
 Checked: Partly matches. [S29] says a position can open when total initial margin is at or below total value. Total value includes unrealised P&L, which this check leaves out, so it assumes the mark rate is close to rFix at entry. [S3] says MM uses a lower factor than IM. The other rules are ours and match what the engine functions accept.
 
+**Chart series.** Two series for the cumulative P&L chart, one value per settlement from now to maturity. Step k = 0 is now, and each step after it is one settlement. With n = 24 TRem / h settlements left, the balance has n + 1 values (k = 0 to n) and the liquidation level has n (k = 0 to n − 1).
+
+```math
+\text{balance}_k = C + k \left( \text{payment} - N f_s \frac{h}{8760} \right) \qquad \text{level}_k = MM(T_k) - \text{PnL}(T_k) \qquad T_k = T_{rem} - \frac{k h}{24}
+```
+
+The payment is the settlement payment above with rFloat held constant. MM and PnL use the formulas above with rMark held constant and T_k days left, so MM uses both floors at every step. The position can be liquidated at step k when balance_k is below level_k, the same rule as `C + PnL < MM`.
+
+Checked: Ours. Not in the docs, built from the settlement payment [S1], the settlement fee [S2], and margin and the liquidation rule [S3]. Tasty's sheet values (issue #58) reproduce to 5 dp at k = 0, 1, 90 and 180 for the balance and k = 0, 90 and 179 for the level. Assumptions: C is the balance now, so the taker and entrance fees are already paid (see net locked in). rFloat and rMark stay constant. The last settlement is at maturity, so the balance includes it. The docs don't say this outright, and the backtest assumes the same. The level has no value at maturity, because there is nothing left to liquidate. The balance doesn't stop at liquidation, so it can keep falling below the level and below 0. With rMark equal to the liquidation rate, level_0 equals C.
+
 ## Engine functions
 
-These are implemented in `planner/src/engine/boros.js`. Signatures were fixed at the 6 Dec gate, except two that were added later: `liquidationStatus` on 16 Dec, so the UI can explain a null liquidation rate, and `validateInputs` on 19 Dec, so the form can show messages for invalid inputs.
+These are implemented in `planner/src/engine/boros.js`. Signatures were fixed at the 6 Dec gate, except four that were added later: `liquidationStatus` on 16 Dec, so the UI can explain a null liquidation rate, `validateInputs` on 19 Dec, so the form can show messages for invalid inputs, and `cumulativeBalance` and `liquidationLevel` on 21 Dec, for the cumulative P&L chart.
 
 | Function | Returns |
 | --- | --- |
@@ -144,6 +154,8 @@ These are implemented in `planner/src/engine/boros.js`. Signatures were fixed at
 | `liquidationStatus({ side, N, rFix, C, TRem, fMM, tFloor, rFloor })` | `"ALREADY_LIQUIDATABLE"`, `"NOT_LIQUIDATABLE"` (not within ±512 points of rFix) or `"LIQUIDATABLE"` |
 | `liquidationFee({ N, fL, TRem })` | collateral units, fL TODO |
 | `validateInputs(inputs)` | messages keyed by input name, or `{}` when every input is fine |
+| `cumulativeBalance({ side, N, rFix, rFloat, C, TRem, fS, h })` | array of n + 1 balances in collateral units, from now (C) to maturity |
+| `liquidationLevel({ side, N, rFix, rMark, TRem, fMM, tFloor, rFloor, h })` | array of n levels in collateral units, from now to the last settlement before maturity |
 
 ## Scenarios
 
