@@ -8,6 +8,11 @@
  * Note: Engine returns unrounded results, UI displays collateral amounts to 5 dp and rates as percentages to 2 dp.
  */
 
+const DAYS_PER_YEAR = 365;
+const HOURS_PER_YEAR = 8760; // 365 * 24
+const CAP = 10; // max step size in liquidationRate, to avoid infinite loops
+const isWhole = (x) => Math.abs(x - Math.round(x)) < 1e-9;
+
 /*
  * Label and kind of check for every input in the form. Labels are shown to the user in the messages.
  */
@@ -102,11 +107,6 @@ export function validateInputs(inputs) {
 
   return errors;
 }
-
-const DAYS_PER_YEAR = 365;
-const HOURS_PER_YEAR = 8760; // 365 * 24
-const CAP = 10; // max step size in liquidationRate, to avoid infinite loops
-const isWhole = (x) => Math.abs(x - Math.round(x)) < 1e-9;
 
 /*
  * Input checks. Each throws "<fn>: <name> must be ..." so the message names the function and input.
@@ -478,4 +478,55 @@ export function liquidationFee({ N, fL, TRem }) {
   requireNonNegative("liquidationFee", "fL", fL);
   requirePositive("liquidationFee", "TRem", TRem);
   return (N * fL * TRem) / DAYS_PER_YEAR;
+}
+
+// Functions for Alger's chart
+
+/**
+ * Calculates updated current balance after each settlement interval from TRem to maturity
+ * Throws when side is not long or short, N, rFix, rFloat, C, TRem, fS or h is not a finite number,
+ * N, TRem or h <= 0, C or fS < 0, or 24TRem/h is not whole (see settlementCount).
+ * Negative rFix and rFloat and a zero fee rate are allowed.
+ */
+export function cumulativeBalance({ side, N, rFix, rFloat, C, TRem, fS, h }) {
+  requireSide("cumulativeBalance", side);
+  requirePositive("cumulativeBalance", "N", N);
+  requireFinite("cumulativeBalance", "rFix", rFix);
+  requireFinite("cumulativeBalance", "rFloat", rFloat);
+  requireNonNegative("cumulativeBalance", "C", C);
+  requirePositive("cumulativeBalance", "TRem", TRem);
+  requireNonNegative("cumulativeBalance", "fS", fS);
+  requirePositive("cumulativeBalance", "h", h);
+  return Array.from(Array(settlementCount(TRem, h) + 1).keys()).map(
+    (instance) =>
+      C +
+      instance *
+        (periodPayment({ side, N, rFix, rFloat, h }) - settlementFees({ N, fS, T: h / 24 })),
+  );
+}
+
+/**
+ * Calculates liquidation level
+ * Returns balance the position needs to avoid liquidation
+ * When cumulativeBalance < liquidationLevel on the chart, the position can be liquidated
+ * One value per settlement from now (step 0) up to the last one before maturity. No value at maturity.
+ * Throws when side is not long or short, N, rFix, rMark, TRem, fMM, tFloor, rFloor or h is not a finite number,
+ * N, TRem, fMM or h <= 0, tFloor or rFloor < 0, or 24TRem/h is not whole (see settlementCount).
+ * Zero floors and negative rFix and rMark are allowed.
+ */
+export function liquidationLevel({ side, N, rFix, rMark, TRem, fMM, tFloor, rFloor, h }) {
+  requireSide("liquidationLevel", side);
+  requirePositive("liquidationLevel", "N", N);
+  requireFinite("liquidationLevel", "rFix", rFix);
+  requireFinite("liquidationLevel", "rMark", rMark);
+  requirePositive("liquidationLevel", "TRem", TRem);
+  requirePositive("liquidationLevel", "fMM", fMM);
+  requireNonNegative("liquidationLevel", "tFloor", tFloor);
+  requireNonNegative("liquidationLevel", "rFloor", rFloor);
+  requirePositive("liquidationLevel", "h", h);
+  return Array.from(Array(settlementCount(TRem, h)).keys()).map(
+    (instance) =>
+      margin({ factor: fMM, N, TRem: TRem - (instance * h) / 24, tFloor, rMark, rFloor }) -
+      unrealisedPnl({ side, N, rFix, rMark, TRem: TRem - (instance * h) / 24 }),
+  );
 }
