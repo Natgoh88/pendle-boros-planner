@@ -177,6 +177,8 @@ So Alex does swap a floating rate for a fixed one, but the result still depends 
 
 ## Is blockchain needed? (Minzhe)
 
+Neither payoff requires a blockchain. A central intermediary could keep separate records of who owns the principal and who receives the yield. It could also settle a fixed rate against a floating one. Pendle's smart contracts turn principal and yield into separate tokens. According to Pendle, a buyer can trade the PT separately from the YT or use it as collateral in another protocol that accepts it. [S5, S6] Boros uses the blockchain to settle Alex's swap against posted collateral. Binance still sets the funding rate off-chain. An oracle supplies that rate to Boros, which credits or debits Alex's collateral based on the difference between the fixed and floating rates. [S1, S22, S28] If the oracle reports a different rate from the one Binance applies to Alex's position, the two floating payments no longer cancel.
+
 ## Conflicts of interest
 
 <!-- Nathaniel collects these. List anyone holding PENDLE or Pendle/Boros positions, or write "None declared". -->
