@@ -1228,8 +1228,8 @@ td.is-negative {
   padding-left: 10px;
 }
 
-.is-pending td {
-  color: var(--text-3);
+.scenarios th:first-child {
+  min-width: 170px;
 }
 
 .calc td:first-child {

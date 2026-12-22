@@ -5,61 +5,42 @@ import negativeScenario from "../scenarios/funding-flips-negative.json";
 import spikeScenario from "../scenarios/funding-spikes.json";
 import rateShockScenario from "../scenarios/rate-shock.json";
 
+// A row with no scenario file is hidden. To show it, import its file and set it here.
 const SCENARIO_ROWS = [
-  { key: "flat", label: "Flat (at entry implied APR)", scenario: flatScenario, pending: false },
+  { key: "flat", label: "Flat (at entry implied APR)", scenario: flatScenario },
   {
     key: "dries-up",
     label: "Funding dries up (0%)",
     scenario: driesUpScenario,
-    pending: false,
   },
   {
     key: "negative",
     label: "Funding flips negative (-5%)",
     scenario: negativeScenario,
-    pending: false,
   },
   {
     key: "spike",
     label: "Funding spikes (30%)",
     scenario: spikeScenario,
-    pending: false,
   },
   {
     key: "shock-10pt",
     label: "Rate shock (10 percentage point upward move)",
     scenario: rateShockScenario,
-    pending: false,
   },
   {
     key: "historical",
     label: "Historical replay (60-day window)",
     scenario: null,
-    pending: true,
   },
   {
     key: "shock-max-1d",
     label: "Rate shock (max 1-day move)",
     scenario: null,
-    pending: true,
   },
 ];
 
 function computeRow(row, baseInputs, buildResults) {
-  if (row.pending) {
-    return {
-      key: row.key,
-      label: row.label,
-      pending: true,
-      effectiveFixedRate: null,
-      netLockedIn: null,
-      totalSettlement: null,
-      unrealisedPnl: null,
-      maintenanceMargin: null,
-      liquidationRate: null,
-    };
-  }
-
   const scenarioInputs = row.scenario?.inputs ?? {};
   // Each row stands on its own scenario file. Only the collateral unit and the two inputs the
   // files leave out (daily volatility and the liquidation fee) come from the base inputs, and
@@ -78,7 +59,6 @@ function computeRow(row, baseInputs, buildResults) {
   return {
     key: row.key,
     label: row.label,
-    pending: false,
     effectiveFixedRate: results?.effectiveFixedRate ?? null,
     netLockedIn: results?.netLockedIn ?? null,
     totalSettlement: results?.totalSettlement ?? null,
@@ -102,7 +82,9 @@ const COLUMNS = [
 
 export default function ScenarioComparison({ inputs = {}, buildResults }) {
   const unit = inputs.collateralUnit || "ETH";
-  const rows = SCENARIO_ROWS.map((row) => computeRow(row, inputs, buildResults));
+  const rows = SCENARIO_ROWS.filter((row) => row.scenario).map((row) =>
+    computeRow(row, inputs, buildResults),
+  );
 
   return (
     <section className="panel" aria-labelledby="scenario-comparison-heading">
@@ -113,7 +95,7 @@ export default function ScenarioComparison({ inputs = {}, buildResults }) {
       </p>
 
       <div className="table-wrap">
-        <table className="data-table">
+        <table className="data-table scenarios">
           <thead>
             <tr>
               <th scope="col">Scenario</th>
@@ -126,17 +108,6 @@ export default function ScenarioComparison({ inputs = {}, buildResults }) {
           </thead>
           <tbody>
             {rows.map((row) => {
-              if (row.pending) {
-                return (
-                  <tr key={row.key} className="is-pending">
-                    <th scope="row">{row.label}</th>
-                    <td className="num" colSpan={COLUMNS.length}>
-                      Data pending from the backtest
-                    </td>
-                  </tr>
-                );
-              }
-
               return (
                 <tr key={row.key}>
                   <th scope="row">{row.label}</th>
