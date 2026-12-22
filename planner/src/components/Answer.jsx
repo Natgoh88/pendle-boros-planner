@@ -62,7 +62,10 @@ export default function Answer({
       ? results.takerFee + results.settlementFees + inputs.E
       : null;
   const facts = [
-    short && { label: `You keep ${when}`, value: eth(results.netLockedIn, unit) },
+    short && {
+      label: `${canOpen ? "You keep" : "You would keep"} ${when}`,
+      value: eth(results.netLockedIn, unit),
+    },
     {
       label: "Boros fees",
       def: "Taker fee, settlement fees and the entrance fee, over the whole term. Already taken off the rate above.",
@@ -85,7 +88,13 @@ export default function Answer({
     <div className="answer">
       <div className="answer-head">
         <p className="answer-lead">
-          {short ? "You lock in " : "You break even at "}
+          {canOpen
+            ? short
+              ? "You lock in "
+              : "You break even at "
+            : short
+              ? "You would lock in "
+              : "You would break even at "}
           <strong className="num">
             {pct(short ? results.effectiveFixedRate : breakEven)} a year
           </strong>{" "}
