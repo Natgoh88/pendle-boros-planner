@@ -119,3 +119,17 @@ footer {
   font-size: 0.875rem;
   color: #555;
 }
+
+/* Wide tables scroll inside their card on phones instead of widening the page. */
+.table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+footer p {
+  margin: 0 0 0.5rem;
+}
+
+footer a {
+  color: inherit;
+}
