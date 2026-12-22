@@ -1,16 +1,20 @@
-import { useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import Banner from "./components/Banner.jsx";
 import MarketStrip from "./components/MarketStrip.jsx";
 import PositionPanel from "./components/PositionPanel.jsx";
 import AnswerCard from "./components/AnswerCard.jsx";
 import StressTest from "./components/StressTest.jsx";
 import FundingOutcomes from "./components/FundingOutcomes.jsx";
-import CumulativePnlChart from "./components/CumulativePnlChart.jsx";
 import ScenarioComparison from "./components/ScenarioComparison.jsx";
+import Tabs from "./components/Tabs.jsx";
+import SummaryBar from "./components/SummaryBar.jsx";
 import * as engine from "./engine/boros.js";
 import { formatPercent } from "./format.js";
 import { MARKET_FIELDS } from "./fields.js";
 import market20261213Scenario from "./scenarios/market-2026-12-13.json";
+
+// The chart library is large, so it loads only when the "Over time" tab opens.
+const CumulativePnlChart = lazy(() => import("./components/CumulativePnlChart.jsx"));
 
 const REPO = "https://github.com/Natgoh88/pendle-boros-planner/blob/main";
 
@@ -241,7 +245,8 @@ const MARKETS = [
 
 const marketById = (id) => MARKETS.find((m) => m.id === id) ?? MARKETS[0];
 
-// Balance and liquidation level per settlement, for the chart. Engine series from docs/spec.md.
+// Cushion (balance minus liquidation level) per settlement, for each funding path.
+// Both series come from engine functions in docs/spec.md: cumulativeBalance and liquidationLevel.
 function buildChart(n) {
   const { side, N, rFix, rMark, T, h, C, fS, fMM, tFloor, rFloor, rFloat } = n;
   const paths = [
@@ -263,32 +268,112 @@ function buildChart(n) {
     rFloor,
     h,
   });
-  if (!level || balances.some((b) => !b)) return { rows: [], series: [] };
-  const rows = balances[0].map((_, k) => {
-    const row = { label: Number(((k * h) / 24).toFixed(1)) };
+  if (!level || balances.some((b) => !b)) return { rows: [], series: [], crossings: [] };
+
+  const day = (k) => Number(((k * h) / 24).toFixed(2));
+  const rows = level.map((lvl, k) => {
+    const row = { label: day(k) };
     paths.forEach((p, i) => {
-      row[p.id] = balances[i][k];
+      row[p.id] = balances[i][k] - lvl;
     });
-    row.level = k < level.length ? level[k] : null;
     return row;
   });
-  const series = [
-    ...paths.map((p) => ({ id: p.id, label: p.label })),
-    {
-      id: "level",
-      label: `Liquidation level (mark ${formatPercent(rMark)})`,
-      color: "#b42318",
-      dashed: true,
-    },
-  ];
-  return { rows, series };
+  const crossings = paths
+    .map((p) => {
+      const k = rows.findIndex((row) => row[p.id] < 0);
+      return k < 0
+        ? null
+        : { id: p.id, label: p.label, day: Math.ceil(rows[k].label), value: rows[k][p.id] };
+    })
+    .filter(Boolean);
+  return { rows, series: paths.map((p) => ({ id: p.id, label: p.label })), crossings };
+}
+
+// ---------- Shareable links: the inputs live in the URL ----------
+
+const URL_FIELDS = ["side", "N", "C", "rMark", "TRem", ...MARKET_FIELDS];
+const TAB_IDS = ["stress", "time", "funding"];
+
+function readUrl() {
+  if (typeof window === "undefined") return null;
+  const params = new URLSearchParams(window.location.search);
+  const market = marketById(params.get("m"));
+  const inputs = { ...market.inputs };
+  let edited = false;
+  for (const name of URL_FIELDS) {
+    const raw = params.get(name);
+    if (raw === null) continue;
+    if (name === "side") {
+      if (raw === "short" || raw === "long") inputs.side = raw;
+      continue;
+    }
+    const value = Number(raw);
+    if (!Number.isFinite(value)) continue;
+    inputs[name] = value;
+    if (MARKET_FIELDS.includes(name) && value !== market.inputs[name]) edited = true;
+  }
+  const tab = TAB_IDS.includes(params.get("tab")) ? params.get("tab") : TAB_IDS[0];
+  return { marketId: market.id, inputs, edited, tab };
+}
+
+function writeUrl(marketId, inputs, tab) {
+  if (typeof window === "undefined") return;
+  const base = marketById(marketId).inputs;
+  const params = new URLSearchParams();
+  if (marketId !== MARKETS[0].id) params.set("m", marketId);
+  for (const name of URL_FIELDS) {
+    const value = inputs[name];
+    if (value === "" || value === undefined || value === null) continue;
+    if (value !== base[name]) params.set(name, String(value));
+  }
+  if (tab !== TAB_IDS[0]) params.set("tab", tab);
+  const query = params.toString();
+  const url = `${window.location.pathname}${query ? `?${query}` : ""}`;
+  window.history.replaceState(null, "", url);
 }
 
 export default function App() {
-  const [marketId, setMarketId] = useState(MARKETS[0].id);
-  const [inputs, setInputs] = useState(() => ({ ...MARKETS[0].inputs }));
+  const [initial] = useState(readUrl);
+  const [marketId, setMarketId] = useState(initial?.marketId ?? MARKETS[0].id);
+  const [inputs, setInputs] = useState(() => initial?.inputs ?? { ...MARKETS[0].inputs });
   const [version, setVersion] = useState(0);
-  const [edited, setEdited] = useState(false);
+  const [edited, setEdited] = useState(initial?.edited ?? false);
+  const [tab, setTab] = useState(initial?.tab ?? TAB_IDS[0]);
+  const [copied, setCopied] = useState(false);
+  const [answerVisible, setAnswerVisible] = useState(true);
+  const [answerBelow, setAnswerBelow] = useState(false);
+  const answerRef = useRef(null);
+
+  useEffect(() => {
+    writeUrl(marketId, inputs, tab);
+  }, [marketId, inputs, tab]);
+
+  // Show the pinned summary on small screens only while the answer card is off screen.
+  // A scroll check rather than IntersectionObserver, so it behaves the same in every browser.
+  useEffect(() => {
+    let frame = 0;
+    const check = () => {
+      frame = 0;
+      const el = answerRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const vh = window.innerHeight || document.documentElement.clientHeight;
+      const visiblePx = Math.min(rect.bottom, vh) - Math.max(rect.top, 0);
+      setAnswerVisible(visiblePx > Math.min(160, rect.height * 0.25));
+      setAnswerBelow(rect.top > 0);
+    };
+    const schedule = () => {
+      if (!frame) frame = window.requestAnimationFrame(check);
+    };
+    check();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, []);
 
   const setField = (name, value) => {
     // Only the market assumptions count as editing the market, not your own position or the
@@ -309,7 +394,19 @@ export default function App() {
     setVersion((v) => v + 1);
   };
 
-  const inputErrors = engine.validateInputs(inputs);
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  // Check the inputs as they are at entry, so moving the stress sliders never flags the
+  // collateral as too low to open.
+  const inputErrors = engine.validateInputs({ ...inputs, TRem: inputs.T, rMark: inputs.rFix });
   const n = toNumericInputs(inputs);
   // The headline answer is at entry: full term left and the mark at the fixed rate.
   const atEntry = { ...n, TRem: n.T, rMark: n.rFix };
@@ -317,6 +414,92 @@ export default function App() {
   const stressResults = buildResults(n);
   const chart = buildChart(n);
   const market = marketById(marketId);
+
+  const liq = entryResults.liquidationRate;
+  const liqDistance = Number.isFinite(liq) ? Math.abs(liq - n.rFix) * 100 : null;
+  const stressCushion =
+    Number.isFinite(stressResults.unrealisedPnl) && Number.isFinite(stressResults.maintenanceMargin)
+      ? n.C + stressResults.unrealisedPnl - stressResults.maintenanceMargin
+      : null;
+
+  const when = (d) => (d <= 0 ? "straight away" : `on day ${d}`);
+  const crossed = chart.crossings;
+  let chartSummary;
+  if (crossed.length === 0) {
+    chartSummary = (
+      <>
+        With the mark at {formatPercent(n.rMark)}, every funding path stays above the liquidation
+        line all the way to maturity.
+      </>
+    );
+  } else if (
+    crossed.length === chart.series.length &&
+    crossed.every((c) => c.day === crossed[0].day)
+  ) {
+    chartSummary = (
+      <>
+        With the mark at {formatPercent(n.rMark)},{" "}
+        <strong className="is-risk">every funding path is liquidated {when(crossed[0].day)}</strong>
+        . Post more collateral to push the line further away.
+      </>
+    );
+  } else {
+    chartSummary = (
+      <>
+        With the mark at {formatPercent(n.rMark)},{" "}
+        {crossed.map((c, i) => (
+          <span key={c.id}>
+            {i > 0 && (i === crossed.length - 1 ? " and " : ", ")}
+            the <em>{c.label.toLowerCase()}</em> path is{" "}
+            <strong className="is-risk">liquidated {when(c.day)}</strong>
+          </span>
+        ))}
+        . Post more collateral to push the line further away.
+      </>
+    );
+  }
+
+  const tabs = [
+    {
+      id: "stress",
+      label: "Stress test",
+      badge: stressCushion !== null && stressCushion < 0 ? "Liquidated" : null,
+      badgeTone: "is-risk",
+      content: (
+        <StressTest
+          inputs={n}
+          results={stressResults}
+          entryLiquidation={entryResults.liquidationRate}
+          onField={setField}
+        />
+      ),
+    },
+    {
+      id: "time",
+      label: "Over time",
+      badge: chart.crossings.length > 0 ? `${chart.crossings.length} liquidated` : null,
+      badgeTone: "is-risk",
+      content: (
+        <Suspense fallback={<div className="panel chart-loading">Loading chart…</div>}>
+          <CumulativePnlChart
+            inputs={n}
+            seriesData={chart.rows}
+            scenarios={chart.series}
+            crossings={chart.crossings}
+            liquidationPnl={0}
+            title="Cushion over the term"
+            subtitle="How far your Boros balance stays above the liquidation level after each settlement, for three funding paths. The mark rate comes from the stress test."
+            summary={chartSummary}
+          />
+        </Suspense>
+      ),
+    },
+    {
+      id: "funding",
+      label: "If funding changes",
+      content: <FundingOutcomes inputs={atEntry} />,
+    },
+  ];
 
   return (
     <>
@@ -364,25 +547,16 @@ export default function App() {
             onReset={() => selectMarket(marketId)}
           />
           <div className="workspace-main">
-            <AnswerCard
-              inputs={atEntry}
-              results={entryResults}
-              maturityLabel={edited ? null : market.maturity}
-            />
-            <StressTest
-              inputs={n}
-              results={stressResults}
-              entryLiquidation={entryResults.liquidationRate}
-              onField={setField}
-            />
-            <CumulativePnlChart
-              inputs={n}
-              seriesData={chart.rows}
-              scenarios={chart.series}
-              title="Collateral over the term"
-              subtitle="Your Boros balance after each settlement, against the level where you could be liquidated. The dashed line uses the stress-test mark rate."
-            />
-            <FundingOutcomes inputs={atEntry} />
+            <div ref={answerRef} id="answer">
+              <AnswerCard
+                inputs={atEntry}
+                results={entryResults}
+                maturityLabel={edited ? null : market.maturity}
+                onCopyLink={copyLink}
+                copied={copied}
+              />
+            </div>
+            <Tabs tabs={tabs} active={tab} onChange={setTab} label="Explore the position" />
           </div>
         </div>
 
@@ -419,6 +593,23 @@ export default function App() {
           </nav>
         </div>
       </footer>
+
+      <SummaryBar
+        visible={!answerVisible}
+        lockIn={
+          n.side === "long"
+            ? "--"
+            : Number.isFinite(entryResults.effectiveFixedRate)
+              ? formatPercent(entryResults.effectiveFixedRate)
+              : "--"
+        }
+        liquidation={Number.isFinite(liq) ? formatPercent(liq) : "--"}
+        risky={liqDistance !== null && liqDistance < 2}
+        below={answerBelow}
+        onJump={() =>
+          document.getElementById("answer")?.scrollIntoView({ behavior: "smooth", block: "start" })
+        }
+      />
     </>
   );
 }

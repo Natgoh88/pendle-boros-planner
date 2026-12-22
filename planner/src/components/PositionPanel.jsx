@@ -85,9 +85,12 @@ export default function PositionPanel({
                   key={p.label}
                   type="button"
                   className={
-                    isNumber(C) && Math.abs(C - p.value) < 1e-9 ? "pick is-active" : "pick"
+                    isNumber(C) && Math.abs(C - Math.ceil(p.value * 1e5) / 1e5) < 1e-9
+                      ? "pick is-active"
+                      : "pick"
                   }
-                  onClick={() => onField("C", Number(p.value.toFixed(5)))}
+                  // Round up so "Minimum" never lands a hair below the real minimum.
+                  onClick={() => onField("C", Math.ceil(p.value * 1e5) / 1e5)}
                 >
                   {p.label}
                 </button>

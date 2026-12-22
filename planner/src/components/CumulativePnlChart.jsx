@@ -7,44 +7,48 @@ import {
   Tooltip,
   Legend,
   ReferenceLine,
+  ReferenceDot,
   ResponsiveContainer,
 } from "recharts";
 
 // Muted, distinguishable series colours that sit with the page palette.
-const LINE_COLORS = ["#0b6b4f", "#2f5d8a", "#b5651d", "#7a4f9e", "#5f6b76", "#9c3d54"];
+const LINE_COLORS = ["#0b6b4f", "#2f5d8a", "#b5651d", "#7a4f9e", "#555e68", "#9c3d54"];
+const RISK = "#b42318";
 const AXIS_TICK = {
   fontSize: 11,
   fontFamily: "IBM Plex Mono, ui-monospace, monospace",
-  fill: "#5b6470",
+  fill: "#555e68",
 };
 
-function formatCollateralTick(value) {
-  if (typeof value !== "number" || Number.isNaN(value)) return "";
-  return value.toFixed(3);
-}
+const isNumber = (v) => typeof v === "number" && Number.isFinite(v);
 
 function formatTooltipValue(value, unit) {
-  if (typeof value !== "number" || Number.isNaN(value)) return "--";
+  if (!isNumber(value)) return "--";
   return `${value.toFixed(5)} ${unit}`;
 }
 
 /**
- * Collateral balance over the term for each funding path, with the liquidation level.
+ * How far each funding path stays above liquidation over the term. Zero is the liquidation
+ * line; the first day a path drops below it is marked.
  *
  * @param {object} [inputs] - Inputs, including collateralUnit (defaults to "ETH").
- * @param {Array<Object<string, any>>} [seriesData] - Rows shaped like { label, [seriesKey]: value }.
+ * @param {Array<Object<string, any>>} [seriesData] - Rows shaped like { label: day, [seriesKey]: value }.
  * @param {Array<{ id: string, label?: string, color?: string, dashed?: boolean }>} [scenarios] - Series to draw.
- * @param {number|null} [liquidationPnl] - Optional constant level for a reference line.
+ * @param {Array<{ id: string, day: number, value: number }>} [crossings] - First liquidation per series.
+ * @param {number|null} [liquidationPnl] - Constant level for the liquidation reference line.
  * @param {string} [title] - Panel title.
  * @param {string} [subtitle] - One line under the title.
+ * @param {import("react").ReactNode} [summary] - Plain-English takeaway shown above the chart.
  */
 export default function CumulativePnlChart({
   inputs = {},
   seriesData = [],
   scenarios = [],
+  crossings = [],
   liquidationPnl = null,
-  title = "Collateral over the term",
+  title = "Cushion over the term",
   subtitle = null,
+  summary = null,
 }) {
   const unit = inputs?.collateralUnit || "ETH";
   const hasSeries =
@@ -53,6 +57,27 @@ export default function CumulativePnlChart({
     Array.isArray(scenarios) &&
     scenarios.length > 0;
 
+  // Fit the axis to the data (and the liquidation line), not to zero-to-max.
+  const values = hasSeries
+    ? seriesData.flatMap((row) => scenarios.map((s) => row[s.id]).filter(isNumber))
+    : [];
+  if (isNumber(liquidationPnl)) values.push(liquidationPnl);
+  const lo = values.length ? Math.min(...values) : 0;
+  const hi = values.length ? Math.max(...values) : 1;
+  // Round the axis out to a clean step (1, 2 or 5 times a power of ten) so ticks are even.
+  const raw = Math.max((hi - lo) / 5, 0.0005);
+  const mag = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 5, 10].map((m) => m * mag).find((s) => s >= raw);
+  const domain = [Math.floor(lo / step) * step, Math.ceil(hi / step) * step];
+  const ticks = [];
+  for (let v = domain[0]; v <= domain[1] + step / 2; v += step) ticks.push(Number(v.toFixed(10)));
+  const digits = Math.max(0, -Math.floor(Math.log10(step)));
+
+  const colorOf = (id) => {
+    const i = scenarios.findIndex((s) => s.id === id);
+    return scenarios[i]?.color ?? LINE_COLORS[i % LINE_COLORS.length];
+  };
+
   return (
     <section className="panel" aria-labelledby="cumulative-pnl-heading">
       <div className="panel-head">
@@ -60,6 +85,7 @@ export default function CumulativePnlChart({
         <span className="panel-sub">{unit}</span>
       </div>
       {subtitle && <p className="panel-sub">{subtitle}</p>}
+      {summary && <p className="chart-summary">{summary}</p>}
 
       {!hasSeries ? (
         <div className="empty-chart" role="status">
@@ -69,7 +95,7 @@ export default function CumulativePnlChart({
       ) : (
         <div className="chart-wrap">
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={seriesData} margin={{ top: 8, right: 12, left: 0, bottom: 4 }}>
+            <LineChart data={seriesData} margin={{ top: 16, right: 16, left: 0, bottom: 8 }}>
               <CartesianGrid stroke="#e7e9e4" vertical={false} />
               <XAxis
                 dataKey="label"
@@ -83,17 +109,19 @@ export default function CumulativePnlChart({
                 label={{
                   value: "days from entry",
                   position: "insideBottomRight",
-                  offset: -2,
+                  offset: -4,
                   fontSize: 11,
-                  fill: "#8b939b",
+                  fill: "#646d77",
                 }}
               />
               <YAxis
+                domain={domain}
+                ticks={ticks}
                 tick={AXIS_TICK}
                 tickLine={false}
                 axisLine={false}
-                tickFormatter={formatCollateralTick}
-                width={52}
+                tickFormatter={(v) => (isNumber(v) ? v.toFixed(digits) : "")}
+                width={58}
               />
               <Tooltip
                 formatter={(val) => formatTooltipValue(val, unit)}
@@ -101,24 +129,28 @@ export default function CumulativePnlChart({
                 contentStyle={{ fontSize: 12, borderRadius: 6, borderColor: "#e3e4df" }}
               />
               <Legend wrapperStyle={{ fontSize: 12 }} iconType="plainline" />
-              {typeof liquidationPnl === "number" && !Number.isNaN(liquidationPnl) && (
+              {isNumber(liquidationPnl) && (
                 <ReferenceLine
                   y={liquidationPnl}
-                  stroke="#b42318"
-                  strokeDasharray="4 4"
-                  label={{ value: "Liquidation", position: "insideTopRight", fontSize: 11 }}
+                  stroke={RISK}
+                  strokeDasharray="5 4"
+                  label={{
+                    value: "Liquidation",
+                    position: "insideTopLeft",
+                    fontSize: 11,
+                    fill: RISK,
+                  }}
                 />
               )}
               {scenarios.map((scenario, idx) => {
                 const key = scenario.id ?? scenario.key ?? `scenario_${idx}`;
-                const stroke = scenario.color ?? LINE_COLORS[idx % LINE_COLORS.length];
                 return (
                   <Line
                     key={key}
                     type="linear"
                     dataKey={key}
                     name={scenario.label ?? key}
-                    stroke={stroke}
+                    stroke={colorOf(key)}
                     strokeWidth={scenario.dashed ? 1.5 : 2}
                     strokeDasharray={scenario.dashed ? "5 4" : undefined}
                     dot={false}
@@ -127,6 +159,23 @@ export default function CumulativePnlChart({
                   />
                 );
               })}
+              {crossings.map((c) => (
+                <ReferenceDot
+                  key={c.id}
+                  x={c.day}
+                  y={c.value}
+                  r={5}
+                  fill="#ffffff"
+                  stroke={RISK}
+                  strokeWidth={2}
+                  label={{
+                    value: `Liquidated, day ${c.day}`,
+                    position: "top",
+                    fontSize: 11,
+                    fill: RISK,
+                  }}
+                />
+              ))}
             </LineChart>
           </ResponsiveContainer>
         </div>

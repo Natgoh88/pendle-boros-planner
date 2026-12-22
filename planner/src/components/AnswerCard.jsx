@@ -53,7 +53,7 @@ function RiskGauge({ mark, liq, side }) {
   );
 }
 
-export default function AnswerCard({ inputs, results, maturityLabel }) {
+export default function AnswerCard({ inputs, results, maturityLabel, onCopyLink, copied }) {
   const unit = inputs.collateralUnit || "ETH";
   const r = results ?? {};
   const short = inputs.side !== "long";
@@ -151,9 +151,16 @@ export default function AnswerCard({ inputs, results, maturityLabel }) {
 
   return (
     <section className="panel answer" aria-labelledby="answer-heading">
-      <h2 id="answer-heading" className="visually-hidden">
-        Result
-      </h2>
+      <div className="answer-top">
+        <h2 id="answer-heading" className="eyebrow-label">
+          Result
+        </h2>
+        {onCopyLink && (
+          <button type="button" className="link-button" onClick={onCopyLink} aria-live="polite">
+            {copied ? "Link copied" : "Copy link to this scenario"}
+          </button>
+        )}
+      </div>
       <p className="answer-lead">
         {short ? (
           <>
