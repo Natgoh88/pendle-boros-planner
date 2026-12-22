@@ -71,7 +71,7 @@ Boros settles every 8 hours for Binance markets, at the same time as Binance fun
 
 ### What is fixed
 
-On 13 Dec 2026 at 14:32 UTC, the quoted rate on our market was 4.02% a year, with about 46 days to maturity. [13 Dec snapshot] On 10 ETH, that is about 0.0507 ETH over the whole period.
+On 13 Dec 2026 at 14:32 UTC, the quoted rate on our market was 4.02% a year, with about 46 days to maturity. [S33] On 10 ETH, that is about 0.0507 ETH over the whole period.
 
 Fees come out of this. Alex pays a taker fee to open, a settlement fee every period and a one-time entrance fee. [S2] Together they are about 0.0022 ETH, which leaves about 0.0485 ETH, or 3.85% a year. The snapshot did not record the entrance fee, so we used the 0.00027 ETH example from the Boros docs. [S2, docs/spec.md]
 
@@ -91,7 +91,7 @@ Alex can be right about funding and still lose the hedge. The mark rate and the 
 
 **Funding mismatch.** The hedge cancels only if Binance pays Alex the same rate that Boros reads, on the same size. Binance pays every 8 hours by default but can change the interval. [S21] If Alex closes part of the perp and forgets the YU, the leftover YU is a bet on funding and not a hedge.
 
-**Liquidity.** The 4.02% is a quote and not a promise. On 13 Dec our market showed 143.5 ETH of open interest and no trading volume in the past 24 hours. [13 Dec snapshot] A 10 YU order might not get the full size at that rate, and closing early could be expensive. Blockworks, which is independent of Pendle, also says hedging only works if the order book is liquid enough. [S23]
+**Liquidity.** The 4.02% is a quote and not a promise. On 13 Dec our market showed 143.5 ETH of open interest and no trading volume in the past 24 hours. [S33] A 10 YU order might not get the full size at that rate, and closing early could be expensive. Blockworks, which is independent of Pendle, also says hedging only works if the order book is liquid enough. [S23]
 
 **Forced closing and contract risk.** In extreme cases Boros can close a healthy position to cover one that is failing, and losses can be shared. [S20] The contracts can also be upgraded or paused, and liquidations are done by accounts that Pendle approves. [S22] None of this is included in the 3.85%.
 
