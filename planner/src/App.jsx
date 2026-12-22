@@ -1,9 +1,8 @@
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
-import MarketBar from "./components/MarketBar.jsx";
-import Readout from "./components/Readout.jsx";
+import Position from "./components/Position.jsx";
+import Answer from "./components/Answer.jsx";
 import RateChart from "./components/RateChart.jsx";
 import RateLadder from "./components/RateLadder.jsx";
-import Ticket from "./components/Ticket.jsx";
 import StressTest from "./components/StressTest.jsx";
 import FundingOutcomes from "./components/FundingOutcomes.jsx";
 import Calculation from "./components/Calculation.jsx";
@@ -247,13 +246,13 @@ export default function App() {
     <>
       <header className="topbar">
         <a className="brand" href="./">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path className="brand-wave" d="M2 15c3.2 0 3.2-9 6.4-9s2.4 6 3.6 6" />
-            <path className="brand-line" d="M12 12h10" />
-            <circle cx="12" cy="12" r="2.6" />
+          <svg viewBox="0 0 44 20" aria-hidden="true">
+            <path className="brand-wave" d="M2 12 6 5l4 11 4-13 4 12 3-5" />
+            <path className="brand-line" d="M21 10h21" />
           </svg>
           <h1>Boros Rate Planner</h1>
         </a>
+        <p className="byline">A student project by NUS FinTech Society. Simulated funds only.</p>
         <nav aria-label="Project documents">
           <button type="button" onClick={() => setHowOpen(true)}>
             How it works
@@ -261,41 +260,36 @@ export default function App() {
           <a href={`${REPO}/docs/usage-guide.md`}>Guide</a>
           <a href={`${REPO}/docs/spec.md`}>Formulas</a>
           <a href={`${REPO}/research/note.md`}>Research note</a>
-          <a href="https://github.com/Natgoh88/pendle-boros-planner">GitHub</a>
         </nav>
-        <p className="sim" role="note">
-          Simulated funds only
-        </p>
       </header>
 
-      <main className="terminal" key={version}>
-        <div className="area-market">
-          <MarketBar
+      <main className="layout" key={version}>
+        <div className="area-side">
+          <Position
+            inputs={inputs}
+            numericInputs={n}
+            errors={inputErrors}
+            initialMargin={entryResults.initialMargin}
             markets={MARKETS}
             marketId={marketId}
-            onSelectMarket={selectMarket}
-            inputs={n}
             edited={edited}
+            onSelectMarket={selectMarket}
+            onField={setField}
+            onReset={() => selectMarket(marketId)}
+            onExplain={() => setHowOpen(true)}
           />
-          <div className="intro">
-            <p>
-              <strong>New to Boros?</strong> Alex holds 10 ETH, shorts the perp and earns funding
-              that keeps changing. Boros can fix it.
-            </p>
-            <button type="button" onClick={() => setHowOpen(true)}>
-              See how it works
-            </button>
-          </div>
         </div>
 
         <div className="area-chart" ref={chartRef}>
-          <Readout
+          <Answer
             inputs={atEntry}
             results={entryResults}
             breakEven={breakEven}
             hasErrors={hasErrors}
             canOpen={canOpen}
             maturityLabel={edited ? null : market.maturity}
+            copied={copied}
+            onCopyLink={copyLink}
           />
           <RateChart
             inputs={n}
@@ -317,21 +311,6 @@ export default function App() {
           />
         </div>
 
-        <div className="area-ticket">
-          <Ticket
-            inputs={inputs}
-            numericInputs={n}
-            errors={inputErrors}
-            results={entryResults}
-            breakEven={breakEven}
-            canOpen={canOpen}
-            copied={copied}
-            onCopyLink={copyLink}
-            onField={setField}
-            onReset={() => selectMarket(marketId)}
-          />
-        </div>
-
         <div className="area-tabs">
           <Tabs tabs={tabs} active={tab} onChange={setTab} label="Explore the position" />
         </div>
@@ -339,14 +318,14 @@ export default function App() {
 
       <footer className="statusbar">
         <p>
-          Simulated funds only, not financial advice. Market data from the 13 Dec 2026 snapshot. Not
-          affiliated with Pendle or Boros.
+          Simulated funds only, not financial advice. Made by Team 2 of NUS FinTech Society, and not
+          affiliated with Pendle or Boros. Market data from the 13 Dec 2026 snapshot.
         </p>
         <nav aria-label="More project documents">
           <a href={`${REPO}/docs/worked-example.md`}>Worked example</a>
           <a href={`${REPO}/docs/limitations.md`}>Limitations</a>
           <a href={`${REPO}/planner/public/data/snapshot-2026-12-13.json`}>13 Dec snapshot</a>
-          <span>NUS FinTech Society, Team 2</span>
+          <a href="https://github.com/Natgoh88/pendle-boros-planner">Source code</a>
         </nav>
       </footer>
 

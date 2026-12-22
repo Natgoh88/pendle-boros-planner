@@ -4,7 +4,7 @@ import { formatCollateral, formatPercent } from "../format.js";
 
 const DAY = 86400;
 const HISTORY_MAX = 70; // days of funding history in src/data/history-251.json
-const PAD = { top: 14, right: 62, bottom: 26 };
+const PAD = { top: 14, right: 12, bottom: 26, left: 46 };
 
 const dateFormat = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
@@ -69,7 +69,7 @@ export default function RateChart({ inputs, boundary, canOpen, market, edited, o
   // Without history, a sliver on the left keeps the starting point clear of the edge.
   const past = series ? clamp(Math.round(T * 0.8), 14, HISTORY_MAX) : T * 0.05;
   const plot = {
-    left: 0,
+    left: PAD.left,
     right: Math.max(1, width - PAD.right),
     top: PAD.top,
     bottom: Math.max(PAD.top + 1, height - PAD.bottom),
@@ -168,7 +168,10 @@ export default function RateChart({ inputs, boundary, canOpen, market, edited, o
   const onPointerMove = (e) => {
     const at = locate(e);
     if (dragging) moveProbe(at);
-    else setHover(at.px <= plot.right && at.py <= plot.bottom ? at : null);
+    else {
+      const inside = at.px >= plot.left && at.px <= plot.right && at.py <= plot.bottom;
+      setHover(inside ? at : null);
+    }
   };
   const stop = () => setDragging(false);
 
@@ -185,23 +188,6 @@ export default function RateChart({ inputs, boundary, canOpen, market, edited, o
     : null;
 
   const roomy = plot.right - x(0) > 220;
-  const nearTag = (py) =>
-    [rFix, ...(boundary.length > 0 ? [boundary[0].rate] : [])].some(
-      (r) => Math.abs(y(r) - py) < 16,
-    );
-  const tag = (rate, cls, key) => {
-    const py = y(rate);
-    if (py < plot.top - 6 || py > plot.bottom + 6) return null;
-    return (
-      <g key={key} transform={`translate(${plot.right + 2},${py})`} className={`axis-tag ${cls}`}>
-        <rect x="0" y="-9" width={PAD.right - 4} height="18" rx="2" />
-        <text x={(PAD.right - 4) / 2} y="4" textAnchor="middle">
-          {formatPercent(rate)}
-        </text>
-      </g>
-    );
-  };
-
   const boxWidth = 186;
   const boxLeft = probe.x + 14 + boxWidth > plot.right ? probe.x - boxWidth - 14 : probe.x + 14;
   const boxTop = clamp(probe.y - (short ? 74 : -14), plot.top + 2, plot.bottom - 64);
@@ -215,7 +201,7 @@ export default function RateChart({ inputs, boundary, canOpen, market, edited, o
               <div>
                 <dt>
                   <i className="key key-implied" />
-                  Boros rate
+                  Boros market rate
                 </dt>
                 <dd className="num">{isNumber(implied) ? formatPercent(implied) : "Not listed"}</dd>
               </div>
@@ -245,10 +231,10 @@ export default function RateChart({ inputs, boundary, canOpen, market, edited, o
         </dl>
         <div className="chart-zoom" role="group" aria-label="Chart range">
           <button type="button" aria-pressed={zoom === "risk"} onClick={() => setZoom("risk")}>
-            Fit liquidation
+            Show liquidation
           </button>
           <button type="button" aria-pressed={zoom === "rates"} onClick={() => setZoom("rates")}>
-            Fit rates
+            Zoom to rates
           </button>
         </div>
       </div>
@@ -291,24 +277,25 @@ export default function RateChart({ inputs, boundary, canOpen, market, edited, o
 
             {yTicks.map((v) => (
               <g key={v}>
-                <line className="grid" x1={plot.left} x2={plot.right} y1={y(v)} y2={y(v)} />
-                {!nearTag(y(v)) && (
-                  <text className="tick" x={plot.right + 10} y={y(v) + 4}>
-                    {(v * 100).toFixed(yDigits).replace("-", "−")}%
-                  </text>
-                )}
+                <line
+                  className={Math.abs(v) < step / 1e6 ? "grid is-zero" : "grid"}
+                  x1={plot.left}
+                  x2={plot.right}
+                  y1={y(v)}
+                  y2={y(v)}
+                />
+                <text className="tick" x={plot.left - 8} y={y(v) + 4} textAnchor="end">
+                  {(v * 100).toFixed(yDigits).replace("-", "−")}%
+                </text>
               </g>
             ))}
-            {xTicks.map((d) => (
-              <g key={d}>
-                <line className="grid" x1={x(d)} x2={x(d)} y1={plot.top} y2={plot.bottom} />
-                {x(d) > 24 && x(d) < plot.right - 20 && (
-                  <text className="tick" x={x(d)} y={height - 8} textAnchor="middle">
-                    {dayLabel(d)}
-                  </text>
-                )}
-              </g>
-            ))}
+            {xTicks
+              .filter((d) => x(d) > plot.left + 16 && x(d) < plot.right - 16)
+              .map((d) => (
+                <text key={d} className="tick" x={x(d)} y={height - 8} textAnchor="middle">
+                  {dayLabel(d)}
+                </text>
+              ))}
 
             <g clipPath="url(#plot-clip)">
               <rect
@@ -351,14 +338,26 @@ export default function RateChart({ inputs, boundary, canOpen, market, edited, o
               />
             </g>
 
-            {boundary.length > 0 && zoom === "risk" && roomy && (
-              <text
-                className="liq-label"
-                x={x(0) + 10}
-                y={short ? plot.top + 18 : plot.bottom - 26}
-              >
-                Liquidated
-              </text>
+            {roomy && (
+              <>
+                {boundary.length > 0 && zoom === "risk" && (
+                  <text
+                    className="liq-label"
+                    x={x(0) + 10}
+                    y={short ? plot.top + 18 : plot.bottom - 28}
+                  >
+                    Liquidated
+                  </text>
+                )}
+                <text
+                  className="fixed-label"
+                  x={plot.right - 6}
+                  y={y(rFix) + (short ? 17 : -9)}
+                  textAnchor="end"
+                >
+                  {short ? "You receive" : "You pay"} {formatPercent(rFix)} before fees
+                </text>
+              </>
             )}
             <line className="entry-line" x1={x(0)} x2={x(0)} y1={plot.top} y2={plot.bottom} />
             <text className="entry-label" x={x(0) + 7} y={plot.bottom - 8}>
@@ -370,15 +369,12 @@ export default function RateChart({ inputs, boundary, canOpen, market, edited, o
                 : "Maturity"}
             </text>
 
-            {tag(rFix, "tag-fixed", "fixed")}
-            {boundary.length > 0 && tag(boundary[0].rate, "tag-liq", "liq")}
-
             {hover && !dragging && (
               <g className="crosshair">
                 <line x1={hover.px} x2={hover.px} y1={plot.top} y2={plot.bottom} />
-                <line x1={plot.left} x2={plot.right} y1={hover.py} y2={hover.py} />
-                {tag(rateAt(hover.py), "tag-hover", "hover")}
-                <g transform={`translate(${clamp(hover.px, 34, plot.right - 34)},${height - 12})`}>
+                <g
+                  transform={`translate(${clamp(hover.px, plot.left + 34, plot.right - 34)},${height - 12})`}
+                >
                   <rect x="-34" y="-11" width="68" height="18" rx="2" />
                   <text y="3" textAnchor="middle">
                     {dayLabel(hoverDay)}
@@ -409,7 +405,7 @@ export default function RateChart({ inputs, boundary, canOpen, market, edited, o
         {probeVisible && width > 0 && (
           <div
             className={`probe-box ${liquidated ? "is-liquidated" : ""}`}
-            style={{ left: Math.max(4, boxLeft), top: boxTop, width: boxWidth }}
+            style={{ left: Math.max(plot.left + 4, boxLeft), top: boxTop, width: boxWidth }}
           >
             {moved ? (
               <>

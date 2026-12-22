@@ -11,12 +11,12 @@ import {
   ResponsiveContainer,
 } from "recharts";
 
-// Same colours as the rate chart, checked for colour-blind separation on the dark surface.
-const LINE_COLORS = ["#3fae9c", "#6079ff", "#d770c4"];
-const RISK = "#e8685f";
+// Checked for colour-blind separation on the dark surface.
+const LINE_COLORS = ["#5f93e6", "#3fa383", "#b57be0"];
+const RISK = "#e0457a";
 const AXIS_TICK = {
   fontSize: 11,
-  fill: "#8ea2c6",
+  fill: "#a3a5ab",
 };
 
 const isNumber = (v) => typeof v === "number" && Number.isFinite(v);
@@ -94,7 +94,7 @@ export default function CumulativePnlChart({
         <div className="chart-wrap">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={seriesData} margin={{ top: 16, right: 16, left: 0, bottom: 8 }}>
-              <CartesianGrid stroke="#18213a" vertical={false} />
+              <CartesianGrid stroke="#2b2d32" vertical={false} />
               <XAxis
                 dataKey="label"
                 type="number"
@@ -103,13 +103,13 @@ export default function CumulativePnlChart({
                 tickCount={8}
                 tick={AXIS_TICK}
                 tickLine={false}
-                axisLine={{ stroke: "#2b3b55" }}
+                axisLine={{ stroke: "#45484f" }}
                 label={{
                   value: "days from entry",
                   position: "insideBottomRight",
                   offset: -4,
                   fontSize: 11,
-                  fill: "#8ea2c6",
+                  fill: "#a3a5ab",
                 }}
               />
               <YAxis
@@ -127,8 +127,8 @@ export default function CumulativePnlChart({
                 contentStyle={{
                   fontSize: 12,
                   borderRadius: 5,
-                  border: "1px solid #3a4c6e",
-                  background: "#121a2c",
+                  border: "1px solid #45484f",
+                  background: "#2a2c31",
                   color: "#ffffff",
                 }}
               />
@@ -169,7 +169,7 @@ export default function CumulativePnlChart({
                   x={c.day}
                   y={c.value}
                   r={5}
-                  fill="#090d18"
+                  fill="#1a1b1e"
                   stroke={RISK}
                   strokeWidth={2}
                   label={{
