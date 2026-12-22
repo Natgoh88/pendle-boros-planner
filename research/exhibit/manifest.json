@@ -2,7 +2,7 @@
   "scenario": "provisional_constant_settings_zero_entrance",
   "provisional": true,
   "notebook": "analysis/backtest.ipynb",
-  "notebook_source_sha256": "0875d595c65feb777558d06a7e33daaa599e1b557e4a3b64f68fc66d9bb151dd",
+  "notebook_source_sha256": "c00af51b19d1d03ec14a202c4f0ef9873f2607f9e66e773610e14ce2ed77091d",
   "source_hash_method": "SHA-256 of UTF-8 JSON list of cell id, cell_type and joined source; sorted keys; compact separators; no execution outputs",
   "settings_retrieved_at_utc": "2026-12-15T06:31:55.913Z",
   "notional_yu": 10,
@@ -28,13 +28,13 @@
     "Equal weight per valid entry window; overlapping horizons are not independent observations.",
     "Unresolved cases are retained, not counted as survivors.",
     "Liquidation requires equity strictly below maintenance margin; equality survives.",
-    "Synthetic engine cross-check passed; full-lifetime universe eligibility remains unresolved."
+    "Synthetic engine cross-check passed; full-lifetime history remains uncertified."
   ],
   "input_files": [
     {
       "file": "markets.csv",
-      "bytes": 47155,
-      "sha256": "de61841f00ede04d6ebe7cac008af6ff39bbe20fcfa58af38f2c055b231b2343"
+      "bytes": 23795,
+      "sha256": "558a99aa3ef86846794f13ea9227106db9fa529a49a5a3c4977ad4d1ad899d06"
     },
     {
       "file": "data/raw/market-data.zip",
@@ -63,8 +63,18 @@
     },
     {
       "file": "validate_markets.py",
-      "bytes": 14927,
-      "sha256": "ae310d7563b9f4311582c19993d1abdff9cac8dd1d6dd01fc5728254c1e59772"
+      "bytes": 15300,
+      "sha256": "414a010b40715587133bb7a6e374003cc23f30d43625c9e2bbafd7734cc5040e"
+    },
+    {
+      "file": "check_robustness.py",
+      "bytes": 5926,
+      "sha256": "cee7ada18aa08b4d14468ceaa25eb000bcad663be2bd35c4dfa8d72263cd0972"
+    },
+    {
+      "file": "gap-free-observed-span-market-ids.csv",
+      "bytes": 795,
+      "sha256": "cf5601cf60e2a135164a19033d7447792e1b1fd038757fbbcfc238d3bc4eaefc"
     },
     {
       "file": "engine_crosscheck.py",
@@ -73,8 +83,8 @@
     },
     {
       "file": "../planner/src/engine/boros.js",
-      "bytes": 21991,
-      "sha256": "914cb291b81effdad64734b99146e23c85754a4bc7044c52d2f6c569951977bd"
+      "bytes": 24442,
+      "sha256": "17241e1466ffa419d42385b8ba90e5d6a8a54ed61a882cf16f6c1acb061fd755"
     },
     {
       "file": "requirements.txt",
@@ -101,7 +111,7 @@
   "artifact_sha256": {
     "backtest.png": "ba7ee4064aebc8b66eba4c49b2f1ad11e8ccc7d89397b1c5b8690fd459e2c416",
     "summary.csv": "29e7f0bd2e21f04af23aea092597cf68430863346d0aed76149e41f0f22915ce",
-    "entry_results.csv": "29ebfbab09cdc53df5a8b1bfcec463e7b690dde8392ff5daa9c1923bb5f72ce8",
-    "README.md": "55214451c9b90e524d384b936cd74af177a993b92fd323c1e34fde01c4895616"
+    "entry_results.csv": "a4e077db522651d006d41d8e5c9e9eb3409cd3eccd4ea96c9de45b05789f9fd6",
+    "README.md": "f18d21d914878e5025348354b04813045f658765acf8b59b6114726b4d267b5e"
   }
 }

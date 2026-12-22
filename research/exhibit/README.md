@@ -42,7 +42,7 @@ CSV APRs and shares are decimals; the table above displays percentages. Net carr
 - Financial settings from the official API response retrieved at 2026-12-15T06:31:55.913Z are held constant over earlier holding periods.
 - Entrance fee is assumed zero, not verified to be free. Opening and settlement fees are included.
 - Each simulated position uses 10 YU, with 1.5x, 2x or 3x initial margin before opening costs.
-- Entry is at recorded mid APR without slippage. Full-lifetime universe eligibility and nominal payment attribution remain provisional.
+- Entry is at recorded mid APR without slippage. Full-lifetime history is not certified; nominal payment attribution remains provisional.
 - Payments are assigned to nominal boundaries: entry payment excluded, delayed maturity payment included. Payments precede same-time margin checks.
 - Margin follows the locked project spec; the published additional near-expiry branch is omitted. Its historical applicability is unverified. The separately recorded branch comparison covers short YU only; its impact on long YU has not been quantified.
 - There are no top-ups, intrahour observations, partial-liquidation modelling or exact contract rounding.
@@ -52,5 +52,25 @@ These are conditional model results, not a final historical performance claim. T
 
 ## Traceability
 
-Notebook source-cell SHA-256: 0875d595c65feb777558d06a7e33daaa599e1b557e4a3b64f68fc66d9bb151dd.
+Notebook source-cell SHA-256: c00af51b19d1d03ec14a202c4f0ef9873f2607f9e66e773610e14ce2ed77091d.
 The manifest records the exact local input fingerprints and package versions for this export. The notebook contains the method and pinned source links. The input data must be obtained separately for reproduction.
+
+## Holding windows and observed-span robustness check
+
+The main results include windows with complete entry-to-maturity data under the stated timing assumptions. Full launch-to-expiry history was not certified.
+
+| Short-YU window status | 60-day | 30-day | 14-day |
+| --- | ---: | ---: | ---: |
+| With results | 38 | 188 | 220 |
+| Price snapshots missing in window | 187 | 24 | 0 |
+| One settlement missing in window | 0 | 13 | 5 |
+| Spread market (method not applicable) | 2 | 2 | 2 |
+| Matures after 30 Nov cutoff | 33 | 33 | 33 |
+
+| Short-YU pooled measure | All passing windows | 169-market observed-span subset |
+| --- | ---: | ---: |
+| Positive net carry | 242/446 (54.26%) | 199/352 (56.53%) |
+| Mean net carry APR | 0.42% | 0.53% |
+| Liquidations at 1.5x IM | 36/446 (8.07%) | 29/352 (8.24%) |
+
+The headline figures change slightly in this stricter subset; the broad picture is similar. It contains markets with no detected observed-span defect under the probe's timing assumptions, not certified complete lifetime histories. The 169 market IDs and reproducible check are in [analysis](../../analysis/gap-free-observed-span-market-ids.csv) and [check_robustness.py](../../analysis/check_robustness.py). Each valid window has equal weight; overlapping windows are not independent. Uncalculated replays are not counted as survivors. The results remain provisional constant-settings, zero-entrance-fee sensitivity results.
