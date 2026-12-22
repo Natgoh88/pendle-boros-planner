@@ -1,0 +1,127 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Page-1" id="k_Y-6BgsFo3sNmNAf8PZ">
+    <mxGraphModel dx="2095" dy="980" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="850" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="kHwmLfBWfK-OU41ftfJ3-4" edge="1" parent="1" source="kHwmLfBWfK-OU41ftfJ3-2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#8A94A6;strokeWidth=1.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endArrow=blockThin;endFill=1;endSize=7;libavoidRouting=1;libavoidLanes=1;" target="kHwmLfBWfK-OU41ftfJ3-3" value="Wrap">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="kHwmLfBWfK-OU41ftfJ3-2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;" value="Yield-bearing asset — wstETH" vertex="1">
+          <mxGeometry height="80" width="160" x="200" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="kHwmLfBWfK-OU41ftfJ3-6" edge="1" parent="1" source="kHwmLfBWfK-OU41ftfJ3-3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#8A94A6;strokeWidth=1.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endArrow=blockThin;endFill=1;endSize=7;libavoidRouting=1;libavoidLanes=1;" target="kHwmLfBWfK-OU41ftfJ3-5" value="Split">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="280" y="410" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="kHwmLfBWfK-OU41ftfJ3-8" edge="1" parent="1" source="kHwmLfBWfK-OU41ftfJ3-3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#8A94A6;strokeWidth=1.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endArrow=blockThin;endFill=1;endSize=7;libavoidRouting=1;libavoidLanes=1;" target="kHwmLfBWfK-OU41ftfJ3-7" value="Split">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="420" y="270" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="kHwmLfBWfK-OU41ftfJ3-3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;" value="Standardised Yield (SY)" vertex="1">
+          <mxGeometry height="80" width="160" x="200" y="230" as="geometry" />
+        </mxCell>
+        <mxCell id="kHwmLfBWfK-OU41ftfJ3-15" edge="1" parent="1" source="kHwmLfBWfK-OU41ftfJ3-5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#8A94A6;strokeWidth=1.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endArrow=blockThin;endFill=1;endSize=7;libavoidRouting=1;libavoidLanes=1;" target="kHwmLfBWfK-OU41ftfJ3-14" value="At maturity">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="kHwmLfBWfK-OU41ftfJ3-5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#2563EB;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#DBEAFE;roundedPerimeter=1;" value="Principal Token (PT)" vertex="1">
+          <mxGeometry height="80" width="160" x="60" y="370" as="geometry" />
+        </mxCell>
+        <mxCell id="kHwmLfBWfK-OU41ftfJ3-11" edge="1" parent="1" source="kHwmLfBWfK-OU41ftfJ3-7" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#8A94A6;strokeWidth=1.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endArrow=blockThin;endFill=1;endSize=7;libavoidRouting=1;libavoidLanes=1;" target="kHwmLfBWfK-OU41ftfJ3-10" value="Until maturity">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="kHwmLfBWfK-OU41ftfJ3-7" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#16A34A;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#DCFCE7;roundedPerimeter=1;" value="Yield Token (YT)" vertex="1">
+          <mxGeometry height="80" width="160" x="340" y="370" as="geometry" />
+        </mxCell>
+        <mxCell id="kHwmLfBWfK-OU41ftfJ3-13" edge="1" parent="1" source="kHwmLfBWfK-OU41ftfJ3-10" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#8A94A6;strokeWidth=1.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endArrow=blockThin;endFill=1;endSize=7;libavoidRouting=1;libavoidLanes=1;" target="kHwmLfBWfK-OU41ftfJ3-12" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="kHwmLfBWfK-OU41ftfJ3-10" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#16A34A;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#DCFCE7;roundedPerimeter=1;" value="Receive variable yield and eligible rewards until maturity" vertex="1">
+          <mxGeometry height="80" width="160" x="340" y="498" as="geometry" />
+        </mxCell>
+        <mxCell id="kHwmLfBWfK-OU41ftfJ3-12" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#16A34A;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#DCFCE7;roundedPerimeter=1;" value="Yield accrual ends at maturity" vertex="1">
+          <mxGeometry height="80" width="160" x="340" y="626" as="geometry" />
+        </mxCell>
+        <mxCell id="kHwmLfBWfK-OU41ftfJ3-14" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#2563EB;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#DBEAFE;roundedPerimeter=1;" value="Redeem for one stETH worth of wstETH at maturity" vertex="1">
+          <mxGeometry height="80" width="160" x="60" y="498" as="geometry" />
+        </mxCell>
+        <mxCell id="kHwmLfBWfK-OU41ftfJ3-18" edge="1" parent="1" source="kHwmLfBWfK-OU41ftfJ3-16" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#8A94A6;strokeWidth=1.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endArrow=blockThin;endFill=1;endSize=7;libavoidRouting=1;libavoidLanes=1;" target="kHwmLfBWfK-OU41ftfJ3-17" value="Funding data">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="kHwmLfBWfK-OU41ftfJ3-16" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;" value="Binance ETHUSDT Funding Rate" vertex="1">
+          <mxGeometry height="80" width="160" x="750" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="kHwmLfBWfK-OU41ftfJ3-20" edge="1" parent="1" source="kHwmLfBWfK-OU41ftfJ3-17" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#8A94A6;strokeWidth=1.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endArrow=blockThin;endFill=1;endSize=7;libavoidRouting=1;libavoidLanes=1;" target="kHwmLfBWfK-OU41ftfJ3-19" value="Floating rate">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="kHwmLfBWfK-OU41ftfJ3-17" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;" value="Rate Oracle" vertex="1">
+          <mxGeometry height="80" width="160" x="750" y="238" as="geometry" />
+        </mxCell>
+        <mxCell id="kHwmLfBWfK-OU41ftfJ3-22" edge="1" parent="1" source="kHwmLfBWfK-OU41ftfJ3-19" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#8A94A6;strokeWidth=1.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endArrow=blockThin;endFill=1;endSize=7;libavoidRouting=1;libavoidLanes=1;" target="kHwmLfBWfK-OU41ftfJ3-21" value="Floating rate">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="830" y="625" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="kHwmLfBWfK-OU41ftfJ3-24" edge="1" parent="1" source="kHwmLfBWfK-OU41ftfJ3-19" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#8A94A6;strokeWidth=1.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endArrow=blockThin;endFill=1;endSize=7;libavoidRouting=1;libavoidLanes=1;" target="kHwmLfBWfK-OU41ftfJ3-23" value="Fixed rate">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="980" y="406" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="kHwmLfBWfK-OU41ftfJ3-19" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;" value="Boros Settlement" vertex="1">
+          <mxGeometry height="80" width="160" x="750" y="366" as="geometry" />
+        </mxCell>
+        <mxCell id="kHwmLfBWfK-OU41ftfJ3-25" edge="1" parent="1" source="kHwmLfBWfK-OU41ftfJ3-21" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;libavoidRouting=1;libavoidLanes=1;entryX=0.25;entryY=1;entryDx=0;entryDy=0;strokeColor=#8A94A6;strokeWidth=1.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endArrow=blockThin;endFill=1;endSize=7;" target="kHwmLfBWfK-OU41ftfJ3-19" value="Fixed rate">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="790" y="611" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="kHwmLfBWfK-OU41ftfJ3-21" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;" value="Long YU" vertex="1">
+          <mxGeometry height="80" width="160" x="600" y="578" as="geometry" />
+        </mxCell>
+        <mxCell id="kHwmLfBWfK-OU41ftfJ3-26" edge="1" parent="1" source="kHwmLfBWfK-OU41ftfJ3-23" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;libavoidRouting=1;libavoidLanes=1;entryX=0.75;entryY=1;entryDx=0;entryDy=0;strokeColor=#8A94A6;strokeWidth=1.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endArrow=blockThin;endFill=1;endSize=7;" target="kHwmLfBWfK-OU41ftfJ3-19" value="Floating rate">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="870" y="618" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="kHwmLfBWfK-OU41ftfJ3-23" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;" value="Short YU (Alex)" vertex="1">
+          <mxGeometry height="80" width="160" x="900" y="578" as="geometry" />
+        </mxCell>
+        <mxCell id="kHwmLfBWfK-OU41ftfJ3-28" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;rounded=1;strokeColor=light-dark(#8A94A6,#FFFFFF);strokeWidth=1.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;edgeStyle=orthogonalEdgeStyle;startSize=8;endSize=7;libavoidRouting=1;libavoidLanes=1;" value="">
+          <mxGeometry height="50" relative="1" width="50" x="0.9026" as="geometry">
+            <Array as="points">
+              <mxPoint x="550" y="840" />
+            </Array>
+            <mxPoint x="550" y="840" as="sourcePoint" />
+            <mxPoint x="550" y="60" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="kHwmLfBWfK-OU41ftfJ3-27" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=24;fontColor=#1B1F24;fontStyle=1" value="Pendle Principal Tokens and Boros Funding Rate Mechanics" vertex="1">
+          <mxGeometry height="30" width="820" x="140" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="kHwmLfBWfK-OU41ftfJ3-29" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=16;fontColor=#1B1F24;fontStyle=1" value="Pendle" vertex="1">
+          <mxGeometry height="30" width="60" x="250" y="65" as="geometry" />
+        </mxCell>
+        <mxCell id="kHwmLfBWfK-OU41ftfJ3-30" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=16;fontColor=#1B1F24;fontStyle=1" value="Boros" vertex="1">
+          <mxGeometry height="30" width="60" x="800" y="65" as="geometry" />
+        </mxCell>
+        <mxCell id="kHwmLfBWfK-OU41ftfJ3-31" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=none;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=none;roundedPerimeter=1;fontStyle=2" value="Assumes successful redemption without principal impairment" vertex="1">
+          <mxGeometry height="80" width="160" x="60" y="626" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

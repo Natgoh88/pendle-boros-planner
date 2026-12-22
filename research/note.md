@@ -23,7 +23,11 @@ That distinction matters because wstETH is a wrapped form of Lido's stETH. As st
 
 Pendle makes this trade possible by wrapping the yield-bearing asset in a standardised yield token (SY). A holder can split SY into a PT and a yield token (YT). The PT carries the claim on principal. The YT receives the yield generated up to maturity. The two trade separately, so a buyer can purchase PT directly without ever holding YT. [S5, S6]
 
-<!-- Point to the mechanics diagram: research/diagram/mechanics.png -->
+![Pendle PT and Boros funding rate mechanics](diagram/mechanics.drawio.png)
+
+*Figure 1. Pendle separates principal from future yield,
+while Boros enables the exchange of fixed and floating
+funding rate exposure. [S1, S3, S5, S6, S8, S15, S22, S28]*
 
 ### What is fixed, and in what units
 
