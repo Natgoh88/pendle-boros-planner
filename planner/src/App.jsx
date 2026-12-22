@@ -312,13 +312,17 @@ function readUrl() {
     inputs[name] = value;
     if (MARKET_FIELDS.includes(name) && value !== market.inputs[name]) edited = true;
   }
+  // The stress sliders start at entry unless the link says otherwise.
+  if (!params.has("TRem")) inputs.TRem = inputs.T;
+  if (!params.has("rMark")) inputs.rMark = inputs.rFix;
   const tab = TAB_IDS.includes(params.get("tab")) ? params.get("tab") : TAB_IDS[0];
   return { marketId: market.id, inputs, edited, tab };
 }
 
 function writeUrl(marketId, inputs, tab) {
   if (typeof window === "undefined") return;
-  const base = marketById(marketId).inputs;
+  // Days left and the mark rate are only worth saving when they differ from entry.
+  const base = { ...marketById(marketId).inputs, TRem: inputs.T, rMark: inputs.rFix };
   const params = new URLSearchParams();
   if (marketId !== MARKETS[0].id) params.set("m", marketId);
   for (const name of URL_FIELDS) {
@@ -381,8 +385,9 @@ export default function App() {
     if (MARKET_FIELDS.includes(name)) setEdited(true);
     setInputs((prev) => {
       const next = { ...prev, [name]: value };
-      // Keep "days left" inside the term when the term changes.
-      if (name === "T" && Number(prev.TRem) > Number(value)) next.TRem = value;
+      // A new term or fixed rate is a new position, so the stress test goes back to entry.
+      if (name === "T") next.TRem = value;
+      if (name === "rFix") next.rMark = value;
       return next;
     });
   };
@@ -410,17 +415,49 @@ export default function App() {
   const n = toNumericInputs(inputs);
   // The headline answer is at entry: full term left and the mark at the fixed rate.
   const atEntry = { ...n, TRem: n.T, rMark: n.rFix };
-  const entryResults = buildResults(atEntry);
-  const stressResults = buildResults(n);
-  const chart = buildChart(n);
+  // A blank or invalid field would be read as 0, so show no results until it's fixed. Collateral
+  // is separate: with too little to open, the rate still stands but the risk figures don't.
+  const hasErrors = Object.keys(inputErrors).some((name) => name !== "C");
+  const canOpen = !hasErrors && !inputErrors.C;
+  const withoutRisk = (r) => ({
+    ...r,
+    liquidationRate: null,
+    liquidationPenalty: null,
+    liquidationFee: null,
+    liquidationStatus: null,
+  });
+  const visibleResults = (r) => (hasErrors ? {} : canOpen ? r : withoutRisk(r));
+  const entryResults = visibleResults(buildResults(atEntry));
+  const stressResults = visibleResults(buildResults(n));
+  const chart = canOpen ? buildChart(n) : { rows: [], series: [], crossings: [] };
   const market = marketById(marketId);
+
+  // Average funding a long needs to cover the fixed rate and the fees.
+  const breakEven = Number.isFinite(entryResults.effectiveFixedRate)
+    ? n.rFix + (n.rFix - entryResults.effectiveFixedRate)
+    : null;
 
   const liq = entryResults.liquidationRate;
   const liqDistance = Number.isFinite(liq) ? Math.abs(liq - n.rFix) * 100 : null;
+  // Balance minus maintenance margin at the stressed rate. Below 0 means liquidatable.
   const stressCushion =
-    Number.isFinite(stressResults.unrealisedPnl) && Number.isFinite(stressResults.maintenanceMargin)
+    canOpen &&
+    Number.isFinite(stressResults.unrealisedPnl) &&
+    Number.isFinite(stressResults.maintenanceMargin)
       ? n.C + stressResults.unrealisedPnl - stressResults.maintenanceMargin
       : null;
+  const blocked = canOpen ? null : (
+    <div className="panel empty-chart" role="status">
+      <p className="empty-title">
+        {hasErrors ? "Fix the highlighted inputs first" : "This position can't be opened yet"}
+      </p>
+      <p>
+        {hasErrors
+          ? "The results come back once every input is valid."
+          : "Post at least the minimum collateral to test it."}
+      </p>
+    </div>
+  );
 
   const when = (d) => (d <= 0 ? "straight away" : `on day ${d}`);
   const crossed = chart.crossings;
@@ -465,10 +502,11 @@ export default function App() {
       label: "Stress test",
       badge: stressCushion !== null && stressCushion < 0 ? "Liquidated" : null,
       badgeTone: "is-risk",
-      content: (
+      content: blocked ?? (
         <StressTest
           inputs={n}
           results={stressResults}
+          cushion={stressCushion}
           entryLiquidation={entryResults.liquidationRate}
           onField={setField}
         />
@@ -479,7 +517,7 @@ export default function App() {
       label: "Over time",
       badge: chart.crossings.length > 0 ? `${chart.crossings.length} liquidated` : null,
       badgeTone: "is-risk",
-      content: (
+      content: blocked ?? (
         <Suspense fallback={<div className="panel chart-loading">Loading chart…</div>}>
           <CumulativePnlChart
             inputs={n}
@@ -497,7 +535,7 @@ export default function App() {
     {
       id: "funding",
       label: "If funding changes",
-      content: <FundingOutcomes inputs={atEntry} />,
+      content: hasErrors ? blocked : <FundingOutcomes inputs={atEntry} />,
     },
   ];
 
@@ -551,6 +589,9 @@ export default function App() {
               <AnswerCard
                 inputs={atEntry}
                 results={entryResults}
+                breakEven={breakEven}
+                hasErrors={hasErrors}
+                canOpen={canOpen}
                 maturityLabel={edited ? null : market.maturity}
                 onCopyLink={copyLink}
                 copied={copied}
@@ -596,13 +637,8 @@ export default function App() {
 
       <SummaryBar
         visible={!answerVisible}
-        lockIn={
-          n.side === "long"
-            ? "--"
-            : Number.isFinite(entryResults.effectiveFixedRate)
-              ? formatPercent(entryResults.effectiveFixedRate)
-              : "--"
-        }
+        rateLabel={n.side === "long" ? "Break-even" : "Lock in"}
+        rate={formatPercent(n.side === "long" ? breakEven : entryResults.effectiveFixedRate)}
         liquidation={Number.isFinite(liq) ? formatPercent(liq) : "--"}
         risky={liqDistance !== null && liqDistance < 2}
         below={answerBelow}

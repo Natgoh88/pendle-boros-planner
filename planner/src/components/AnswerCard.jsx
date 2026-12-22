@@ -53,7 +53,16 @@ function RiskGauge({ mark, liq, side }) {
   );
 }
 
-export default function AnswerCard({ inputs, results, maturityLabel, onCopyLink, copied }) {
+export default function AnswerCard({
+  inputs,
+  results,
+  breakEven,
+  hasErrors,
+  canOpen,
+  maturityLabel,
+  onCopyLink,
+  copied,
+}) {
   const unit = inputs.collateralUnit || "ETH";
   const r = results ?? {};
   const short = inputs.side !== "long";
@@ -61,37 +70,35 @@ export default function AnswerCard({ inputs, results, maturityLabel, onCopyLink,
   const liq = r.liquidationRate;
   const mark = inputs.rFix; // at entry the mark sits at the fixed rate
   const distance = isNumber(liq) ? Math.abs(liq - mark) * 100 : null;
-  const feesRate = isNumber(r.effectiveFixedRate) ? inputs.rFix - r.effectiveFixedRate : null;
   const fees =
     isNumber(r.takerFee) && isNumber(r.settlementFees)
       ? r.takerFee + r.settlementFees + (inputs.E || 0)
       : null;
-  const breakEven = isNumber(feesRate) ? inputs.rFix + feesRate : null;
   const when = maturityLabel ? `by ${maturityLabel}` : `over ${inputs.T} days`;
   const tight = isNumber(distance) && distance < 2;
 
   let riskLine;
-  if (status === "ALREADY_LIQUIDATABLE") {
+  if (!canOpen) {
     riskLine = (
       <>
-        With {plain(inputs.C, unit)} posted, this position{" "}
-        <strong>could be liquidated straight away</strong>. You need at least{" "}
-        {eth(r.initialMargin, unit)} to open it.
+        You need at least <strong className="is-risk">{eth(r.initialMargin, unit)}</strong> of
+        collateral to open this position.
       </>
     );
   } else if (status === "NOT_LIQUIDATABLE") {
     riskLine = (
       <>
-        With {plain(inputs.C, unit)} posted, no realistic rate move would liquidate this position.
+        With {plain(inputs.C, unit)} posted, no realistic move in the Boros rate alone would
+        liquidate this position. Funding payments and fees can still use up the collateral.
       </>
     );
   } else if (isNumber(liq)) {
     riskLine = (
       <>
-        With {plain(inputs.C, unit)} posted, you&apos;re safe unless the Boros rate{" "}
-        {short ? "climbs" : "falls"} from {pct(mark)} to{" "}
-        <strong className={tight ? "is-risk" : undefined}>{pct(liq)}</strong>
-        {isNumber(distance) ? `, ${distance.toFixed(2)} points away.` : "."}
+        With {plain(inputs.C, unit)} posted, if only the Boros rate moves, this position could be
+        liquidated at <strong className={tight ? "is-risk" : undefined}>{pct(liq)}</strong>,{" "}
+        {short ? "up" : "down"} from {pct(mark)} now. Funding payments and fees can bring that point
+        closer over time.
       </>
     );
   }
@@ -119,7 +126,13 @@ export default function AnswerCard({ inputs, results, maturityLabel, onCopyLink,
     {
       label: "Liquidated at",
       value: pct(liq),
-      note: isNumber(distance) ? `${distance.toFixed(2)} pts from now` : "no point found",
+      note: isNumber(distance)
+        ? `${distance.toFixed(2)} pts from now`
+        : hasErrors
+          ? "fix the inputs first"
+          : canOpen
+            ? "no point found"
+            : "too little collateral to open",
       tone: tight ? "risk" : undefined,
     },
     {
@@ -131,12 +144,14 @@ export default function AnswerCard({ inputs, results, maturityLabel, onCopyLink,
 
   const breakdown = [
     ["Fixed rate (implied APR)", pct(inputs.rFix)],
-    ["Effective fixed rate after fees", pct(r.effectiveFixedRate)],
-    ["Fixed leg over the term", eth(r.fixedLeg, unit)],
+    ...(short
+      ? [["Effective fixed rate after fees", pct(r.effectiveFixedRate)]]
+      : [["Break-even funding", pct(breakEven)]]),
+    [short ? "Fixed leg you receive" : "Fixed leg you pay", eth(r.fixedLeg, unit)],
     ["Taker fee", eth(r.takerFee, unit)],
     ["Settlement fees", eth(r.settlementFees, unit)],
     ["Entrance fee", eth(inputs.E, unit)],
-    ["Net locked in", eth(r.netLockedIn, unit)],
+    ...(short ? [["Net locked in", eth(r.netLockedIn, unit)]] : []),
     ["Rate sensitivity (per 1 percentage point)", eth(r.rateSensitivity, unit)],
     ["Typical daily swing", eth(r.dailyRange, unit)],
     ["Initial margin to open", eth(r.initialMargin, unit)],
@@ -162,7 +177,9 @@ export default function AnswerCard({ inputs, results, maturityLabel, onCopyLink,
         )}
       </div>
       <p className="answer-lead">
-        {short ? (
+        {hasErrors ? (
+          "Fix the highlighted inputs to see the result."
+        ) : short ? (
           <>
             Shorting {inputs.N} YU locks in <strong>{pct(r.effectiveFixedRate)} a year</strong>{" "}
             after fees, about <strong>{eth(r.netLockedIn, unit)}</strong> {when}.
@@ -175,7 +192,7 @@ export default function AnswerCard({ inputs, results, maturityLabel, onCopyLink,
           </>
         )}
       </p>
-      {riskLine && <p className="answer-risk">{riskLine}</p>}
+      {!hasErrors && riskLine && <p className="answer-risk">{riskLine}</p>}
 
       <RiskGauge mark={mark} liq={liq} side={short ? "short" : "long"} />
 
@@ -194,52 +211,90 @@ export default function AnswerCard({ inputs, results, maturityLabel, onCopyLink,
       <details className="explain">
         <summary>How this is calculated</summary>
         <div className="explain-body">
-          <table className="calc">
-            <tbody>
-              <tr>
-                <td>
-                  <Term def="The fixed payments you receive over the term: size × fixed rate × days / 365.">
-                    Fixed leg
-                  </Term>
-                </td>
-                <td className="calc-formula num">
-                  {inputs.N} × {pct(inputs.rFix)} × {inputs.T}/365
-                </td>
-                <td className="num">{eth(r.fixedLeg, unit)}</td>
-              </tr>
-              <tr>
-                <td>− Taker fee</td>
-                <td className="calc-formula num">
-                  {inputs.N} × {pct(inputs.fT)} × {inputs.T}/365
-                </td>
-                <td className="num">{eth(r.takerFee, unit)}</td>
-              </tr>
-              <tr>
-                <td>− Settlement fees</td>
-                <td className="calc-formula num">
-                  {inputs.N} × {pct(inputs.fS)} × {inputs.T}/365
-                </td>
-                <td className="num">{eth(r.settlementFees, unit)}</td>
-              </tr>
-              <tr>
-                <td>− Entrance fee</td>
-                <td className="calc-formula num">flat, once per market</td>
-                <td className="num">{eth(inputs.E, unit)}</td>
-              </tr>
-              <tr className="calc-total">
-                <td>Net locked in</td>
-                <td />
-                <td className="num">{eth(r.netLockedIn, unit)}</td>
-              </tr>
-              <tr className="calc-total">
-                <td>Effective rate</td>
-                <td className="calc-formula num">
-                  net ÷ {inputs.N} × 365/{inputs.T}
-                </td>
-                <td className="num">{pct(r.effectiveFixedRate)}</td>
-              </tr>
-            </tbody>
-          </table>
+          {short ? (
+            <table className="calc">
+              <tbody>
+                <tr>
+                  <td>
+                    <Term def="The fixed payments you receive over the term: size × fixed rate × days / 365.">
+                      Fixed leg
+                    </Term>
+                  </td>
+                  <td className="calc-formula num">
+                    {inputs.N} × {pct(inputs.rFix)} × {inputs.T}/365
+                  </td>
+                  <td className="num">{eth(r.fixedLeg, unit)}</td>
+                </tr>
+                <tr>
+                  <td>− Taker fee</td>
+                  <td className="calc-formula num">
+                    {inputs.N} × {pct(inputs.fT)} × {inputs.T}/365
+                  </td>
+                  <td className="num">{eth(r.takerFee, unit)}</td>
+                </tr>
+                <tr>
+                  <td>− Settlement fees</td>
+                  <td className="calc-formula num">
+                    {inputs.N} × {pct(inputs.fS)} × {inputs.T}/365
+                  </td>
+                  <td className="num">{eth(r.settlementFees, unit)}</td>
+                </tr>
+                <tr>
+                  <td>− Entrance fee</td>
+                  <td className="calc-formula num">flat, once per market</td>
+                  <td className="num">{eth(inputs.E, unit)}</td>
+                </tr>
+                <tr className="calc-total">
+                  <td>Net locked in</td>
+                  <td />
+                  <td className="num">{eth(r.netLockedIn, unit)}</td>
+                </tr>
+                <tr className="calc-total">
+                  <td>Effective rate</td>
+                  <td className="calc-formula num">
+                    net ÷ {inputs.N} × 365/{inputs.T}
+                  </td>
+                  <td className="num">{pct(r.effectiveFixedRate)}</td>
+                </tr>
+              </tbody>
+            </table>
+          ) : (
+            <table className="calc">
+              <tbody>
+                <tr>
+                  <td>Fixed rate you pay</td>
+                  <td className="calc-formula num">implied APR at entry</td>
+                  <td className="num">{pct(inputs.rFix)}</td>
+                </tr>
+                <tr>
+                  <td>+ Taker fee</td>
+                  <td className="calc-formula num">a year</td>
+                  <td className="num">{pct(inputs.fT)}</td>
+                </tr>
+                <tr>
+                  <td>+ Settlement fee</td>
+                  <td className="calc-formula num">a year</td>
+                  <td className="num">{pct(inputs.fS)}</td>
+                </tr>
+                <tr>
+                  <td>+ Entrance fee as a rate</td>
+                  <td className="calc-formula num">
+                    {eth(inputs.E, unit)} ÷ {inputs.N} × 365/{inputs.T}
+                  </td>
+                  <td className="num">
+                    {isNumber(breakEven)
+                      ? pct(breakEven - inputs.rFix - inputs.fT - inputs.fS)
+                      : "--"}
+                  </td>
+                </tr>
+                <tr className="calc-total">
+                  <td>Break-even funding</td>
+                  <td className="calc-formula num">average over {inputs.T} days</td>
+                  <td className="num">{pct(breakEven)}</td>
+                </tr>
+              </tbody>
+            </table>
+          )}
           <p className="explain-note">
             <strong>Liquidation:</strong> Boros can close the position when collateral plus
             unrealised P&amp;L falls below the{" "}

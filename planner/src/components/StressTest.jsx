@@ -7,12 +7,20 @@ const isNumber = (v) => typeof v === "number" && Number.isFinite(v);
  * "What if the rate moves?" Two sliders drive the mark rate and the days left, and the panel
  * shows the paper loss, the margin Boros would require and whether the position survives.
  */
-export default function StressTest({ inputs, results, entryLiquidation, onField }) {
+export default function StressTest({ inputs, results, cushion, entryLiquidation, onField }) {
   const unit = inputs.collateralUnit || "ETH";
-  const { rFix, rMark, T, TRem, C } = inputs;
+  const { side, rFix, rMark, T, TRem, C } = inputs;
+  // The liquidation rate with the days left on the slider, rounded to 5 dp on the liquidatable
+  // side (up for a short, down for a long) so the button always lands on "Liquidated".
+  const stressLiquidation = isNumber(results?.liquidationRate)
+    ? (side === "long" ? Math.floor : Math.ceil)(results.liquidationRate * 1e5) / 1e5
+    : null;
+  // The slider always reaches the current rate and both liquidation points.
   const span = Math.max(
     0.2,
-    isNumber(entryLiquidation) ? Math.abs(entryLiquidation - rFix) * 1.3 : 0,
+    ...[entryLiquidation, stressLiquidation, rMark]
+      .filter(isNumber)
+      .map((rate) => Math.abs(rate - rFix) * 1.1),
   );
   const min = Number((rFix - span).toFixed(4));
   const max = Number((rFix + span).toFixed(4));
@@ -21,7 +29,6 @@ export default function StressTest({ inputs, results, entryLiquidation, onField 
   const pnl = results?.unrealisedPnl;
   const mm = results?.maintenanceMargin;
   const balance = isNumber(pnl) && isNumber(C) ? C + pnl : null;
-  const cushion = isNumber(balance) && isNumber(mm) ? balance - mm : null;
   const liquidated = isNumber(cushion) && cushion < 0;
   const ratio = isNumber(balance) && isNumber(mm) && mm > 0 && balance > 0 ? balance / mm : null;
 
@@ -30,19 +37,23 @@ export default function StressTest({ inputs, results, entryLiquidation, onField 
     { label: "+10 pts", rate: rFix + 0.1 },
     { label: "−5 pts", rate: rFix - 0.05 },
   ];
-  if (isNumber(entryLiquidation)) presets.push({ label: "To liquidation", rate: entryLiquidation });
+  if (stressLiquidation !== null) {
+    presets.push({ label: "To liquidation", rate: stressLiquidation });
+  }
 
   return (
     <section className="panel" aria-labelledby="stress-heading">
       <div className="panel-head">
         <h2 id="stress-heading">Stress test</h2>
-        <span
-          className={liquidated ? "status status-bad" : "status status-ok"}
-          role="status"
-          aria-live="polite"
-        >
-          {liquidated ? "Liquidated" : "Survives"}
-        </span>
+        {isNumber(cushion) && (
+          <span
+            className={liquidated ? "status status-bad" : "status status-ok"}
+            role="status"
+            aria-live="polite"
+          >
+            {liquidated ? "Liquidated" : "Survives"}
+          </span>
+        )}
       </div>
       <p className="panel-sub">
         What happens to the position if the Boros rate jumps? This is a what-if, not a forecast.

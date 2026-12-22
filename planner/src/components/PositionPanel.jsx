@@ -6,8 +6,8 @@ const isNumber = (v) => typeof v === "number" && Number.isFinite(v);
 
 /**
  * The three choices a hedger actually makes (side, size, collateral), with the market's
- * settings folded away underneath. Collateral gets a slider and quick picks because it is
- * the decision that sets the liquidation risk.
+ * settings folded away underneath. Collateral gets quick picks because it is the decision
+ * that sets the liquidation risk. It has no upper limit, so there is no slider.
  */
 export default function PositionPanel({
   inputs,
@@ -20,7 +20,6 @@ export default function PositionPanel({
   const unit = numericInputs.collateralUnit || "ETH";
   const C = numericInputs.C;
   const hasIM = isNumber(initialMargin) && initialMargin > 0;
-  const sliderMax = Math.max(2, hasIM ? initialMargin * 25 : 0, isNumber(C) ? C * 1.25 : 0);
   const picks = hasIM
     ? [
         { label: "Minimum", value: initialMargin },
@@ -67,16 +66,6 @@ export default function PositionPanel({
 
       <div className="collateral">
         <NumberField name="C" value={inputs.C} error={errors.C} unit={unit} onChange={onField} />
-        <input
-          className="range"
-          type="range"
-          min="0"
-          max={sliderMax}
-          step="0.001"
-          value={isNumber(C) ? C : 0}
-          onChange={(e) => onField("C", Number(e.target.value))}
-          aria-label="Collateral slider"
-        />
         {hasIM && (
           <>
             <div className="picks" role="group" aria-label="Quick collateral amounts">
@@ -108,7 +97,7 @@ export default function PositionPanel({
           Some market assumptions need changing.
         </p>
       )}
-      <details className="advanced" open={marketErrors.length > 0 || undefined}>
+      <details className="advanced">
         <summary>
           Market assumptions
           <span className="advanced-count">{MARKET_FIELDS.length}</span>
