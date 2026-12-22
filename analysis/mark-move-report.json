@@ -1,0 +1,336 @@
+{
+  "archive": "market-data.zip",
+  "archive_sha256": "6b7d2b562b160cdd49239a8995fd800716c9367a5a00e961e321c4ec40297058",
+  "method": "Same market, exact 24-hour difference in markApr; complete windows require 25 unique finite hourly marks. No market cutoff or outlier removal.",
+  "markets_in_archive": 260,
+  "markets_with_complete_pairs": 260,
+  "markets_without_complete_pairs": [],
+  "earliest_valid_mark_utc": "2025-08-01T00:00:00Z",
+  "latest_valid_mark_utc": "2026-12-14T02:00:00Z",
+  "quality_totals": {
+    "records": 286862,
+    "usable_unique_hourly_marks": 286862,
+    "invalid_or_off_hour_timestamps": 0,
+    "duplicate_timestamps": 0,
+    "invalid_mark_records": 0,
+    "endpoint_pairs": 280622,
+    "complete_pairs": 280622
+  },
+  "markets_with_quality_flags": {},
+  "complete_window_extremes": {
+    "largest_absolute": {
+      "market": "84-HYPERLIQUID-xyzCL-24APR2026",
+      "start_utc": "2026-04-06T17:00:00Z",
+      "end_utc": "2026-04-07T17:00:00Z",
+      "start_mark_apr_decimal": "-1.2015909776431883",
+      "end_mark_apr_decimal": "-3.849911834428369",
+      "change_percentage_points": "-264.8320856785180700",
+      "valid_hourly_snapshots": 25,
+      "ties": 1,
+      "surrounding_hourly_marks": [
+        {
+          "timestamp_utc": "2026-04-06T15:00:00Z",
+          "mark_apr_decimal": "-1.2015909776431883"
+        },
+        {
+          "timestamp_utc": "2026-04-06T16:00:00Z",
+          "mark_apr_decimal": "-1.2015909776431883"
+        },
+        {
+          "timestamp_utc": "2026-04-06T17:00:00Z",
+          "mark_apr_decimal": "-1.2015909776431883"
+        },
+        {
+          "timestamp_utc": "2026-04-06T18:00:00Z",
+          "mark_apr_decimal": "-1.2015909776431883"
+        },
+        {
+          "timestamp_utc": "2026-04-06T19:00:00Z",
+          "mark_apr_decimal": "-1.2015909776431883"
+        },
+        {
+          "timestamp_utc": "2026-04-07T15:00:00Z",
+          "mark_apr_decimal": "-3.099908786123307"
+        },
+        {
+          "timestamp_utc": "2026-04-07T16:00:00Z",
+          "mark_apr_decimal": "-3.499932509403044"
+        },
+        {
+          "timestamp_utc": "2026-04-07T17:00:00Z",
+          "mark_apr_decimal": "-3.849911834428369"
+        },
+        {
+          "timestamp_utc": "2026-04-07T18:00:00Z",
+          "mark_apr_decimal": "-3.8026160088960532"
+        },
+        {
+          "timestamp_utc": "2026-04-07T19:00:00Z",
+          "mark_apr_decimal": "-3.1353191628114563"
+        }
+      ]
+    },
+    "largest_increase": {
+      "market": "84-HYPERLIQUID-xyzCL-24APR2026",
+      "start_utc": "2026-04-07T17:00:00Z",
+      "end_utc": "2026-04-08T17:00:00Z",
+      "start_mark_apr_decimal": "-3.849911834428369",
+      "end_mark_apr_decimal": "-1.7394983120397018",
+      "change_percentage_points": "211.0413522388667200",
+      "valid_hourly_snapshots": 25,
+      "ties": 1,
+      "surrounding_hourly_marks": [
+        {
+          "timestamp_utc": "2026-04-07T15:00:00Z",
+          "mark_apr_decimal": "-3.099908786123307"
+        },
+        {
+          "timestamp_utc": "2026-04-07T16:00:00Z",
+          "mark_apr_decimal": "-3.499932509403044"
+        },
+        {
+          "timestamp_utc": "2026-04-07T17:00:00Z",
+          "mark_apr_decimal": "-3.849911834428369"
+        },
+        {
+          "timestamp_utc": "2026-04-07T18:00:00Z",
+          "mark_apr_decimal": "-3.8026160088960532"
+        },
+        {
+          "timestamp_utc": "2026-04-07T19:00:00Z",
+          "mark_apr_decimal": "-3.1353191628114563"
+        },
+        {
+          "timestamp_utc": "2026-04-08T15:00:00Z",
+          "mark_apr_decimal": "-1.679888946581497"
+        },
+        {
+          "timestamp_utc": "2026-04-08T16:00:00Z",
+          "mark_apr_decimal": "-1.799033750053975"
+        },
+        {
+          "timestamp_utc": "2026-04-08T17:00:00Z",
+          "mark_apr_decimal": "-1.7394983120397018"
+        },
+        {
+          "timestamp_utc": "2026-04-08T18:00:00Z",
+          "mark_apr_decimal": "-1.700063168095992"
+        },
+        {
+          "timestamp_utc": "2026-04-08T19:00:00Z",
+          "mark_apr_decimal": "-1.5999081391216494"
+        }
+      ]
+    },
+    "largest_decrease": {
+      "market": "84-HYPERLIQUID-xyzCL-24APR2026",
+      "start_utc": "2026-04-06T17:00:00Z",
+      "end_utc": "2026-04-07T17:00:00Z",
+      "start_mark_apr_decimal": "-1.2015909776431883",
+      "end_mark_apr_decimal": "-3.849911834428369",
+      "change_percentage_points": "-264.8320856785180700",
+      "valid_hourly_snapshots": 25,
+      "ties": 1,
+      "surrounding_hourly_marks": [
+        {
+          "timestamp_utc": "2026-04-06T15:00:00Z",
+          "mark_apr_decimal": "-1.2015909776431883"
+        },
+        {
+          "timestamp_utc": "2026-04-06T16:00:00Z",
+          "mark_apr_decimal": "-1.2015909776431883"
+        },
+        {
+          "timestamp_utc": "2026-04-06T17:00:00Z",
+          "mark_apr_decimal": "-1.2015909776431883"
+        },
+        {
+          "timestamp_utc": "2026-04-06T18:00:00Z",
+          "mark_apr_decimal": "-1.2015909776431883"
+        },
+        {
+          "timestamp_utc": "2026-04-06T19:00:00Z",
+          "mark_apr_decimal": "-1.2015909776431883"
+        },
+        {
+          "timestamp_utc": "2026-04-07T15:00:00Z",
+          "mark_apr_decimal": "-3.099908786123307"
+        },
+        {
+          "timestamp_utc": "2026-04-07T16:00:00Z",
+          "mark_apr_decimal": "-3.499932509403044"
+        },
+        {
+          "timestamp_utc": "2026-04-07T17:00:00Z",
+          "mark_apr_decimal": "-3.849911834428369"
+        },
+        {
+          "timestamp_utc": "2026-04-07T18:00:00Z",
+          "mark_apr_decimal": "-3.8026160088960532"
+        },
+        {
+          "timestamp_utc": "2026-04-07T19:00:00Z",
+          "mark_apr_decimal": "-3.1353191628114563"
+        }
+      ]
+    }
+  },
+  "endpoint_only_extremes": {
+    "largest_absolute": {
+      "market": "84-HYPERLIQUID-xyzCL-24APR2026",
+      "start_utc": "2026-04-06T17:00:00Z",
+      "end_utc": "2026-04-07T17:00:00Z",
+      "start_mark_apr_decimal": "-1.2015909776431883",
+      "end_mark_apr_decimal": "-3.849911834428369",
+      "change_percentage_points": "-264.8320856785180700",
+      "valid_hourly_snapshots": 25,
+      "ties": 1,
+      "surrounding_hourly_marks": [
+        {
+          "timestamp_utc": "2026-04-06T15:00:00Z",
+          "mark_apr_decimal": "-1.2015909776431883"
+        },
+        {
+          "timestamp_utc": "2026-04-06T16:00:00Z",
+          "mark_apr_decimal": "-1.2015909776431883"
+        },
+        {
+          "timestamp_utc": "2026-04-06T17:00:00Z",
+          "mark_apr_decimal": "-1.2015909776431883"
+        },
+        {
+          "timestamp_utc": "2026-04-06T18:00:00Z",
+          "mark_apr_decimal": "-1.2015909776431883"
+        },
+        {
+          "timestamp_utc": "2026-04-06T19:00:00Z",
+          "mark_apr_decimal": "-1.2015909776431883"
+        },
+        {
+          "timestamp_utc": "2026-04-07T15:00:00Z",
+          "mark_apr_decimal": "-3.099908786123307"
+        },
+        {
+          "timestamp_utc": "2026-04-07T16:00:00Z",
+          "mark_apr_decimal": "-3.499932509403044"
+        },
+        {
+          "timestamp_utc": "2026-04-07T17:00:00Z",
+          "mark_apr_decimal": "-3.849911834428369"
+        },
+        {
+          "timestamp_utc": "2026-04-07T18:00:00Z",
+          "mark_apr_decimal": "-3.8026160088960532"
+        },
+        {
+          "timestamp_utc": "2026-04-07T19:00:00Z",
+          "mark_apr_decimal": "-3.1353191628114563"
+        }
+      ]
+    },
+    "largest_increase": {
+      "market": "84-HYPERLIQUID-xyzCL-24APR2026",
+      "start_utc": "2026-04-07T17:00:00Z",
+      "end_utc": "2026-04-08T17:00:00Z",
+      "start_mark_apr_decimal": "-3.849911834428369",
+      "end_mark_apr_decimal": "-1.7394983120397018",
+      "change_percentage_points": "211.0413522388667200",
+      "valid_hourly_snapshots": 25,
+      "ties": 1,
+      "surrounding_hourly_marks": [
+        {
+          "timestamp_utc": "2026-04-07T15:00:00Z",
+          "mark_apr_decimal": "-3.099908786123307"
+        },
+        {
+          "timestamp_utc": "2026-04-07T16:00:00Z",
+          "mark_apr_decimal": "-3.499932509403044"
+        },
+        {
+          "timestamp_utc": "2026-04-07T17:00:00Z",
+          "mark_apr_decimal": "-3.849911834428369"
+        },
+        {
+          "timestamp_utc": "2026-04-07T18:00:00Z",
+          "mark_apr_decimal": "-3.8026160088960532"
+        },
+        {
+          "timestamp_utc": "2026-04-07T19:00:00Z",
+          "mark_apr_decimal": "-3.1353191628114563"
+        },
+        {
+          "timestamp_utc": "2026-04-08T15:00:00Z",
+          "mark_apr_decimal": "-1.679888946581497"
+        },
+        {
+          "timestamp_utc": "2026-04-08T16:00:00Z",
+          "mark_apr_decimal": "-1.799033750053975"
+        },
+        {
+          "timestamp_utc": "2026-04-08T17:00:00Z",
+          "mark_apr_decimal": "-1.7394983120397018"
+        },
+        {
+          "timestamp_utc": "2026-04-08T18:00:00Z",
+          "mark_apr_decimal": "-1.700063168095992"
+        },
+        {
+          "timestamp_utc": "2026-04-08T19:00:00Z",
+          "mark_apr_decimal": "-1.5999081391216494"
+        }
+      ]
+    },
+    "largest_decrease": {
+      "market": "84-HYPERLIQUID-xyzCL-24APR2026",
+      "start_utc": "2026-04-06T17:00:00Z",
+      "end_utc": "2026-04-07T17:00:00Z",
+      "start_mark_apr_decimal": "-1.2015909776431883",
+      "end_mark_apr_decimal": "-3.849911834428369",
+      "change_percentage_points": "-264.8320856785180700",
+      "valid_hourly_snapshots": 25,
+      "ties": 1,
+      "surrounding_hourly_marks": [
+        {
+          "timestamp_utc": "2026-04-06T15:00:00Z",
+          "mark_apr_decimal": "-1.2015909776431883"
+        },
+        {
+          "timestamp_utc": "2026-04-06T16:00:00Z",
+          "mark_apr_decimal": "-1.2015909776431883"
+        },
+        {
+          "timestamp_utc": "2026-04-06T17:00:00Z",
+          "mark_apr_decimal": "-1.2015909776431883"
+        },
+        {
+          "timestamp_utc": "2026-04-06T18:00:00Z",
+          "mark_apr_decimal": "-1.2015909776431883"
+        },
+        {
+          "timestamp_utc": "2026-04-06T19:00:00Z",
+          "mark_apr_decimal": "-1.2015909776431883"
+        },
+        {
+          "timestamp_utc": "2026-04-07T15:00:00Z",
+          "mark_apr_decimal": "-3.099908786123307"
+        },
+        {
+          "timestamp_utc": "2026-04-07T16:00:00Z",
+          "mark_apr_decimal": "-3.499932509403044"
+        },
+        {
+          "timestamp_utc": "2026-04-07T17:00:00Z",
+          "mark_apr_decimal": "-3.849911834428369"
+        },
+        {
+          "timestamp_utc": "2026-04-07T18:00:00Z",
+          "mark_apr_decimal": "-3.8026160088960532"
+        },
+        {
+          "timestamp_utc": "2026-04-07T19:00:00Z",
+          "mark_apr_decimal": "-3.1353191628114563"
+        }
+      ]
+    }
+  }
+}
