@@ -1212,6 +1212,7 @@ describe("validateInputs", () => {
     side: "short",
     N: 10,
     rFix: 0.06,
+    rFloat: 0.06,
     C: 1,
     T: 60,
     rMark: 0.06,
@@ -1230,10 +1231,11 @@ describe("validateInputs", () => {
 
   const FIELD_RULES = {
     side: { label: "Side", rule: "side" },
-    N: { label: "Notional", rule: "positive" },
+    N: { label: "Position size", rule: "positive" },
     rFix: { label: "Fixed rate", rule: "finite" },
-    C: { label: "Current balance", rule: "nonNegative" },
-    T: { label: "Days to maturity at entry", rule: "positive" },
+    rFloat: { label: "Funding rate now", rule: "finite" },
+    C: { label: "Collateral", rule: "nonNegative" },
+    T: { label: "Days to maturity", rule: "positive" },
     rMark: { label: "Mark rate now", rule: "finite" },
     TRem: { label: "Days to maturity now", rule: "positive" },
     h: { label: "Settlement interval", rule: "positive" },
@@ -1306,10 +1308,10 @@ describe("validateInputs", () => {
     }
   }
 
-  // Checks for TRem > T - Days to maturity now can't be more than days to maturity at entry
-  it("Catches TRem > T with 'Days to maturity now can't be more than days to maturity at entry.'", () => {
+  // Checks for TRem > T - Days to maturity now can't be more than days to maturity
+  it("Catches TRem > T with 'Days to maturity now can't be more than days to maturity.'", () => {
     expect(engine.validateInputs({ ...base, TRem: "61" })).toEqual({
-      TRem: "Days to maturity now can't be more than days to maturity at entry.",
+      TRem: "Days to maturity now can't be more than days to maturity.",
     });
   });
 
@@ -1319,7 +1321,7 @@ describe("validateInputs", () => {
       TRem: "Days to maturity now must be a whole number of 8-hour settlements.",
     });
     expect(engine.validateInputs({ ...base, T: "59.5" })).toEqual({
-      T: "Days to maturity at entry must be a whole number of 8-hour settlements.",
+      T: "Days to maturity must be a whole number of 8-hour settlements.",
     });
   });
 
@@ -1331,16 +1333,16 @@ describe("validateInputs", () => {
   });
 
   // Checks that C ≥ IM at entry
-  it("Catches C < IM at entry with 'Current balance is below the initial margin needed to open this position.'", () => {
+  it("Catches C < IM at entry with 'Collateral is below the initial margin needed to open this position.'", () => {
     expect(engine.validateInputs({ ...base, C: "0.1", TRem: "60" })).toEqual({
-      C: "Current balance is below the initial margin needed to open this position.",
+      C: "Collateral is below the initial margin needed to open this position.",
     });
   });
 
   // The spec's IM at entry is 0.19726, so 0.19 is below it and 0.2 is above it
   it("compares C with the spec's IM of 0.19726 at entry", () => {
     expect(engine.validateInputs({ ...base, TRem: 60, C: 0.19 })).toEqual({
-      C: "Current balance is below the initial margin needed to open this position.",
+      C: "Collateral is below the initial margin needed to open this position.",
     });
     expect(engine.validateInputs({ ...base, TRem: 60, C: 0.2 })).toEqual({});
   });
@@ -1350,7 +1352,7 @@ describe("validateInputs", () => {
     const atEntry = { ...base, N: 1, T: 365, TRem: 365, rFloor: 0.5 };
     expect(engine.validateInputs({ ...atEntry, C: 0.75 })).toEqual({});
     expect(engine.validateInputs({ ...atEntry, C: 0.7499 })).toEqual({
-      C: "Current balance is below the initial margin needed to open this position.",
+      C: "Collateral is below the initial margin needed to open this position.",
     });
   });
 
@@ -1373,13 +1375,15 @@ describe("validateInputs", () => {
   it("allows 0 where the engine does, and negative rates", () => {
     const zeros = { C: 0, rFloor: 0, tFloor: 0, sigmaD: 0, fT: 0, fS: 0, E: 0, fL: 0 };
     expect(engine.validateInputs({ ...base, ...zeros })).toEqual({});
-    expect(engine.validateInputs({ ...base, rFix: -0.02, rMark: -0.02 })).toEqual({});
+    expect(engine.validateInputs({ ...base, rFix: -0.02, rFloat: -0.05, rMark: -0.02 })).toEqual(
+      {},
+    );
   });
 
   it("treats null and undefined as blank", () => {
     for (const blank of [null, undefined]) {
       expect(engine.validateInputs({ ...base, C: blank })).toEqual({
-        C: "Current balance is blank. Enter a value.",
+        C: "Collateral is blank. Enter a value.",
       });
     }
   });
@@ -1392,7 +1396,7 @@ describe("validateInputs", () => {
 
   it("puts a message on both T and TRem when h doesn't fit either", () => {
     expect(engine.validateInputs({ ...base, h: 7 })).toEqual({
-      T: "Days to maturity at entry must be a whole number of 7-hour settlements.",
+      T: "Days to maturity must be a whole number of 7-hour settlements.",
       TRem: "Days to maturity now must be a whole number of 7-hour settlements.",
     });
   });
@@ -1400,14 +1404,14 @@ describe("validateInputs", () => {
   // 61.1 is more than T and also isn't a whole number of settlements
   it("keeps only the first message for a field", () => {
     expect(engine.validateInputs({ ...base, TRem: 61.1 })).toEqual({
-      TRem: "Days to maturity now can't be more than days to maturity at entry.",
+      TRem: "Days to maturity now can't be more than days to maturity.",
     });
   });
 
   it("reports several fields at once and skips comparisons that use a bad field", () => {
     expect(engine.validateInputs({ ...base, T: "", TRem: 61, N: 0 })).toEqual({
-      T: "Days to maturity at entry is blank. Enter a value.",
-      N: "Notional must be above 0.",
+      T: "Days to maturity is blank. Enter a value.",
+      N: "Position size must be above 0.",
     });
   });
 
@@ -1418,7 +1422,7 @@ describe("validateInputs", () => {
   });
 
   it("ignores keys that aren't in the form", () => {
-    expect(engine.validateInputs({ ...base, rFloat: "x", collateralUnit: "ETH" })).toEqual({});
+    expect(engine.validateInputs({ ...base, rFloatPath: "x", collateralUnit: "ETH" })).toEqual({});
   });
 });
 
