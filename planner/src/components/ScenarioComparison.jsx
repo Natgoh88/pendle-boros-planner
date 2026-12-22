@@ -106,10 +106,7 @@ export default function ScenarioComparison({ inputs = {}, buildResults }) {
 
   return (
     <section className="panel" aria-labelledby="scenario-comparison-heading">
-      <div className="panel-head">
-        <h2 id="scenario-comparison-heading">Spec scenarios</h2>
-        <span className="tag">Illustrative</span>
-      </div>
+      <h2 id="scenario-comparison-heading">Spec scenarios (illustrative)</h2>
       <p className="panel-sub">
         The saved scenarios from the spec, on the made-up 6% and 60-day example. They are fixed
         reference cases and don&apos;t change with your inputs.

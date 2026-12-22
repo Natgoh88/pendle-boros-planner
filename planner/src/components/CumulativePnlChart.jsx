@@ -11,13 +11,12 @@ import {
   ResponsiveContainer,
 } from "recharts";
 
-// Muted, distinguishable series colours that sit with the page palette.
-const LINE_COLORS = ["#0b6b4f", "#2f5d8a", "#b5651d", "#7a4f9e", "#555e68", "#9c3d54"];
-const RISK = "#b42318";
+// Same colours as the rate chart, checked for colour-blind separation on the dark surface.
+const LINE_COLORS = ["#3fae9c", "#6079ff", "#d770c4"];
+const RISK = "#e8685f";
 const AXIS_TICK = {
   fontSize: 11,
-  fontFamily: "IBM Plex Mono, ui-monospace, monospace",
-  fill: "#555e68",
+  fill: "#8ea2c6",
 };
 
 const isNumber = (v) => typeof v === "number" && Number.isFinite(v);
@@ -80,10 +79,9 @@ export default function CumulativePnlChart({
 
   return (
     <section className="panel" aria-labelledby="cumulative-pnl-heading">
-      <div className="panel-head">
-        <h2 id="cumulative-pnl-heading">{title}</h2>
-        <span className="panel-sub">{unit}</span>
-      </div>
+      <h2 id="cumulative-pnl-heading">
+        {title}, in {unit}
+      </h2>
       {subtitle && <p className="panel-sub">{subtitle}</p>}
       {summary && <p className="chart-summary">{summary}</p>}
 
@@ -96,7 +94,7 @@ export default function CumulativePnlChart({
         <div className="chart-wrap">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={seriesData} margin={{ top: 16, right: 16, left: 0, bottom: 8 }}>
-              <CartesianGrid stroke="#e7e9e4" vertical={false} />
+              <CartesianGrid stroke="#18213a" vertical={false} />
               <XAxis
                 dataKey="label"
                 type="number"
@@ -105,13 +103,13 @@ export default function CumulativePnlChart({
                 tickCount={8}
                 tick={AXIS_TICK}
                 tickLine={false}
-                axisLine={{ stroke: "#d5d8d2" }}
+                axisLine={{ stroke: "#2b3b55" }}
                 label={{
                   value: "days from entry",
                   position: "insideBottomRight",
                   offset: -4,
                   fontSize: 11,
-                  fill: "#646d77",
+                  fill: "#8ea2c6",
                 }}
               />
               <YAxis
@@ -126,7 +124,13 @@ export default function CumulativePnlChart({
               <Tooltip
                 formatter={(val) => formatTooltipValue(val, unit)}
                 labelFormatter={(label) => `Day ${label}`}
-                contentStyle={{ fontSize: 12, borderRadius: 6, borderColor: "#e3e4df" }}
+                contentStyle={{
+                  fontSize: 12,
+                  borderRadius: 5,
+                  border: "1px solid #3a4c6e",
+                  background: "#121a2c",
+                  color: "#ffffff",
+                }}
               />
               <Legend wrapperStyle={{ fontSize: 12 }} iconType="plainline" />
               {isNumber(liquidationPnl) && (
@@ -165,7 +169,7 @@ export default function CumulativePnlChart({
                   x={c.day}
                   y={c.value}
                   r={5}
-                  fill="#ffffff"
+                  fill="#090d18"
                   stroke={RISK}
                   strokeWidth={2}
                   label={{
