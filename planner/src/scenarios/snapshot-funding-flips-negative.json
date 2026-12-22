@@ -1,0 +1,28 @@
+{
+  "name": "Funding flips negative (snapshot settings)",
+  "description": "Hypothetical constant -5.00% funding over 46 days at 4.02% fixed APR. Simulated funds only.",
+  "asOf": "2026-12-13T14:32:00Z",
+  "status": "draft",
+  "dataKind": "illustrative",
+  "exampleSet": "snapshot",
+  "inputs": {
+    "side": "short",
+    "N": 10,
+    "rFix": 0.0402,
+    "rFloat": -0.05,
+    "T": 46,
+    "h": 8,
+    "C": 1,
+    "fIM": 0.65,
+    "fMM": 0.44,
+    "rFloor": 0.06,
+    "tFloor": 10,
+    "fT": 0.0005,
+    "fS": 0.001
+  },
+  "expected": {
+    "totalSettlement": 0.1136767123
+  },
+  "assumptions": "Uses observed market 251 settings captured on 13 Dec 2026. The 46-day term comes from a rounded UI day count and is an assumption, not verified exact expiry. Entrance and liquidation fees were not captured and are omitted, not zero. No effective fixed rate is supplied. N=10 and C=1 ETH are assumed. totalSettlement is Boros-only fixed-minus-floating cash flow before fees over 46 days (138 full eight-hour settlements), conditional on holding to maturity. A scalar rFloat is constant at every settlement. No mark path is supplied. No survival guarantee or trading recommendation is provided.",
+  "source": "docs/scenario-calculations.csv row 9, independently calculated from docs/spec.md with 50-digit decimal arithmetic, not the engine. Inputs/reference cells: Boros Planner Calculation Workbook.xlsx, 'Snapshot 13 Dec'!C16:C34 and B54. Observed input provenance: planner/public/data/snapshot-2026-12-13.json; market captured 14:32 UTC, settings 14:35 UTC on 13 Dec 2026, minute precision. ETH expectations rounded once to 10 decimal places. Draft for Tasty verification."
+}

@@ -1,14 +1,16 @@
 {
-  "name": "Upward mark-rate shock, 10 percentage points",
-  "description": "Draft illustrative stress: Alex's short YU position faces a mark-rate rise from 6% to 16% with 59 days remaining and 1 ETH current collateral. Simulated funds only, not a trading recommendation.",
+  "name": "Upward mark-rate shock, 10 percentage points (worked example)",
+  "description": "Hypothetical mark-rate rise from 6% to 16% with 59 assumed days remaining. Separately projects constant 6.00% funding over the full 60-day term. Simulated funds only.",
   "asOf": null,
   "status": "draft",
   "dataKind": "illustrative",
+  "exampleSet": "worked-example",
   "kind": "mark-rate-shock",
   "inputs": {
     "side": "short",
     "N": 10,
     "rFix": 0.06,
+    "rFloat": 0.06,
     "rMark": 0.16,
     "T": 60,
     "TRem": 59,
@@ -23,9 +25,11 @@
     "E": 0.00027
   },
   "expected": {
-    "unrealisedPnl": -0.16164,
-    "maintenanceMargin": 0.25604,
-    "netBalance": 0.83836
+    "totalSettlement": 0,
+    "unrealisedPnl": -0.1616438356,
+    "maintenanceMargin": 0.2560438356,
+    "netBalance": 0.8383561644
   },
-  "source": "docs/spec.md, section 'Worked example (illustrative inputs)', rows 'Shock: mark 6% to 16% with 59 days left', 'Maintenance margin after shock' and 'Posted 1 ETH'. Inputs also follow the spec's Inputs table. These are direct worked-example values, not engine outputs or a verified calculation-sheet fixture."
+  "assumptions": "Uses the illustrative 6% fixed APR, 60-day term and made-up factors in docs/spec.md, not observed market data. The assumed entrance fee is 0.00027 ETH. N=10 and C=1 ETH are assumed. totalSettlement is Boros-only fixed-minus-floating cash flow before fees over 60 days (180 full eight-hour settlements), conditional on holding to maturity. For this projection only, funding is assumed constant at 6.00%; the mark shock does not determine funding. The projected full-term settlement is NOT added to netBalance: netBalance is a separate point-in-time check with current C=1, ignoring any earlier settlements or fees. The 10-percentage-point shock and TRem=59 are assumed, not the historical maximum in #56. No survival guarantee or trading recommendation is provided.",
+  "source": "docs/scenario-calculations.csv row 6, independently calculated from docs/spec.md with 50-digit decimal arithmetic, not the engine. Inputs/reference cells: Boros Planner Calculation Workbook.xlsx, Inputs!C8:C34 and 'Worked example'!B16:B18. Illustrative values, not a market snapshot. ETH expectations rounded once to 10 decimal places. Draft for Tasty verification."
 }
