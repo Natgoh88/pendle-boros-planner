@@ -20,7 +20,10 @@ const OUTPUTS = {
 // Check with scenario's expected values
 for (const [path, scenario] of Object.entries(files)) {
   describe(path.split("/").pop(), () => {
-    for (const [name, value] of Object.entries(scenario.expected)) {
+    const expected = Object.entries(scenario.expected ?? {});
+    // A preset can wait for calculation sheet values. Show it as a todo, not a failure.
+    if (expected.length === 0) it.todo("expected values from Tasty's calculation sheet");
+    for (const [name, value] of expected) {
       it(`${name} is ${value}`, () => {
         expect(OUTPUTS, `no engine mapping for "${name}"`).toHaveProperty(name);
         expect(OUTPUTS[name](scenario.inputs)).toBeCloseTo(value, 4);

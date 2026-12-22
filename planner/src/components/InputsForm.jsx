@@ -145,7 +145,11 @@ export default function InputsForm({
       {scenarioData && (
         <p className="preset-note">
           {scenarioData.description}
-          {fundingRatePercent !== null ? ` Illustrative funding rate: ${fundingRatePercent}.` : ""}
+          {fundingRatePercent !== null
+            ? scenarioData.dataKind === "observed"
+              ? ` Funding at the snapshot: ${fundingRatePercent}.`
+              : ` Illustrative funding rate: ${fundingRatePercent}.`
+            : ""}
         </p>
       )}
       {!selectedScenarioId && Number(inputs.sigmaD) === 0.01 && Number(inputs.fL) === 0 && (

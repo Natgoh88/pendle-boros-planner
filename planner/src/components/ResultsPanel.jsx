@@ -29,7 +29,7 @@ export default function ResultsPanel({ inputs = {}, engineResult = null }) {
 
   const exposureAndRisk = [
     {
-      label: "Rate sensitivity (per 1 percentage point)",
+      label: "Rate sensitivity now (per 1 percentage point)",
       value: formatCollateral(engineResult?.rateSensitivity, unit),
     },
     {
@@ -41,11 +41,11 @@ export default function ResultsPanel({ inputs = {}, engineResult = null }) {
       value: formatCollateral(engineResult?.unrealisedPnl, unit),
     },
     {
-      label: "Initial margin (IM)",
+      label: "Initial margin to open (IM)",
       value: formatCollateral(engineResult?.initialMargin, unit),
     },
     {
-      label: "Maintenance margin (MM)",
+      label: "Maintenance margin now (MM)",
       value: formatCollateral(engineResult?.maintenanceMargin, unit),
     },
     {
@@ -58,7 +58,11 @@ export default function ResultsPanel({ inputs = {}, engineResult = null }) {
     },
     {
       label: "Liquidation fee",
-      value: formatCollateral(engineResult?.liquidationFee, unit),
+      // The rate isn't published, and a missing value must not read as a free fee.
+      value:
+        Number(inputs.fL) > 0
+          ? formatCollateral(engineResult?.liquidationFee, unit)
+          : "Not included (rate not published)",
     },
   ];
 

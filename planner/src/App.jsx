@@ -10,6 +10,28 @@ import fundingDriesUpScenario from "./scenarios/funding-dries-up.json";
 import fundingFlipsNegativeScenario from "./scenarios/funding-flips-negative.json";
 import fundingSpikesScenario from "./scenarios/funding-spikes.json";
 import rateShockScenario from "./scenarios/rate-shock.json";
+import market20261213Scenario from "./scenarios/market-2026-12-13.json";
+
+const REPO = "https://github.com/Natgoh88/pendle-boros-planner/blob/main";
+
+// Same list as docs/limitations.md. Keep the two in step.
+const LIMITATIONS = [
+  "Simulated funds only. Not financial advice.",
+  "Market data is a snapshot from 13 Dec 2026 and will be out of date.",
+  "The fixed rate shown is the quoted rate. A thin market may not let you trade your full size at that rate.",
+  "Fees come out of the fixed rate. Taker fees grow with time to maturity, and settlement fees are charged every period.",
+  "You can be liquidated before maturity even if you plan to hold.",
+  "Maintenance margin rises when the mark rate moves against you.",
+  "The liquidation fee is left out because we could not find the rate.",
+  "If funding spikes, a short YU pays out of its Boros collateral while the gain sits in the exchange account.",
+  "Boros can force-close a healthy position in extreme cases (auto-deleveraging).",
+  "Boros reads funding from one exchange. Your own venue's funding may differ.",
+  "Perp trading fees, perp liquidation and the gap between spot and perp prices are not modelled.",
+  "Results are in ETH, so their USD value moves with the ETH price.",
+  "The fixed rate ends at maturity. Rolling over happens at whatever rate the market offers then.",
+  "Smart contract, oracle and admin risk are not priced in.",
+  "The liquidation rate only looks for a move against you. Close to maturity, a move in your favour can also raise margin, and that case isn't checked.",
+];
 
 const NUMERIC_FIELDS = [
   "N",
@@ -59,6 +81,7 @@ const SAVED_SCENARIOS = [
   { id: "funding-flips-negative", data: fundingFlipsNegativeScenario },
   { id: "funding-spikes", data: fundingSpikesScenario },
   { id: "rate-shock", data: rateShockScenario },
+  { id: "market-2026-12-13", data: market20261213Scenario },
 ];
 
 function toNumericInputs(rawInputs) {
@@ -145,12 +168,14 @@ function buildResults(numericInputs) {
       rMark,
       TRem,
     }),
+    // Initial margin to open: at entry, so T days left and the mark at the fixed rate.
+    // This matches the spec's worked example line "Initial margin to open".
     initialMargin: callSafely(engine.margin, {
       factor: fIM,
       N,
-      TRem,
+      TRem: T,
       tFloor,
-      rMark,
+      rMark: rFix,
       rFloor,
     }),
     maintenanceMargin: callSafely(engine.margin, {
@@ -259,28 +284,37 @@ export default function App() {
         <section className="card" aria-labelledby="limitations-heading">
           <h2 id="limitations-heading">Limitations</h2>
           <p className="lead">
-            Key model boundaries and data caveats for this learning tool (owner: Renee and Alger,
-            due 20 Dec). Market data uses the 13 Dec 2026 snapshot and simulated funds only.
+            What this planner leaves out. The worked example uses made-up 6% and 60-day inputs from
+            the spec. Choose the 13 Dec market preset to see the real rates and settings from the 13
+            Dec 2026 snapshot.
           </p>
           <ul>
-            <li>
-              This planner is for education and scenario exploration only, not financial or trading
-              advice.
-            </li>
-            <li>
-              Market figures reflect the 13 Dec 2026 snapshot and may differ from live Boros or
-              exchange conditions.
-            </li>
-            <li>
-              Specific model, liquidity, and execution limitations from the research notes will be
-              updated with Renee.
-            </li>
+            {LIMITATIONS.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
           </ul>
         </section>
       </main>
       <footer>
-        NUS FinTech Society, Team 2. Formulas: <code>docs/spec.md</code>. Market data as of the 13
-        Dec 2026 snapshot.
+        <p>
+          NUS FinTech Society, Team 2. Market data from the 13 Dec 2026 snapshot. Simulated funds
+          only.
+        </p>
+        <nav aria-label="Project documents">
+          <a href={`${REPO}/docs/spec.md`}>Formulas</a>
+          {" · "}
+          <a href={`${REPO}/docs/worked-example.md`}>Worked example</a>
+          {" · "}
+          <a href={`${REPO}/docs/usage-guide.md`}>Usage guide</a>
+          {" · "}
+          <a href={`${REPO}/docs/limitations.md`}>Limitations</a>
+          {" · "}
+          <a href={`${REPO}/research/note.md`}>Research note</a>
+          {" · "}
+          <a href={`${REPO}/planner/public/data/snapshot-2026-12-13.json`}>13 Dec snapshot</a>
+          {" · "}
+          <a href="https://github.com/Natgoh88/pendle-boros-planner">Source code</a>
+        </nav>
       </footer>
     </>
   );
