@@ -219,14 +219,21 @@ def inventory_rows(report, metadata):
         supplied = metadata.get(market_id, {})
         meta = supplied if isinstance(supplied, dict) else {}
         excluded = all(row["status"] == "excluded" for row in windows)
+        review_reason = (
+            "pending: full-lifetime settlement completeness not certified; entry windows: "
+            + ", ".join(f"{status}={count}" for status, count in sorted(
+                Counter(row["status"] for row in windows).items()))
+        )
         yield {
             "market_id": market_id, "market_name": name,
             "exchange": "/".join(name.split("-")[1:-1:2]),
             "asset": meta.get("asset", ""), "collateral": meta.get("collateral", ""),
             "maturity_utc": meta.get("maturity_utc", ""),
             "settlement_hours": meta.get("settlement_hours", ""),
-            "included": "false" if excluded else "",
-            "exclusion_reason": "; ".join(sorted({r["reason"] for r in windows})) if excluded else "",
+            "included": "false" if excluded else "pending",
+            "exclusion_reason": (
+                "; ".join(sorted({r["reason"] for r in windows})) if excluded else review_reason
+            ),
         }
 
 

@@ -46,11 +46,11 @@ CSV APRs and shares are decimals; the table above displays percentages. Net carr
 - Payments are assigned to nominal boundaries: entry payment excluded, delayed maturity payment included. Payments precede same-time margin checks.
 - Margin follows the locked project spec; the published additional near-expiry branch is omitted. Its historical applicability is unverified. The separately recorded branch comparison covers short YU only; its impact on long YU has not been quantified.
 - There are no top-ups, intrahour observations, partial-liquidation modelling or exact contract rounding.
-- The independent four-decimal-place planner-engine cross-check remains incomplete.
+- A synthetic four-decimal-place planner-engine cross-check runs before export; see manifest.json and [check notes](../../analysis/issue-59-checks.md). This is not historical protocol verification.
 
 These are conditional model results, not a final historical performance claim. They do not establish that fixing generally wins or that any position was historically safe.
 
 ## Traceability
 
-Notebook source-cell SHA-256: 1a8af5b83fbfbc422caf3b4bc5dc040162a1bf438030776c5f0451773813a88d.
+Notebook source-cell SHA-256: 0875d595c65feb777558d06a7e33daaa599e1b557e4a3b64f68fc66d9bb151dd.
 The manifest records the exact local input fingerprints and package versions for this export. The notebook contains the method and pinned source links. The input data must be obtained separately for reproduction.

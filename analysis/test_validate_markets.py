@@ -177,7 +177,10 @@ def test_original_inventory_schema_does_not_promote_provisional_windows(historie
     report = list(build_report({NAME: histories[0], future: []}, {NAME: histories[1], future: []}, metadata))
     inventory = list(inventory_rows(report, metadata))
     assert tuple(inventory[0]) == INVENTORY_FIELDS
-    assert inventory[0]["included"] == ""
-    assert inventory[0]["exclusion_reason"] == ""
+    assert inventory[0]["included"] == "pending"
+    assert inventory[0]["exclusion_reason"].startswith(
+        "pending: full-lifetime settlement completeness not certified; entry windows: "
+    )
+    assert "provisional=1" in inventory[0]["exclusion_reason"]
     assert inventory[1]["included"] == "false"
     assert inventory[1]["exclusion_reason"] == "maturity date after 2026-11-30 cutoff"
