@@ -1,8 +1,11 @@
 # Strict lifetime-history probe
 
-Local-data investigation for Tasty, not a change to market eligibility or the
-backtest. No network requests were made. Raw inputs and inclusion flags were not
-changed. These are diagnostic counts, not performance results.
+Local-data investigation for Chengye. This report records the original probe, before
+Nathaniel's 22 Dec decision to use complete holding windows for inclusion. That
+later decision and the current inventory are documented in [issue-59-checks.md](issue-59-checks.md).
+No network requests were made in the probe. These are diagnostic counts, not
+performance results. The 169 observed-span IDs and their sensitivity comparison are
+now recorded separately; observed-span cleanliness does not certify launch history.
 
 ## What was checked
 
@@ -86,7 +89,10 @@ From `analysis/`, with the project's Python environment and local raw inputs:
 ```
 
 The probe prints per-market JSON diagnostics and the inspected metadata/record
-field names. Redirect stdout to a local JSON file if needed; that large generated
-file is not needed in the PR. Five synthetic probe tests cover gaps, duplicates,
+field names. The current inventory excludes the two spread markets, so the total
+market count is now 225 rather than the original 227. Redirect stdout to a local
+JSON file if needed; that large generated file is not needed in the PR. To verify
+the saved 169 IDs and reproduce the short-YU comparison, run
+`.\.venv\Scripts\python.exe check_robustness.py` from `analysis/`. Five synthetic probe tests cover gaps, duplicates,
 delayed final payments, zero APRs and the first-hour boundary. The complete
 analysis suite passed 40 tests after adding these checks.

@@ -35,18 +35,16 @@ both replays close the position with zero PnL and MM. This closure convention is
 checked for consistency, but it is not a call to engine functions at zero time,
 which those functions reject.
 
-## Inventory is still provisional
+## Inventory policy update, 22 Dec
 
-`markets.csv` now has 227 explicit `pending` flags, 33 `false` flags and no blanks.
-Every pending row has a review reason plus entry-window status counts in the
-existing `exclusion_reason` column. Definitive exclusions are unchanged. The
-notebook accepts legacy blanks as pending for compatibility.
-
-This does **not** finalise the universe. Complete launch-to-expiry settlement
-history remains unverified. A passing 14-, 30- or 60-day window is not enough.
-Tasty needs evidence for that history, or Nathaniel's approval of a documented
-change to the universe policy, before marking these markets `true`. Keep #59 open
-until the reviewer accepts the remaining work or explicitly separates it out.
+It was decided under Issue #59 that each entry-to-maturity window is eligible on its own
+coverage, without requiring complete launch-to-expiry history. This supersedes the
+prior 227-pending policy. `analysis/markets.csv` now has 220 `true` markets with
+at least one passing window, 35 `false` (33 past the cutoff and two spread
+markets), and five `pending` with no passing window and unresolved timing issues.
+A market flag does not make each of its windows eligible: the individual window
+checks still apply. Full lifetime history and historical timing are not certified.
+The notebook accepts legacy blanks as pending for compatibility.
 
 ## Export comparison
 

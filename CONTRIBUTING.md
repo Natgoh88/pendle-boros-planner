@@ -8,7 +8,7 @@ Short version: one issue, one branch, one small pull request, reviewed within 24
 2. Pick how you'll edit:
    - **No install (good for research files):** open the repo on github.com and press `.` to open github.dev, a VS Code editor in your browser. You can create a branch, edit, commit and open a PR from there.
    - **GitHub Desktop:** easiest if you've never used git on the command line.
-   - **Command line:** `git clone https://github.com/<owner>/pendle-boros-planner.git`
+   - **Command line:** `git clone https://github.com/Natgoh88/pendle-boros-planner.git`
 3. Developers: install Node 22 LTS, then `cd planner && npm ci && npm test` to check everything runs.
 
 ## Your first PR (by Thu 3 Dec)

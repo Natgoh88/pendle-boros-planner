@@ -18,3 +18,4 @@ This text appears on the planner's main page, so keep each point to one line.
 - Results are in ETH, so their USD value moves with the ETH price.
 - The fixed rate ends at maturity. Rolling over happens at whatever rate the market offers then.
 - Smart contract, oracle and admin risk are not priced in.
+- The liquidation rate only looks for a move against you. Close to maturity, a move in your favour can also raise margin, and that case isn't checked.

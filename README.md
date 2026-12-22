@@ -7,7 +7,7 @@ This repo holds two things that share the same numbers:
 1. **A research note** with two parts. Part A covers what a Pendle principal token (PT) buyer actually locks in. Part B covers what it means to fix a funding rate on Boros, and what sits outside that rate. The quantitative exhibit is our own backtest on Boros's published history.
 2. **A Boros rate planner.** A simple web app for someone who has never used Boros. You change the inputs, compare scenarios and follow one worked example. It shows its formulas and limits on the page.
 
-Live planner: `https://<owner>.github.io/pendle-boros-planner/` (goes live after the first merge to `main`)
+Live planner: https://natgoh88.github.io/pendle-boros-planner/ (redeploys on every merge to `main`)
 
 > Simulated funds only. Nothing here is financial advice. All market data is dated to the snapshot taken on 13 Dec 2026.
 
@@ -78,7 +78,7 @@ jupyter lab backtest.ipynb
 
 ## Sources
 
-The source of truth for every number is `research/source_ledger.csv`. The main references are the [Boros docs](https://docs.pendle.finance/boros-docs/Introduction), the [Pendle docs](https://docs.pendle.finance/ProtocolMechanics/Glossary) and [Boros historical data](https://docs.pendle.finance/boros-dev/Backend/historical-data).
+The source of truth for every number is `research/source_ledger.csv`. The main references are the [Boros docs](https://docs.pendle.finance/boros-docs/Introduction), the [Pendle docs](https://docs.pendle.finance/pendle-v2/ProtocolMechanics/Glossary) and [Boros historical data](https://docs.pendle.finance/boros-dev/Backend/historical-data).
 
 ## Conflicts
 
