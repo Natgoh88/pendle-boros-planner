@@ -16,7 +16,7 @@ Click **Load worked example** at the top of **Inputs** to load the baseline setu
 
 These are the made-up numbers from `docs/spec.md`. Check the results against its worked example table: effective fixed rate 5.73%, net locked in 0.09425 ETH, initial margin to open 0.19726 ETH and liquidation at about 34.1%.
 
-To see the real market instead, choose **13 Dec market: Boros ETHUSDT (Binance), 4.02%** from **Choose a saved scenario**. It loads the rates and settings from the 13 Dec 2026 snapshot, the same setup as the research note and `docs/worked-example.md`: 3.85% effective fixed rate, 0.04850 ETH net locked in and liquidation at about 58% with 1 ETH posted.
+To see the real market instead, choose **13 Dec market: ETHUSDT, 4.02% (observed)** from **Choose a saved scenario**. It loads the rates and settings from the 13 Dec 2026 snapshot, the same setup as the research note and `docs/worked-example.md`: 3.85% effective fixed rate, 0.04850 ETH net locked in and liquidation at about 58% with 1 ETH posted.
 
 ## 3. Change one input and watch the results
 
