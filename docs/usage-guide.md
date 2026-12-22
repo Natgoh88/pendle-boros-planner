@@ -31,15 +31,19 @@ The answer card says, in one sentence, what you lock in and how far the market h
 
 The gauge shows the rate now against the liquidation point. **How this is calculated** shows every step with your numbers, and **All figures** lists every output with its unit. The liquidation fee shows "Not included" because Boros doesn't publish its rate.
 
-## 5. Stress-test it
+## 5. Explore the tabs
 
-In **Stress test**, drag the Boros mark rate or use the quick buttons (+10 points, −5 points, to the liquidation point), and drag the days left to maturity. The panel shows the paper loss, your balance after the move, the margin Boros would require, and whether the position survives or could be liquidated. It's a what-if, not a forecast.
+Under the answer, three tabs dig into the position. A red badge on a tab means something in it would be liquidated.
 
-**Collateral over the term** charts your Boros balance after each settlement for three funding paths, against the dashed liquidation level at the stress-test mark rate.
+- **Stress test:** drag the Boros mark rate or use the quick buttons (+10 points, −5 points, to the liquidation point), and drag the days left to maturity. It shows the paper loss, your balance after the move, the margin Boros would require, and whether the position survives. It's a what-if, not a forecast.
+- **Over time:** how far your balance stays above the liquidation level after each settlement, for three funding paths. Zero is the liquidation line, and the day a path drops below it is marked. Try 0.1 ETH of collateral: with no rate move at all, a 30% funding spike drains the collateral through settlements until it is liquidated around day 11.
+- **If funding changes:** what happens to Alex's income if funding dries up, turns negative, stays where it is or spikes. It shows the result without Boros, what the Boros leg pays, and the total with Boros, which stays the same in every row.
 
-## 6. Compare funding outcomes
+**Spec scenarios** further down lists the saved reference cases from `docs/spec.md`. They don't change with your inputs.
 
-**If funding averages…** shows what happens to Alex's income if funding dries up, turns negative, stays where it is or spikes: without Boros, what the Boros leg pays, and the total with Boros, which stays the same in every row. **Spec scenarios** further down lists the saved reference cases from `docs/spec.md`; they don't change with your inputs.
+## 6. Share a scenario
+
+Every input, the market and the open tab are saved in the page address. Click **Copy link to this scenario** in the answer card to share exactly what you are looking at. On a phone, a bar at the bottom keeps the locked-in rate and the liquidation point in view while you scroll, and tapping it jumps back to the answer.
 
 ## Where the formulas and limits are
 
