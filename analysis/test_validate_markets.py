@@ -171,16 +171,27 @@ def test_assumed_schedule_defects_need_review_not_final_exclusion(histories):
     assert "first_missing_utc=2025-12-15T16:00:00+00:00" in reason
 
 
-def test_original_inventory_schema_does_not_promote_provisional_windows(histories):
+def test_inventory_includes_passing_windows_and_excludes_cutoff(histories):
     metadata = api_metadata()
     future = "251-BINANCE-ETHUSDT-29JAN2027"
     report = list(build_report({NAME: histories[0], future: []}, {NAME: histories[1], future: []}, metadata))
     inventory = list(inventory_rows(report, metadata))
     assert tuple(inventory[0]) == INVENTORY_FIELDS
-    assert inventory[0]["included"] == "pending"
-    assert inventory[0]["exclusion_reason"].startswith(
-        "pending: full-lifetime settlement completeness not certified; entry windows: "
-    )
-    assert "provisional=1" in inventory[0]["exclusion_reason"]
+    assert inventory[0]["included"] == "true"
+    assert inventory[0]["exclusion_reason"] == ""
     assert inventory[1]["included"] == "false"
     assert inventory[1]["exclusion_reason"] == "maturity date after 2026-11-30 cutoff"
+
+
+def test_inventory_spread_exclusion_and_other_pending():
+    reason = "two-venue or unrecognised market type; needs method approval"
+    report = [
+        {"market_name": "232-HYPERLIQUID-ETH-GATE-ETHUSDT-27NOV2026",
+         "status": "pending", "reason": reason},
+        {"market_name": "999-UNKNOWN-MARKET-EXTRA-27NOV2026",
+         "status": "pending", "reason": reason},
+    ]
+    spread, unknown = list(inventory_rows(report, {}))
+    assert spread["included"] == "false"
+    assert spread["exclusion_reason"] == "two-venue market, method not applicable"
+    assert unknown["included"] == "pending"

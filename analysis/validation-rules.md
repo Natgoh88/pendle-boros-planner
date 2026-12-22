@@ -15,7 +15,7 @@ exclude a passing 14-day window. This report is separate from the market invento
 - `pending`: metadata is absent/invalid, the market is a spread, or timing requires
   a policy not supported by this draft. Do not treat pending as included or excluded.
 - `provisional`: window checks passed using the saved API configuration with the
-  timing assumptions below. This is not final backtest inclusion.
+  timing assumptions below. The window is included in the provisional exhibit, but its timing is not independently verified.
 - `usable`: this entry window has verified metadata supplied and passes rate-history
   coverage checks. This does NOT certify lifetime history, tradability, fees,
   historical margin parameters or the financial correctness of a backtest.
@@ -23,7 +23,7 @@ exclude a passing 14-day window. This report is separate from the market invento
 The universe and entry horizons come from `docs/team-plan.md`: markets matured on
 or before 30 November 2026, with entries 60, 30 and 14 days before maturity.
 The folder date supplies the initial date screen; it is not an exact UTC expiry.
-Spread markets stay pending until Nathaniel approves an applicable method.
+The window report retains unsupported spread markets as pending; the inventory explicitly excludes the two identified two-venue markets, IDs 232 and 233, because this method does not apply.
 
 ## Required metadata
 
@@ -120,17 +120,20 @@ inputs or each other. No network requests occur during validation.
 
 Report columns are `market_id`, `market_name`, `lookback_days`, `status`, `reason`,
 `assumptions`. The inventory retains its original nine columns. It records known
-contract metadata and definitive exclusions. `included` is `false` for definitive
-exclusions and explicitly `pending` for other markets, because window checks alone
-do not certify the final universe. The existing `exclusion_reason` column also
-records pending-review reasons and entry-window status counts. No blank flags are
-emitted. The notebook accepts legacy blanks as pending, never as true. In the
+contract metadata and exclusions. Following Nathaniel's 22 Dec decision on #59,
+`included` is `true` when at least one holding window passes as `usable` or
+`provisional`; `false` for definite exclusions and the two specified spread
+markets; and `pending` when no window passes but a case still needs review.
+The `exclusion_reason` column records exclusions or pending-review counts. These
+flags do not certify full lifetime history or historical financial settings. No
+blank flags are emitted. The notebook accepts legacy blanks as pending. In the
 matured-only API download, metadata for post-cutoff markets is absent and stays
 blank rather than being guessed. Archive filenames and folder names are retained
 unchanged as inputs. The validator requires
 the original market directory structure; loose mixed-market NDJSON is not supported.
 
-Before finalising the backtest universe, separately establish launch-to-expiry
-settlement completeness as required by the team plan. Window checks alone cannot
-prove that. Historical fees and margin settings are also separate prerequisites for
-net carry and survival calculations. A passing report is not investment advice.
+Nathaniel's 22 Dec #59 decision supersedes the earlier launch-to-expiry inclusion
+requirement: complete data in the tested holding period is the relevant screen.
+Full lifetime history has not been certified. Historical fees and margin settings
+remain separate limitations for net carry and survival. A passing report is not
+investment advice.

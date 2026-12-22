@@ -1,236 +1,236 @@
 market_id,market_name,exchange,asset,collateral,maturity_utc,settlement_hours,included,exclusion_reason
-2,2-BINANCE-BTCUSDT-26SEP2025,BINANCE,BTC,WBTC,2025-09-26T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-3,3-BINANCE-ETHUSDT-26SEP2025,BINANCE,ETH,WETH,2025-09-26T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-4,4-BINANCE-BTCUSDT-26DEC2025,BINANCE,BTC,WBTC,2025-12-26T00:00:00+00:00,8.0,pending,pending: full-lifetime settlement completeness not certified; entry windows: provisional=3
-5,5-BINANCE-ETHUSDT-26DEC2025,BINANCE,ETH,WETH,2025-12-26T00:00:00+00:00,8.0,pending,pending: full-lifetime settlement completeness not certified; entry windows: provisional=3
-6,6-HYPERLIQUID-BTC-31OCT2025,HYPERLIQUID,BTC,WBTC,2025-10-31T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, pending=1, provisional=1"
-7,7-HYPERLIQUID-ETH-31OCT2025,HYPERLIQUID,ETH,WETH,2025-10-31T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, pending=1, provisional=1"
-8,8-BINANCE-BTCUSDT-31OCT2025,BINANCE,BTC,WBTC,2025-10-31T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-9,9-BINANCE-ETHUSDT-31OCT2025,BINANCE,ETH,WETH,2025-10-31T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-10,10-HYPERLIQUID-BTC-31OCT2025,HYPERLIQUID,BTC,USD₮0,2025-10-31T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=2, provisional=1"
-11,11-HYPERLIQUID-ETH-31OCT2025,HYPERLIQUID,ETH,USD₮0,2025-10-31T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=2, provisional=1"
-12,12-BINANCE-BTCUSDT-28NOV2025,BINANCE,BTC,WBTC,2025-11-28T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-13,13-BINANCE-ETHUSDT-28NOV2025,BINANCE,ETH,WETH,2025-11-28T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-14,14-HYPERLIQUID-BTC-28NOV2025,HYPERLIQUID,BTC,WBTC,2025-11-28T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-15,15-HYPERLIQUID-ETH-28NOV2025,HYPERLIQUID,ETH,WETH,2025-11-28T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-16,16-HYPERLIQUID-BTC-28NOV2025,HYPERLIQUID,BTC,USD₮0,2025-11-28T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-17,17-HYPERLIQUID-ETH-28NOV2025,HYPERLIQUID,ETH,USD₮0,2025-11-28T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-18,18-HYPERLIQUID-HYPE-26DEC2025,HYPERLIQUID,HYPE,USD₮0,2025-12-26T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-19,19-HYPERLIQUID-BTC-26DEC2025,HYPERLIQUID,BTC,WBTC,2025-12-26T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-20,20-HYPERLIQUID-ETH-26DEC2025,HYPERLIQUID,ETH,WETH,2025-12-26T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-21,21-HYPERLIQUID-BTC-26DEC2025,HYPERLIQUID,BTC,USD₮0,2025-12-26T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-22,22-HYPERLIQUID-ETH-26DEC2025,HYPERLIQUID,ETH,USD₮0,2025-12-26T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-23,23-BINANCE-BTCUSDT-27MAR2026,BINANCE,BTC,WBTC,2026-03-27T00:00:00+00:00,8.0,pending,pending: full-lifetime settlement completeness not certified; entry windows: provisional=3
-24,24-BINANCE-ETHUSDT-27MAR2026,BINANCE,ETH,WETH,2026-03-27T00:00:00+00:00,8.0,pending,pending: full-lifetime settlement completeness not certified; entry windows: provisional=3
-25,25-BINANCE-HYPEUSDT-26DEC2025,BINANCE,HYPE,USD₮0,2025-12-26T00:00:00+00:00,4.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=2, provisional=1"
-26,26-OKX-BTCUSDT-30JAN2026,OKX,BTC,WBTC,2026-01-30T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-27,27-OKX-ETHUSDT-30JAN2026,OKX,ETH,WETH,2026-01-30T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-28,28-BINANCE-BTCUSDT-30JAN2026,BINANCE,BTC,WBTC,2026-01-30T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-29,29-BINANCE-ETHUSDT-30JAN2026,BINANCE,ETH,WETH,2026-01-30T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-30,30-HYPERLIQUID-BTC-30JAN2026,HYPERLIQUID,BTC,WBTC,2026-01-30T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-31,31-HYPERLIQUID-ETH-30JAN2026,HYPERLIQUID,ETH,WETH,2026-01-30T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-32,32-HYPERLIQUID-BTC-30JAN2026,HYPERLIQUID,BTC,USD₮0,2026-01-30T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-33,33-HYPERLIQUID-ETH-30JAN2026,HYPERLIQUID,ETH,USD₮0,2026-01-30T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-34,34-HYPERLIQUID-HYPE-30JAN2026,HYPERLIQUID,HYPE,USD₮0,2026-01-30T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-35,35-BINANCE-HYPEUSDT-30JAN2026,BINANCE,HYPE,USD₮0,2026-01-30T00:00:00+00:00,4.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-36,36-OKX-HYPEUSDT-30JAN2026,OKX,HYPE,USD₮0,2026-01-30T00:00:00+00:00,4.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=2, provisional=1"
-37,37-BINANCE-BNBUSDT-27FEB2026,BINANCE,BNB,BNB,2026-02-27T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-38,38-HYPERLIQUID-BNB-27FEB2026,HYPERLIQUID,BNB,BNB,2026-02-27T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-39,39-HYPERLIQUID-xyzNVDA-27FEB2026,HYPERLIQUID,NVDA,USD₮0,2026-02-27T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-40,40-OKX-ETHUSDT-27MAR2026,OKX,ETH,WETH,2026-03-27T00:00:00+00:00,8.0,pending,pending: full-lifetime settlement completeness not certified; entry windows: provisional=3
-41,41-HYPERLIQUID-ETH-27MAR2026,HYPERLIQUID,ETH,WETH,2026-03-27T00:00:00+00:00,1.0,pending,pending: full-lifetime settlement completeness not certified; entry windows: provisional=3
-42,42-BINANCE-XRPUSDT-27FEB2026,BINANCE,XRP,USD₮0,2026-02-27T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-43,43-HYPERLIQUID-XRP-27FEB2026,HYPERLIQUID,XRP,USD₮0,2026-02-27T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-44,44-BINANCE-ETHUSDT-27FEB2026,BINANCE,ETH,WETH,2026-02-27T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-45,45-HYPERLIQUID-ETH-27FEB2026,HYPERLIQUID,ETH,WETH,2026-02-27T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-46,46-OKX-ETHUSDT-27FEB2026,OKX,ETH,WETH,2026-02-27T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-47,47-HYPERLIQUID-ETH-27FEB2026,HYPERLIQUID,ETH,USD₮0,2026-02-27T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-48,48-BINANCE-BTCUSDT-27FEB2026,BINANCE,BTC,WBTC,2026-02-27T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-49,49-HYPERLIQUID-BTC-27FEB2026,HYPERLIQUID,BTC,WBTC,2026-02-27T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-50,50-HYPERLIQUID-BTC-27FEB2026,HYPERLIQUID,BTC,USD₮0,2026-02-27T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-51,51-HYPERLIQUID-HYPE-27FEB2026,HYPERLIQUID,HYPE,HYPE,2026-02-27T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-52,52-OKX-HYPEUSDT-27FEB2026,OKX,HYPE,HYPE,2026-02-27T00:00:00+00:00,4.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-53,53-GATE-BTCUSDT-27FEB2026,GATE,BTC,WBTC,2026-02-27T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=2, provisional=1"
-54,54-GATE-ETHUSDT-27FEB2026,GATE,ETH,WETH,2026-02-27T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=2, provisional=1"
-55,55-BINANCE-XAUUSDT-27FEB2026,BINANCE,XAU,USD₮0,2026-02-27T00:00:00+00:00,4.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=2, provisional=1"
-56,56-OKX-XAUUSDT-27FEB2026,OKX,XAU,USD₮0,2026-02-27T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=2, provisional=1"
-57,57-BINANCE-XAGUSDT-27FEB2026,BINANCE,XAG,USD₮0,2026-02-27T00:00:00+00:00,4.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=2, provisional=1"
-58,58-HYPERLIQUID-SOL-27MAR2026,HYPERLIQUID,SOL,USD₮0,2026-03-27T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-59,59-LIGHTER-SOL-27MAR2026,LIGHTER,SOL,USD₮0,2026-03-27T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-60,60-HYPERLIQUID-BTC-27MAR2026,HYPERLIQUID,BTC,USD₮0,2026-03-27T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, pending=1, provisional=1"
-61,61-HYPERLIQUID-BTC-27MAR2026,HYPERLIQUID,BTC,WBTC,2026-03-27T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, pending=1, provisional=1"
-62,62-GATE-BTCUSDT-27MAR2026,GATE,BTC,WBTC,2026-03-27T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-63,63-GATE-ETHUSDT-27MAR2026,GATE,ETH,WETH,2026-03-27T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-64,64-HYPERLIQUID-xyzGOLD-27MAR2026,HYPERLIQUID,XAU,USD₮0,2026-03-27T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, pending=1, provisional=1"
-65,65-BINANCE-XAUUSDT-27MAR2026,BINANCE,XAU,USD₮0,2026-03-27T00:00:00+00:00,4.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, pending=1, provisional=1"
-66,66-BINANCE-XAGUSDT-27MAR2026,BINANCE,XAG,USD₮0,2026-03-27T00:00:00+00:00,4.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, pending=1, provisional=1"
-67,67-HYPERLIQUID-HYPE-27MAR2026,HYPERLIQUID,HYPE,USD₮0,2026-03-27T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=2, provisional=1"
-68,68-BYBIT-HYPEUSDT-27MAR2026,BYBIT,HYPE,USD₮0,2026-03-27T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=2, provisional=1"
-69,69-BINANCE-BNBUSDT-27MAR2026,BINANCE,BNB,USD₮0,2026-03-27T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=2, provisional=1"
-70,70-LIGHTER-BNB-27MAR2026,LIGHTER,BNB,USD₮0,2026-03-27T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=2, provisional=1"
-71,71-BINANCE-XRPUSDT-27MAR2026,BINANCE,XRP,USD₮0,2026-03-27T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=2, provisional=1"
-72,72-HYPERLIQUID-XRP-27MAR2026,HYPERLIQUID,XRP,USD₮0,2026-03-27T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=2, provisional=1"
-73,73-HYPERLIQUID-xyzCL-27MAR2026,HYPERLIQUID,CLOIL,USD₮0,2026-03-27T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=2, provisional=1"
-74,74-HYPERLIQUID-ETH-26JUN2026,HYPERLIQUID,ETH,WETH,2026-06-26T00:00:00+00:00,1.0,pending,pending: full-lifetime settlement completeness not certified; entry windows: provisional=3
-75,75-OKX-ETHUSDT-26JUN2026,OKX,ETH,WETH,2026-06-26T00:00:00+00:00,8.0,pending,pending: full-lifetime settlement completeness not certified; entry windows: provisional=3
-76,76-BINANCE-ETHUSDT-26JUN2026,BINANCE,ETH,WETH,2026-06-26T00:00:00+00:00,8.0,pending,pending: full-lifetime settlement completeness not certified; entry windows: provisional=3
-77,77-HYPERLIQUID-xyzSILVER-27MAR2026,HYPERLIQUID,XAG,USD₮0,2026-03-27T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=2, provisional=1"
-78,78-BINANCE-BTCUSDT-26JUN2026,BINANCE,BTC,WBTC,2026-06-26T00:00:00+00:00,8.0,pending,pending: full-lifetime settlement completeness not certified; entry windows: provisional=3
-79,79-HYPERLIQUID-xyzBRENTOIL-27MAR2026,HYPERLIQUID,BRENTOIL,USD₮0,2026-03-27T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=2, provisional=1"
-80,80-HYPERLIQUID-SOL-24APR2026,HYPERLIQUID,SOL,USD₮0,2026-04-24T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-81,81-LIGHTER-SOL-24APR2026,LIGHTER,SOL,USD₮0,2026-04-24T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-82,82-BINANCE-XRPUSDT-24APR2026,BINANCE,XRP,USD₮0,2026-04-24T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-83,83-HYPERLIQUID-XRP-24APR2026,HYPERLIQUID,XRP,USD₮0,2026-04-24T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-84,84-HYPERLIQUID-xyzCL-24APR2026,HYPERLIQUID,CLOIL,USD₮0,2026-04-24T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-85,85-HYPERLIQUID-xyzBRENTOIL-24APR2026,HYPERLIQUID,BRENTOIL,USD₮0,2026-04-24T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-86,86-BINANCE-ETHUSDT-24APR2026,BINANCE,ETH,WETH,2026-04-24T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-87,87-HYPERLIQUID-ETH-24APR2026,HYPERLIQUID,ETH,WETH,2026-04-24T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-88,88-OKX-ETHUSDT-24APR2026,OKX,ETH,WETH,2026-04-24T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-89,89-BINANCE-BTCUSDT-24APR2026,BINANCE,BTC,WBTC,2026-04-24T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-90,90-HYPERLIQUID-BTC-24APR2026,HYPERLIQUID,BTC,WBTC,2026-04-24T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-91,91-HYPERLIQUID-BTC-24APR2026,HYPERLIQUID,BTC,USD₮0,2026-04-24T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-92,92-OKX-BTCUSDT-24APR2026,OKX,BTC,WBTC,2026-04-24T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-93,93-BINANCE-XAUUSDT-24APR2026,BINANCE,XAU,USD₮0,2026-04-24T00:00:00+00:00,4.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-94,94-HYPERLIQUID-xyzGOLD-24APR2026,HYPERLIQUID,XAU,USD₮0,2026-04-24T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-95,95-BINANCE-XAGUSDT-24APR2026,BINANCE,XAG,USD₮0,2026-04-24T00:00:00+00:00,4.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-96,96-HYPERLIQUID-xyzSILVER-24APR2026,HYPERLIQUID,XAG,USD₮0,2026-04-24T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-97,97-HYPERLIQUID-HYPE-24APR2026,HYPERLIQUID,HYPE,USD₮0,2026-04-24T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-98,98-BYBIT-HYPEUSDT-24APR2026,BYBIT,HYPE,USD₮0,2026-04-24T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-99,99-HYPERLIQUID-xyzSP500-24APR2026,HYPERLIQUID,S&P500,USD₮0,2026-04-24T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-100,100-HYPERLIQUID-xyzXYZ100-24APR2026,HYPERLIQUID,XYZ100,USD₮0,2026-04-24T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=2, provisional=1"
-101,101-BINANCE-ETHUSDT-25SEP2026,BINANCE,ETH,WETH,2026-09-25T00:00:00+00:00,8.0,pending,pending: full-lifetime settlement completeness not certified; entry windows: provisional=3
-102,102-HYPERLIQUID-ETH-25SEP2026,HYPERLIQUID,ETH,WETH,2026-09-25T00:00:00+00:00,1.0,pending,pending: full-lifetime settlement completeness not certified; entry windows: provisional=3
-103,103-BINANCE-CLUSDT-21MAY2026,BINANCE,CLOIL,USD₮0,2026-05-21T00:00:00+00:00,4.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-104,104-HYPERLIQUID-xyzCL-21MAY2026,HYPERLIQUID,CLOIL,USD₮0,2026-05-21T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-105,105-BINANCE-BZUSDT-21MAY2026,BINANCE,BRENTOIL,USD₮0,2026-05-21T00:00:00+00:00,4.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-106,106-HYPERLIQUID-xyzBRENTOIL-21MAY2026,HYPERLIQUID,BRENTOIL,USD₮0,2026-05-21T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-107,107-BINANCE-BTCUSDT-29MAY2026,BINANCE,BTC,WBTC,2026-05-29T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-108,108-HYPERLIQUID-BTC-29MAY2026,HYPERLIQUID,BTC,WBTC,2026-05-29T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-109,109-HYPERLIQUID-BTC-29MAY2026,HYPERLIQUID,BTC,USD₮0,2026-05-29T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-110,110-OKX-BTCUSDT-29MAY2026,OKX,BTC,WBTC,2026-05-29T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-111,111-HYPERLIQUID-BTC-26JUN2026,HYPERLIQUID,BTC,WBTC,2026-06-26T00:00:00+00:00,1.0,pending,pending: full-lifetime settlement completeness not certified; entry windows: provisional=3
-112,112-BINANCE-ETHUSDT-29MAY2026,BINANCE,ETH,WETH,2026-05-29T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-113,113-HYPERLIQUID-ETH-29MAY2026,HYPERLIQUID,ETH,WETH,2026-05-29T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-114,114-OKX-ETHUSDT-29MAY2026,OKX,ETH,WETH,2026-05-29T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-115,115-HYPERLIQUID-HYPE-29MAY2026,HYPERLIQUID,HYPE,USD₮0,2026-05-29T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-116,116-BYBIT-HYPEUSDT-29MAY2026,BYBIT,HYPE,USD₮0,2026-05-29T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-117,117-HYPERLIQUID-SOL-29MAY2026,HYPERLIQUID,SOL,USD₮0,2026-05-29T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-118,118-LIGHTER-SOL-29MAY2026,LIGHTER,SOL,USD₮0,2026-05-29T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-119,119-HYPERLIQUID-XRP-29MAY2026,HYPERLIQUID,XRP,USD₮0,2026-05-29T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-120,120-BINANCE-XRPUSDT-29MAY2026,BINANCE,XRP,USD₮0,2026-05-29T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-121,121-HYPERLIQUID-xyzGOLD-29MAY2026,HYPERLIQUID,XAU,USD₮0,2026-05-29T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-122,122-BINANCE-XAUUSDT-29MAY2026,BINANCE,XAU,USD₮0,2026-05-29T00:00:00+00:00,4.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-123,123-HYPERLIQUID-xyzSILVER-29MAY2026,HYPERLIQUID,XAG,USD₮0,2026-05-29T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-124,124-BINANCE-XAGUSDT-29MAY2026,BINANCE,XAG,USD₮0,2026-05-29T00:00:00+00:00,4.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-125,125-HYPERLIQUID-xyzXYZ100-29MAY2026,HYPERLIQUID,XYZ100,USD₮0,2026-05-29T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-126,126-HYPERLIQUID-xyzSP500-29MAY2026,HYPERLIQUID,S&P500,USD₮0,2026-05-29T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-127,127-LIGHTER-ETH-29MAY2026,LIGHTER,ETH,WETH,2026-05-29T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=2, provisional=1"
+2,2-BINANCE-BTCUSDT-26SEP2025,BINANCE,BTC,WBTC,2025-09-26T00:00:00+00:00,8.0,true,
+3,3-BINANCE-ETHUSDT-26SEP2025,BINANCE,ETH,WETH,2025-09-26T00:00:00+00:00,8.0,true,
+4,4-BINANCE-BTCUSDT-26DEC2025,BINANCE,BTC,WBTC,2025-12-26T00:00:00+00:00,8.0,true,
+5,5-BINANCE-ETHUSDT-26DEC2025,BINANCE,ETH,WETH,2025-12-26T00:00:00+00:00,8.0,true,
+6,6-HYPERLIQUID-BTC-31OCT2025,HYPERLIQUID,BTC,WBTC,2025-10-31T00:00:00+00:00,1.0,true,
+7,7-HYPERLIQUID-ETH-31OCT2025,HYPERLIQUID,ETH,WETH,2025-10-31T00:00:00+00:00,1.0,true,
+8,8-BINANCE-BTCUSDT-31OCT2025,BINANCE,BTC,WBTC,2025-10-31T00:00:00+00:00,8.0,true,
+9,9-BINANCE-ETHUSDT-31OCT2025,BINANCE,ETH,WETH,2025-10-31T00:00:00+00:00,8.0,true,
+10,10-HYPERLIQUID-BTC-31OCT2025,HYPERLIQUID,BTC,USD₮0,2025-10-31T00:00:00+00:00,1.0,true,
+11,11-HYPERLIQUID-ETH-31OCT2025,HYPERLIQUID,ETH,USD₮0,2025-10-31T00:00:00+00:00,1.0,true,
+12,12-BINANCE-BTCUSDT-28NOV2025,BINANCE,BTC,WBTC,2025-11-28T00:00:00+00:00,8.0,true,
+13,13-BINANCE-ETHUSDT-28NOV2025,BINANCE,ETH,WETH,2025-11-28T00:00:00+00:00,8.0,true,
+14,14-HYPERLIQUID-BTC-28NOV2025,HYPERLIQUID,BTC,WBTC,2025-11-28T00:00:00+00:00,1.0,true,
+15,15-HYPERLIQUID-ETH-28NOV2025,HYPERLIQUID,ETH,WETH,2025-11-28T00:00:00+00:00,1.0,true,
+16,16-HYPERLIQUID-BTC-28NOV2025,HYPERLIQUID,BTC,USD₮0,2025-11-28T00:00:00+00:00,1.0,true,
+17,17-HYPERLIQUID-ETH-28NOV2025,HYPERLIQUID,ETH,USD₮0,2025-11-28T00:00:00+00:00,1.0,true,
+18,18-HYPERLIQUID-HYPE-26DEC2025,HYPERLIQUID,HYPE,USD₮0,2025-12-26T00:00:00+00:00,1.0,true,
+19,19-HYPERLIQUID-BTC-26DEC2025,HYPERLIQUID,BTC,WBTC,2025-12-26T00:00:00+00:00,1.0,true,
+20,20-HYPERLIQUID-ETH-26DEC2025,HYPERLIQUID,ETH,WETH,2025-12-26T00:00:00+00:00,1.0,true,
+21,21-HYPERLIQUID-BTC-26DEC2025,HYPERLIQUID,BTC,USD₮0,2025-12-26T00:00:00+00:00,1.0,true,
+22,22-HYPERLIQUID-ETH-26DEC2025,HYPERLIQUID,ETH,USD₮0,2025-12-26T00:00:00+00:00,1.0,true,
+23,23-BINANCE-BTCUSDT-27MAR2026,BINANCE,BTC,WBTC,2026-03-27T00:00:00+00:00,8.0,true,
+24,24-BINANCE-ETHUSDT-27MAR2026,BINANCE,ETH,WETH,2026-03-27T00:00:00+00:00,8.0,true,
+25,25-BINANCE-HYPEUSDT-26DEC2025,BINANCE,HYPE,USD₮0,2025-12-26T00:00:00+00:00,4.0,true,
+26,26-OKX-BTCUSDT-30JAN2026,OKX,BTC,WBTC,2026-01-30T00:00:00+00:00,8.0,true,
+27,27-OKX-ETHUSDT-30JAN2026,OKX,ETH,WETH,2026-01-30T00:00:00+00:00,8.0,true,
+28,28-BINANCE-BTCUSDT-30JAN2026,BINANCE,BTC,WBTC,2026-01-30T00:00:00+00:00,8.0,true,
+29,29-BINANCE-ETHUSDT-30JAN2026,BINANCE,ETH,WETH,2026-01-30T00:00:00+00:00,8.0,true,
+30,30-HYPERLIQUID-BTC-30JAN2026,HYPERLIQUID,BTC,WBTC,2026-01-30T00:00:00+00:00,1.0,true,
+31,31-HYPERLIQUID-ETH-30JAN2026,HYPERLIQUID,ETH,WETH,2026-01-30T00:00:00+00:00,1.0,true,
+32,32-HYPERLIQUID-BTC-30JAN2026,HYPERLIQUID,BTC,USD₮0,2026-01-30T00:00:00+00:00,1.0,true,
+33,33-HYPERLIQUID-ETH-30JAN2026,HYPERLIQUID,ETH,USD₮0,2026-01-30T00:00:00+00:00,1.0,true,
+34,34-HYPERLIQUID-HYPE-30JAN2026,HYPERLIQUID,HYPE,USD₮0,2026-01-30T00:00:00+00:00,1.0,true,
+35,35-BINANCE-HYPEUSDT-30JAN2026,BINANCE,HYPE,USD₮0,2026-01-30T00:00:00+00:00,4.0,true,
+36,36-OKX-HYPEUSDT-30JAN2026,OKX,HYPE,USD₮0,2026-01-30T00:00:00+00:00,4.0,true,
+37,37-BINANCE-BNBUSDT-27FEB2026,BINANCE,BNB,BNB,2026-02-27T00:00:00+00:00,8.0,true,
+38,38-HYPERLIQUID-BNB-27FEB2026,HYPERLIQUID,BNB,BNB,2026-02-27T00:00:00+00:00,1.0,true,
+39,39-HYPERLIQUID-xyzNVDA-27FEB2026,HYPERLIQUID,NVDA,USD₮0,2026-02-27T00:00:00+00:00,1.0,true,
+40,40-OKX-ETHUSDT-27MAR2026,OKX,ETH,WETH,2026-03-27T00:00:00+00:00,8.0,true,
+41,41-HYPERLIQUID-ETH-27MAR2026,HYPERLIQUID,ETH,WETH,2026-03-27T00:00:00+00:00,1.0,true,
+42,42-BINANCE-XRPUSDT-27FEB2026,BINANCE,XRP,USD₮0,2026-02-27T00:00:00+00:00,8.0,true,
+43,43-HYPERLIQUID-XRP-27FEB2026,HYPERLIQUID,XRP,USD₮0,2026-02-27T00:00:00+00:00,1.0,true,
+44,44-BINANCE-ETHUSDT-27FEB2026,BINANCE,ETH,WETH,2026-02-27T00:00:00+00:00,8.0,true,
+45,45-HYPERLIQUID-ETH-27FEB2026,HYPERLIQUID,ETH,WETH,2026-02-27T00:00:00+00:00,1.0,true,
+46,46-OKX-ETHUSDT-27FEB2026,OKX,ETH,WETH,2026-02-27T00:00:00+00:00,8.0,true,
+47,47-HYPERLIQUID-ETH-27FEB2026,HYPERLIQUID,ETH,USD₮0,2026-02-27T00:00:00+00:00,1.0,true,
+48,48-BINANCE-BTCUSDT-27FEB2026,BINANCE,BTC,WBTC,2026-02-27T00:00:00+00:00,8.0,true,
+49,49-HYPERLIQUID-BTC-27FEB2026,HYPERLIQUID,BTC,WBTC,2026-02-27T00:00:00+00:00,1.0,true,
+50,50-HYPERLIQUID-BTC-27FEB2026,HYPERLIQUID,BTC,USD₮0,2026-02-27T00:00:00+00:00,1.0,true,
+51,51-HYPERLIQUID-HYPE-27FEB2026,HYPERLIQUID,HYPE,HYPE,2026-02-27T00:00:00+00:00,1.0,true,
+52,52-OKX-HYPEUSDT-27FEB2026,OKX,HYPE,HYPE,2026-02-27T00:00:00+00:00,4.0,true,
+53,53-GATE-BTCUSDT-27FEB2026,GATE,BTC,WBTC,2026-02-27T00:00:00+00:00,8.0,true,
+54,54-GATE-ETHUSDT-27FEB2026,GATE,ETH,WETH,2026-02-27T00:00:00+00:00,8.0,true,
+55,55-BINANCE-XAUUSDT-27FEB2026,BINANCE,XAU,USD₮0,2026-02-27T00:00:00+00:00,4.0,true,
+56,56-OKX-XAUUSDT-27FEB2026,OKX,XAU,USD₮0,2026-02-27T00:00:00+00:00,8.0,true,
+57,57-BINANCE-XAGUSDT-27FEB2026,BINANCE,XAG,USD₮0,2026-02-27T00:00:00+00:00,4.0,true,
+58,58-HYPERLIQUID-SOL-27MAR2026,HYPERLIQUID,SOL,USD₮0,2026-03-27T00:00:00+00:00,1.0,true,
+59,59-LIGHTER-SOL-27MAR2026,LIGHTER,SOL,USD₮0,2026-03-27T00:00:00+00:00,1.0,true,
+60,60-HYPERLIQUID-BTC-27MAR2026,HYPERLIQUID,BTC,USD₮0,2026-03-27T00:00:00+00:00,1.0,true,
+61,61-HYPERLIQUID-BTC-27MAR2026,HYPERLIQUID,BTC,WBTC,2026-03-27T00:00:00+00:00,1.0,true,
+62,62-GATE-BTCUSDT-27MAR2026,GATE,BTC,WBTC,2026-03-27T00:00:00+00:00,8.0,true,
+63,63-GATE-ETHUSDT-27MAR2026,GATE,ETH,WETH,2026-03-27T00:00:00+00:00,8.0,true,
+64,64-HYPERLIQUID-xyzGOLD-27MAR2026,HYPERLIQUID,XAU,USD₮0,2026-03-27T00:00:00+00:00,1.0,true,
+65,65-BINANCE-XAUUSDT-27MAR2026,BINANCE,XAU,USD₮0,2026-03-27T00:00:00+00:00,4.0,true,
+66,66-BINANCE-XAGUSDT-27MAR2026,BINANCE,XAG,USD₮0,2026-03-27T00:00:00+00:00,4.0,true,
+67,67-HYPERLIQUID-HYPE-27MAR2026,HYPERLIQUID,HYPE,USD₮0,2026-03-27T00:00:00+00:00,1.0,true,
+68,68-BYBIT-HYPEUSDT-27MAR2026,BYBIT,HYPE,USD₮0,2026-03-27T00:00:00+00:00,8.0,true,
+69,69-BINANCE-BNBUSDT-27MAR2026,BINANCE,BNB,USD₮0,2026-03-27T00:00:00+00:00,8.0,true,
+70,70-LIGHTER-BNB-27MAR2026,LIGHTER,BNB,USD₮0,2026-03-27T00:00:00+00:00,1.0,true,
+71,71-BINANCE-XRPUSDT-27MAR2026,BINANCE,XRP,USD₮0,2026-03-27T00:00:00+00:00,8.0,true,
+72,72-HYPERLIQUID-XRP-27MAR2026,HYPERLIQUID,XRP,USD₮0,2026-03-27T00:00:00+00:00,1.0,true,
+73,73-HYPERLIQUID-xyzCL-27MAR2026,HYPERLIQUID,CLOIL,USD₮0,2026-03-27T00:00:00+00:00,1.0,true,
+74,74-HYPERLIQUID-ETH-26JUN2026,HYPERLIQUID,ETH,WETH,2026-06-26T00:00:00+00:00,1.0,true,
+75,75-OKX-ETHUSDT-26JUN2026,OKX,ETH,WETH,2026-06-26T00:00:00+00:00,8.0,true,
+76,76-BINANCE-ETHUSDT-26JUN2026,BINANCE,ETH,WETH,2026-06-26T00:00:00+00:00,8.0,true,
+77,77-HYPERLIQUID-xyzSILVER-27MAR2026,HYPERLIQUID,XAG,USD₮0,2026-03-27T00:00:00+00:00,1.0,true,
+78,78-BINANCE-BTCUSDT-26JUN2026,BINANCE,BTC,WBTC,2026-06-26T00:00:00+00:00,8.0,true,
+79,79-HYPERLIQUID-xyzBRENTOIL-27MAR2026,HYPERLIQUID,BRENTOIL,USD₮0,2026-03-27T00:00:00+00:00,1.0,true,
+80,80-HYPERLIQUID-SOL-24APR2026,HYPERLIQUID,SOL,USD₮0,2026-04-24T00:00:00+00:00,1.0,true,
+81,81-LIGHTER-SOL-24APR2026,LIGHTER,SOL,USD₮0,2026-04-24T00:00:00+00:00,1.0,true,
+82,82-BINANCE-XRPUSDT-24APR2026,BINANCE,XRP,USD₮0,2026-04-24T00:00:00+00:00,8.0,true,
+83,83-HYPERLIQUID-XRP-24APR2026,HYPERLIQUID,XRP,USD₮0,2026-04-24T00:00:00+00:00,1.0,true,
+84,84-HYPERLIQUID-xyzCL-24APR2026,HYPERLIQUID,CLOIL,USD₮0,2026-04-24T00:00:00+00:00,1.0,true,
+85,85-HYPERLIQUID-xyzBRENTOIL-24APR2026,HYPERLIQUID,BRENTOIL,USD₮0,2026-04-24T00:00:00+00:00,1.0,true,
+86,86-BINANCE-ETHUSDT-24APR2026,BINANCE,ETH,WETH,2026-04-24T00:00:00+00:00,8.0,true,
+87,87-HYPERLIQUID-ETH-24APR2026,HYPERLIQUID,ETH,WETH,2026-04-24T00:00:00+00:00,1.0,true,
+88,88-OKX-ETHUSDT-24APR2026,OKX,ETH,WETH,2026-04-24T00:00:00+00:00,8.0,true,
+89,89-BINANCE-BTCUSDT-24APR2026,BINANCE,BTC,WBTC,2026-04-24T00:00:00+00:00,8.0,true,
+90,90-HYPERLIQUID-BTC-24APR2026,HYPERLIQUID,BTC,WBTC,2026-04-24T00:00:00+00:00,1.0,true,
+91,91-HYPERLIQUID-BTC-24APR2026,HYPERLIQUID,BTC,USD₮0,2026-04-24T00:00:00+00:00,1.0,true,
+92,92-OKX-BTCUSDT-24APR2026,OKX,BTC,WBTC,2026-04-24T00:00:00+00:00,8.0,true,
+93,93-BINANCE-XAUUSDT-24APR2026,BINANCE,XAU,USD₮0,2026-04-24T00:00:00+00:00,4.0,true,
+94,94-HYPERLIQUID-xyzGOLD-24APR2026,HYPERLIQUID,XAU,USD₮0,2026-04-24T00:00:00+00:00,1.0,true,
+95,95-BINANCE-XAGUSDT-24APR2026,BINANCE,XAG,USD₮0,2026-04-24T00:00:00+00:00,4.0,true,
+96,96-HYPERLIQUID-xyzSILVER-24APR2026,HYPERLIQUID,XAG,USD₮0,2026-04-24T00:00:00+00:00,1.0,true,
+97,97-HYPERLIQUID-HYPE-24APR2026,HYPERLIQUID,HYPE,USD₮0,2026-04-24T00:00:00+00:00,1.0,true,
+98,98-BYBIT-HYPEUSDT-24APR2026,BYBIT,HYPE,USD₮0,2026-04-24T00:00:00+00:00,8.0,true,
+99,99-HYPERLIQUID-xyzSP500-24APR2026,HYPERLIQUID,S&P500,USD₮0,2026-04-24T00:00:00+00:00,1.0,true,
+100,100-HYPERLIQUID-xyzXYZ100-24APR2026,HYPERLIQUID,XYZ100,USD₮0,2026-04-24T00:00:00+00:00,1.0,true,
+101,101-BINANCE-ETHUSDT-25SEP2026,BINANCE,ETH,WETH,2026-09-25T00:00:00+00:00,8.0,true,
+102,102-HYPERLIQUID-ETH-25SEP2026,HYPERLIQUID,ETH,WETH,2026-09-25T00:00:00+00:00,1.0,true,
+103,103-BINANCE-CLUSDT-21MAY2026,BINANCE,CLOIL,USD₮0,2026-05-21T00:00:00+00:00,4.0,true,
+104,104-HYPERLIQUID-xyzCL-21MAY2026,HYPERLIQUID,CLOIL,USD₮0,2026-05-21T00:00:00+00:00,1.0,true,
+105,105-BINANCE-BZUSDT-21MAY2026,BINANCE,BRENTOIL,USD₮0,2026-05-21T00:00:00+00:00,4.0,true,
+106,106-HYPERLIQUID-xyzBRENTOIL-21MAY2026,HYPERLIQUID,BRENTOIL,USD₮0,2026-05-21T00:00:00+00:00,1.0,true,
+107,107-BINANCE-BTCUSDT-29MAY2026,BINANCE,BTC,WBTC,2026-05-29T00:00:00+00:00,8.0,true,
+108,108-HYPERLIQUID-BTC-29MAY2026,HYPERLIQUID,BTC,WBTC,2026-05-29T00:00:00+00:00,1.0,true,
+109,109-HYPERLIQUID-BTC-29MAY2026,HYPERLIQUID,BTC,USD₮0,2026-05-29T00:00:00+00:00,1.0,true,
+110,110-OKX-BTCUSDT-29MAY2026,OKX,BTC,WBTC,2026-05-29T00:00:00+00:00,8.0,true,
+111,111-HYPERLIQUID-BTC-26JUN2026,HYPERLIQUID,BTC,WBTC,2026-06-26T00:00:00+00:00,1.0,true,
+112,112-BINANCE-ETHUSDT-29MAY2026,BINANCE,ETH,WETH,2026-05-29T00:00:00+00:00,8.0,true,
+113,113-HYPERLIQUID-ETH-29MAY2026,HYPERLIQUID,ETH,WETH,2026-05-29T00:00:00+00:00,1.0,true,
+114,114-OKX-ETHUSDT-29MAY2026,OKX,ETH,WETH,2026-05-29T00:00:00+00:00,8.0,true,
+115,115-HYPERLIQUID-HYPE-29MAY2026,HYPERLIQUID,HYPE,USD₮0,2026-05-29T00:00:00+00:00,1.0,true,
+116,116-BYBIT-HYPEUSDT-29MAY2026,BYBIT,HYPE,USD₮0,2026-05-29T00:00:00+00:00,8.0,true,
+117,117-HYPERLIQUID-SOL-29MAY2026,HYPERLIQUID,SOL,USD₮0,2026-05-29T00:00:00+00:00,1.0,true,
+118,118-LIGHTER-SOL-29MAY2026,LIGHTER,SOL,USD₮0,2026-05-29T00:00:00+00:00,1.0,true,
+119,119-HYPERLIQUID-XRP-29MAY2026,HYPERLIQUID,XRP,USD₮0,2026-05-29T00:00:00+00:00,1.0,true,
+120,120-BINANCE-XRPUSDT-29MAY2026,BINANCE,XRP,USD₮0,2026-05-29T00:00:00+00:00,8.0,true,
+121,121-HYPERLIQUID-xyzGOLD-29MAY2026,HYPERLIQUID,XAU,USD₮0,2026-05-29T00:00:00+00:00,1.0,true,
+122,122-BINANCE-XAUUSDT-29MAY2026,BINANCE,XAU,USD₮0,2026-05-29T00:00:00+00:00,4.0,true,
+123,123-HYPERLIQUID-xyzSILVER-29MAY2026,HYPERLIQUID,XAG,USD₮0,2026-05-29T00:00:00+00:00,1.0,true,
+124,124-BINANCE-XAGUSDT-29MAY2026,BINANCE,XAG,USD₮0,2026-05-29T00:00:00+00:00,4.0,true,
+125,125-HYPERLIQUID-xyzXYZ100-29MAY2026,HYPERLIQUID,XYZ100,USD₮0,2026-05-29T00:00:00+00:00,1.0,true,
+126,126-HYPERLIQUID-xyzSP500-29MAY2026,HYPERLIQUID,S&P500,USD₮0,2026-05-29T00:00:00+00:00,1.0,true,
+127,127-LIGHTER-ETH-29MAY2026,LIGHTER,ETH,WETH,2026-05-29T00:00:00+00:00,1.0,true,
 128,128-HYPERLIQUID-ETH-25DEC2026,HYPERLIQUID,,,,,false,maturity date after 2026-11-30 cutoff
 129,129-BINANCE-ETHUSDT-25DEC2026,BINANCE,,,,,false,maturity date after 2026-11-30 cutoff
-130,130-BINANCE-BTCUSDT-25SEP2026,BINANCE,BTC,WBTC,2026-09-25T00:00:00+00:00,8.0,pending,pending: full-lifetime settlement completeness not certified; entry windows: provisional=3
-131,131-BINANCE-CLUSDT-18JUN2026,BINANCE,CLOIL,USD₮0,2026-06-18T00:00:00+00:00,4.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-132,132-BINANCE-BZUSDT-18JUN2026,BINANCE,BRENTOIL,USD₮0,2026-06-18T00:00:00+00:00,4.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-133,133-HYPERLIQUID-xyzCL-18JUN2026,HYPERLIQUID,CLOIL,USD₮0,2026-06-18T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-134,134-HYPERLIQUID-xyzBRENTOIL-18JUN2026,HYPERLIQUID,BRENTOIL,USD₮0,2026-06-18T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-135,135-HYPERLIQUID-BTC-26JUN2026,HYPERLIQUID,BTC,USD₮0,2026-06-26T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-136,136-OKX-BTCUSDT-26JUN2026,OKX,BTC,WBTC,2026-06-26T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-137,137-HYPERLIQUID-BTC-25SEP2026,HYPERLIQUID,BTC,WBTC,2026-09-25T00:00:00+00:00,1.0,pending,pending: full-lifetime settlement completeness not certified; entry windows: provisional=3
-138,138-HYPERLIQUID-SOL-26JUN2026,HYPERLIQUID,SOL,USD₮0,2026-06-26T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-139,139-LIGHTER-SOL-26JUN2026,LIGHTER,SOL,USD₮0,2026-06-26T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-140,140-HYPERLIQUID-HYPE-26JUN2026,HYPERLIQUID,HYPE,USD₮0,2026-06-26T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-141,141-BYBIT-HYPEUSDT-26JUN2026,BYBIT,HYPE,USD₮0,2026-06-26T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-142,142-BINANCE-XRPUSDT-26JUN2026,BINANCE,XRP,USD₮0,2026-06-26T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-143,143-OKX-XRPUSDT-26JUN2026,OKX,XRP,USD₮0,2026-06-26T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-144,144-BINANCE-XAUUSDT-26JUN2026,BINANCE,XAU,USD₮0,2026-06-26T00:00:00+00:00,4.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-145,145-HYPERLIQUID-xyzGOLD-26JUN2026,HYPERLIQUID,XAU,USD₮0,2026-06-26T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-146,146-BINANCE-XAGUSDT-26JUN2026,BINANCE,XAG,USD₮0,2026-06-26T00:00:00+00:00,4.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-147,147-HYPERLIQUID-xyzSILVER-26JUN2026,HYPERLIQUID,XAG,USD₮0,2026-06-26T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-148,148-HYPERLIQUID-xyzSP500-26JUN2026,HYPERLIQUID,S&P500,USD₮0,2026-06-26T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-149,149-LIGHTER-ETH-26JUN2026,LIGHTER,ETH,WETH,2026-06-26T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=2, provisional=1"
-150,150-KUCOIN-ETHUSDT-26JUN2026,KUCOIN,ETH,WETH,2026-06-26T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=2, provisional=1"
-151,151-KUCOIN-BTCUSDT-26JUN2026,KUCOIN,BTC,WBTC,2026-06-26T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=2, provisional=1"
-152,152-HYPERLIQUID-xyzCL-17JUL2026,HYPERLIQUID,CLOIL,USD₮0,2026-07-17T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-153,153-HYPERLIQUID-xyzBRENTOIL-17JUL2026,HYPERLIQUID,BRENTOIL,USD₮0,2026-07-17T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-154,154-BINANCE-ETHUSDT-31JUL2026,BINANCE,ETH,WETH,2026-07-31T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-155,155-HYPERLIQUID-ETH-31JUL2026,HYPERLIQUID,ETH,WETH,2026-07-31T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, pending=2"
-156,156-BINANCE-BTCUSDT-31JUL2026,BINANCE,BTC,WBTC,2026-07-31T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-157,157-HYPERLIQUID-BTC-31JUL2026,HYPERLIQUID,BTC,WBTC,2026-07-31T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, pending=2"
-158,158-OKX-ETHUSDT-31JUL2026,OKX,ETH,WETH,2026-07-31T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-159,159-KUCOIN-ETHUSDT-31JUL2026,KUCOIN,ETH,WETH,2026-07-31T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-160,160-LIGHTER-ETH-31JUL2026,LIGHTER,ETH,WETH,2026-07-31T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-161,161-HYPERLIQUID-BTC-31JUL2026,HYPERLIQUID,BTC,USD₮0,2026-07-31T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, pending=2"
-162,162-OKX-BTCUSDT-31JUL2026,OKX,BTC,WBTC,2026-07-31T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-163,163-KUCOIN-BTCUSDT-31JUL2026,KUCOIN,BTC,WBTC,2026-07-31T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-164,164-HYPERLIQUID-HYPE-31JUL2026,HYPERLIQUID,HYPE,USD₮0,2026-07-31T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, pending=2"
-165,165-BYBIT-HYPEUSDT-31JUL2026,BYBIT,HYPE,USD₮0,2026-07-31T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-166,166-HYPERLIQUID-SOL-31JUL2026,HYPERLIQUID,SOL,USD₮0,2026-07-31T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, pending=2"
-167,167-LIGHTER-SOL-31JUL2026,LIGHTER,SOL,USD₮0,2026-07-31T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-168,168-BINANCE-ETHUSDT-28AUG2026,BINANCE,ETH,WETH,2026-08-28T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-169,169-HYPERLIQUID-ETH-28AUG2026,HYPERLIQUID,ETH,WETH,2026-08-28T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-170,170-BINANCE-BTCUSDT-28AUG2026,BINANCE,BTC,WBTC,2026-08-28T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-171,171-HYPERLIQUID-BTC-28AUG2026,HYPERLIQUID,BTC,WBTC,2026-08-28T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-172,172-GATE-HYPEUSDT-31JUL2026,GATE,HYPE,USD₮0,2026-07-31T00:00:00+00:00,4.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-173,173-HYPERLIQUID-xyzBRENTOIL-17AUG2026,HYPERLIQUID,BRENTOIL,USD₮0,2026-08-17T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, pending=1, provisional=1"
-174,174-KUCOIN-BTCUSDT-28AUG2026,KUCOIN,BTC,WBTC,2026-08-28T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-175,175-KUCOIN-BTCUSDT-25SEP2026,KUCOIN,BTC,WBTC,2026-09-25T00:00:00+00:00,8.0,pending,pending: full-lifetime settlement completeness not certified; entry windows: provisional=3
-176,176-HYPERLIQUID-xyzSKHX-5AUG2026,HYPERLIQUID,SKHYNIX,USD₮0,2026-08-05T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=2, provisional=1"
-177,177-OKX-BTCUSDT-28AUG2026,OKX,BTC,WBTC,2026-08-28T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-178,178-HYPERLIQUID-BTC-28AUG2026,HYPERLIQUID,BTC,USD₮0,2026-08-28T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-179,179-HYPERLIQUID-HYPE-28AUG2026,HYPERLIQUID,HYPE,USD₮0,2026-08-28T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-180,180-BYBIT-HYPEUSDT-28AUG2026,BYBIT,HYPE,USD₮0,2026-08-28T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-181,181-GATE-HYPEUSDT-28AUG2026,GATE,HYPE,USD₮0,2026-08-28T00:00:00+00:00,4.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-182,182-KUCOIN-ETHUSDT-28AUG2026,KUCOIN,ETH,WETH,2026-08-28T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-183,183-OKX-ETHUSDT-28AUG2026,OKX,ETH,WETH,2026-08-28T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-184,184-LIGHTER-ETH-28AUG2026,LIGHTER,ETH,WETH,2026-08-28T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-185,185-OKX-ETHUSDT-25SEP2026,OKX,ETH,WETH,2026-09-25T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-186,186-GATE-BTCUSDT-25SEP2026,GATE,BTC,WBTC,2026-09-25T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-187,187-LIGHTER-ETH-25SEP2026,LIGHTER,ETH,WETH,2026-09-25T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-188,188-GATE-ETHUSDT-25SEP2026,GATE,ETH,WETH,2026-09-25T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-189,189-HYPERLIQUID-xyzBRENTOIL-18SEP2026,HYPERLIQUID,BRENTOIL,USD₮0,2026-09-18T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-190,190-HYPERLIQUID-HYPE-25SEP2026,HYPERLIQUID,HYPE,USD₮0,2026-09-25T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-191,191-GATE-HYPEUSDT-25SEP2026,GATE,HYPE,USD₮0,2026-09-25T00:00:00+00:00,4.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-192,192-BYBIT-HYPEUSDT-25SEP2026,BYBIT,HYPE,USD₮0,2026-09-25T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-193,193-OKX-BTCUSDT-25SEP2026,OKX,BTC,WBTC,2026-09-25T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-194,194-HYPERLIQUID-BTC-25SEP2026,HYPERLIQUID,BTC,USD₮0,2026-09-25T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-195,195-KUCOIN-ETHUSDT-25SEP2026,KUCOIN,ETH,WETH,2026-09-25T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-196,196-HYPERLIQUID-ETH-30OCT2026,HYPERLIQUID,ETH,WETH,2026-10-30T00:00:00+00:00,1.0,pending,pending: full-lifetime settlement completeness not certified; entry windows: provisional=3
-197,197-BINANCE-ETHUSDT-30OCT2026,BINANCE,ETH,WETH,2026-10-30T00:00:00+00:00,8.0,pending,pending: full-lifetime settlement completeness not certified; entry windows: provisional=3
-198,198-OKX-ETHUSDT-30OCT2026,OKX,ETH,WETH,2026-10-30T00:00:00+00:00,8.0,pending,pending: full-lifetime settlement completeness not certified; entry windows: provisional=3
-199,199-LIGHTER-ETH-30OCT2026,LIGHTER,ETH,WETH,2026-10-30T00:00:00+00:00,1.0,pending,pending: full-lifetime settlement completeness not certified; entry windows: provisional=3
-200,200-GATE-ETHUSDT-30OCT2026,GATE,ETH,WETH,2026-10-30T00:00:00+00:00,8.0,pending,pending: full-lifetime settlement completeness not certified; entry windows: provisional=3
-201,201-HYPERLIQUID-BTC-30OCT2026,HYPERLIQUID,BTC,WBTC,2026-10-30T00:00:00+00:00,1.0,pending,pending: full-lifetime settlement completeness not certified; entry windows: provisional=3
-202,202-BINANCE-BTCUSDT-30OCT2026,BINANCE,BTC,WBTC,2026-10-30T00:00:00+00:00,8.0,pending,pending: full-lifetime settlement completeness not certified; entry windows: provisional=3
-203,203-KUCOIN-BTCUSDT-30OCT2026,KUCOIN,BTC,WBTC,2026-10-30T00:00:00+00:00,8.0,pending,pending: full-lifetime settlement completeness not certified; entry windows: provisional=3
-204,204-OKX-BTCUSDT-30OCT2026,OKX,BTC,WBTC,2026-10-30T00:00:00+00:00,8.0,pending,pending: full-lifetime settlement completeness not certified; entry windows: provisional=3
-205,205-GATE-BTCUSDT-30OCT2026,GATE,BTC,WBTC,2026-10-30T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-206,206-HYPERLIQUID-BTC-30OCT2026,HYPERLIQUID,BTC,USD₮0,2026-10-30T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-207,207-KUCOIN-ETHUSDT-30OCT2026,KUCOIN,ETH,WETH,2026-10-30T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-208,208-HYPERLIQUID-xyzBRENTOIL-19OCT2026,HYPERLIQUID,BRENTOIL,USD₮0,2026-10-19T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-209,209-HYPERLIQUID-ETH-27NOV2026,HYPERLIQUID,ETH,WETH,2026-11-27T00:00:00+00:00,1.0,pending,pending: full-lifetime settlement completeness not certified; entry windows: provisional=3
-210,210-BINANCE-ETHUSDT-27NOV2026,BINANCE,ETH,WETH,2026-11-27T00:00:00+00:00,8.0,pending,pending: full-lifetime settlement completeness not certified; entry windows: provisional=3
-211,211-GATE-ETHUSDT-27NOV2026,GATE,ETH,WETH,2026-11-27T00:00:00+00:00,8.0,pending,pending: full-lifetime settlement completeness not certified; entry windows: provisional=3
-212,212-LIGHTER-ETH-27NOV2026,LIGHTER,ETH,WETH,2026-11-27T00:00:00+00:00,1.0,pending,pending: full-lifetime settlement completeness not certified; entry windows: provisional=3
-213,213-OKX-ETHUSDT-27NOV2026,OKX,ETH,WETH,2026-11-27T00:00:00+00:00,8.0,pending,pending: full-lifetime settlement completeness not certified; entry windows: provisional=3
-214,214-LIGHTER-BTC-30OCT2026,LIGHTER,BTC,WBTC,2026-10-30T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-215,215-LIGHTER-BTC-27NOV2026,LIGHTER,BTC,WBTC,2026-11-27T00:00:00+00:00,1.0,pending,pending: full-lifetime settlement completeness not certified; entry windows: provisional=3
-216,216-HYPERLIQUID-HYPE-30OCT2026,HYPERLIQUID,HYPE,USD₮0,2026-10-30T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-217,217-GATE-HYPEUSDT-30OCT2026,GATE,HYPE,USD₮0,2026-10-30T00:00:00+00:00,4.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-218,218-BYBIT-HYPEUSDT-30OCT2026,BYBIT,HYPE,USD₮0,2026-10-30T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-219,219-HYPERLIQUID-BTC-27NOV2026,HYPERLIQUID,BTC,USD₮0,2026-11-27T00:00:00+00:00,1.0,pending,pending: full-lifetime settlement completeness not certified; entry windows: provisional=3
-220,220-HYPERLIQUID-BTC-27NOV2026,HYPERLIQUID,BTC,WBTC,2026-11-27T00:00:00+00:00,1.0,pending,pending: full-lifetime settlement completeness not certified; entry windows: provisional=3
-221,221-BINANCE-BTCUSDT-27NOV2026,BINANCE,BTC,WBTC,2026-11-27T00:00:00+00:00,8.0,pending,pending: full-lifetime settlement completeness not certified; entry windows: provisional=3
-222,222-GATE-BTCUSDT-27NOV2026,GATE,BTC,WBTC,2026-11-27T00:00:00+00:00,8.0,pending,pending: full-lifetime settlement completeness not certified; entry windows: provisional=3
-223,223-OKX-BTCUSDT-27NOV2026,OKX,BTC,WBTC,2026-11-27T00:00:00+00:00,8.0,pending,pending: full-lifetime settlement completeness not certified; entry windows: provisional=3
-224,224-KUCOIN-BTCUSDT-27NOV2026,KUCOIN,BTC,WBTC,2026-11-27T00:00:00+00:00,8.0,pending,pending: full-lifetime settlement completeness not certified; entry windows: provisional=3
-225,225-KUCOIN-ETHUSDT-27NOV2026,KUCOIN,ETH,WETH,2026-11-27T00:00:00+00:00,8.0,pending,pending: full-lifetime settlement completeness not certified; entry windows: provisional=3
-226,226-HYPERLIQUID-xyzBRENTOIL-18NOV2026,HYPERLIQUID,BRENTOIL,USD₮0,2026-11-18T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
+130,130-BINANCE-BTCUSDT-25SEP2026,BINANCE,BTC,WBTC,2026-09-25T00:00:00+00:00,8.0,true,
+131,131-BINANCE-CLUSDT-18JUN2026,BINANCE,CLOIL,USD₮0,2026-06-18T00:00:00+00:00,4.0,true,
+132,132-BINANCE-BZUSDT-18JUN2026,BINANCE,BRENTOIL,USD₮0,2026-06-18T00:00:00+00:00,4.0,true,
+133,133-HYPERLIQUID-xyzCL-18JUN2026,HYPERLIQUID,CLOIL,USD₮0,2026-06-18T00:00:00+00:00,1.0,true,
+134,134-HYPERLIQUID-xyzBRENTOIL-18JUN2026,HYPERLIQUID,BRENTOIL,USD₮0,2026-06-18T00:00:00+00:00,1.0,true,
+135,135-HYPERLIQUID-BTC-26JUN2026,HYPERLIQUID,BTC,USD₮0,2026-06-26T00:00:00+00:00,1.0,true,
+136,136-OKX-BTCUSDT-26JUN2026,OKX,BTC,WBTC,2026-06-26T00:00:00+00:00,8.0,true,
+137,137-HYPERLIQUID-BTC-25SEP2026,HYPERLIQUID,BTC,WBTC,2026-09-25T00:00:00+00:00,1.0,true,
+138,138-HYPERLIQUID-SOL-26JUN2026,HYPERLIQUID,SOL,USD₮0,2026-06-26T00:00:00+00:00,1.0,true,
+139,139-LIGHTER-SOL-26JUN2026,LIGHTER,SOL,USD₮0,2026-06-26T00:00:00+00:00,1.0,true,
+140,140-HYPERLIQUID-HYPE-26JUN2026,HYPERLIQUID,HYPE,USD₮0,2026-06-26T00:00:00+00:00,1.0,true,
+141,141-BYBIT-HYPEUSDT-26JUN2026,BYBIT,HYPE,USD₮0,2026-06-26T00:00:00+00:00,8.0,true,
+142,142-BINANCE-XRPUSDT-26JUN2026,BINANCE,XRP,USD₮0,2026-06-26T00:00:00+00:00,8.0,true,
+143,143-OKX-XRPUSDT-26JUN2026,OKX,XRP,USD₮0,2026-06-26T00:00:00+00:00,8.0,true,
+144,144-BINANCE-XAUUSDT-26JUN2026,BINANCE,XAU,USD₮0,2026-06-26T00:00:00+00:00,4.0,true,
+145,145-HYPERLIQUID-xyzGOLD-26JUN2026,HYPERLIQUID,XAU,USD₮0,2026-06-26T00:00:00+00:00,1.0,true,
+146,146-BINANCE-XAGUSDT-26JUN2026,BINANCE,XAG,USD₮0,2026-06-26T00:00:00+00:00,4.0,true,
+147,147-HYPERLIQUID-xyzSILVER-26JUN2026,HYPERLIQUID,XAG,USD₮0,2026-06-26T00:00:00+00:00,1.0,true,
+148,148-HYPERLIQUID-xyzSP500-26JUN2026,HYPERLIQUID,S&P500,USD₮0,2026-06-26T00:00:00+00:00,1.0,true,
+149,149-LIGHTER-ETH-26JUN2026,LIGHTER,ETH,WETH,2026-06-26T00:00:00+00:00,1.0,true,
+150,150-KUCOIN-ETHUSDT-26JUN2026,KUCOIN,ETH,WETH,2026-06-26T00:00:00+00:00,8.0,true,
+151,151-KUCOIN-BTCUSDT-26JUN2026,KUCOIN,BTC,WBTC,2026-06-26T00:00:00+00:00,8.0,true,
+152,152-HYPERLIQUID-xyzCL-17JUL2026,HYPERLIQUID,CLOIL,USD₮0,2026-07-17T00:00:00+00:00,1.0,true,
+153,153-HYPERLIQUID-xyzBRENTOIL-17JUL2026,HYPERLIQUID,BRENTOIL,USD₮0,2026-07-17T00:00:00+00:00,1.0,true,
+154,154-BINANCE-ETHUSDT-31JUL2026,BINANCE,ETH,WETH,2026-07-31T00:00:00+00:00,8.0,true,
+155,155-HYPERLIQUID-ETH-31JUL2026,HYPERLIQUID,ETH,WETH,2026-07-31T00:00:00+00:00,1.0,pending,"pending: no passing window; entry windows: excluded=1, pending=2"
+156,156-BINANCE-BTCUSDT-31JUL2026,BINANCE,BTC,WBTC,2026-07-31T00:00:00+00:00,8.0,true,
+157,157-HYPERLIQUID-BTC-31JUL2026,HYPERLIQUID,BTC,WBTC,2026-07-31T00:00:00+00:00,1.0,pending,"pending: no passing window; entry windows: excluded=1, pending=2"
+158,158-OKX-ETHUSDT-31JUL2026,OKX,ETH,WETH,2026-07-31T00:00:00+00:00,8.0,true,
+159,159-KUCOIN-ETHUSDT-31JUL2026,KUCOIN,ETH,WETH,2026-07-31T00:00:00+00:00,8.0,true,
+160,160-LIGHTER-ETH-31JUL2026,LIGHTER,ETH,WETH,2026-07-31T00:00:00+00:00,1.0,true,
+161,161-HYPERLIQUID-BTC-31JUL2026,HYPERLIQUID,BTC,USD₮0,2026-07-31T00:00:00+00:00,1.0,pending,"pending: no passing window; entry windows: excluded=1, pending=2"
+162,162-OKX-BTCUSDT-31JUL2026,OKX,BTC,WBTC,2026-07-31T00:00:00+00:00,8.0,true,
+163,163-KUCOIN-BTCUSDT-31JUL2026,KUCOIN,BTC,WBTC,2026-07-31T00:00:00+00:00,8.0,true,
+164,164-HYPERLIQUID-HYPE-31JUL2026,HYPERLIQUID,HYPE,USD₮0,2026-07-31T00:00:00+00:00,1.0,pending,"pending: no passing window; entry windows: excluded=1, pending=2"
+165,165-BYBIT-HYPEUSDT-31JUL2026,BYBIT,HYPE,USD₮0,2026-07-31T00:00:00+00:00,8.0,true,
+166,166-HYPERLIQUID-SOL-31JUL2026,HYPERLIQUID,SOL,USD₮0,2026-07-31T00:00:00+00:00,1.0,pending,"pending: no passing window; entry windows: excluded=1, pending=2"
+167,167-LIGHTER-SOL-31JUL2026,LIGHTER,SOL,USD₮0,2026-07-31T00:00:00+00:00,1.0,true,
+168,168-BINANCE-ETHUSDT-28AUG2026,BINANCE,ETH,WETH,2026-08-28T00:00:00+00:00,8.0,true,
+169,169-HYPERLIQUID-ETH-28AUG2026,HYPERLIQUID,ETH,WETH,2026-08-28T00:00:00+00:00,1.0,true,
+170,170-BINANCE-BTCUSDT-28AUG2026,BINANCE,BTC,WBTC,2026-08-28T00:00:00+00:00,8.0,true,
+171,171-HYPERLIQUID-BTC-28AUG2026,HYPERLIQUID,BTC,WBTC,2026-08-28T00:00:00+00:00,1.0,true,
+172,172-GATE-HYPEUSDT-31JUL2026,GATE,HYPE,USD₮0,2026-07-31T00:00:00+00:00,4.0,true,
+173,173-HYPERLIQUID-xyzBRENTOIL-17AUG2026,HYPERLIQUID,BRENTOIL,USD₮0,2026-08-17T00:00:00+00:00,1.0,true,
+174,174-KUCOIN-BTCUSDT-28AUG2026,KUCOIN,BTC,WBTC,2026-08-28T00:00:00+00:00,8.0,true,
+175,175-KUCOIN-BTCUSDT-25SEP2026,KUCOIN,BTC,WBTC,2026-09-25T00:00:00+00:00,8.0,true,
+176,176-HYPERLIQUID-xyzSKHX-5AUG2026,HYPERLIQUID,SKHYNIX,USD₮0,2026-08-05T00:00:00+00:00,1.0,true,
+177,177-OKX-BTCUSDT-28AUG2026,OKX,BTC,WBTC,2026-08-28T00:00:00+00:00,8.0,true,
+178,178-HYPERLIQUID-BTC-28AUG2026,HYPERLIQUID,BTC,USD₮0,2026-08-28T00:00:00+00:00,1.0,true,
+179,179-HYPERLIQUID-HYPE-28AUG2026,HYPERLIQUID,HYPE,USD₮0,2026-08-28T00:00:00+00:00,1.0,true,
+180,180-BYBIT-HYPEUSDT-28AUG2026,BYBIT,HYPE,USD₮0,2026-08-28T00:00:00+00:00,8.0,true,
+181,181-GATE-HYPEUSDT-28AUG2026,GATE,HYPE,USD₮0,2026-08-28T00:00:00+00:00,4.0,true,
+182,182-KUCOIN-ETHUSDT-28AUG2026,KUCOIN,ETH,WETH,2026-08-28T00:00:00+00:00,8.0,true,
+183,183-OKX-ETHUSDT-28AUG2026,OKX,ETH,WETH,2026-08-28T00:00:00+00:00,8.0,true,
+184,184-LIGHTER-ETH-28AUG2026,LIGHTER,ETH,WETH,2026-08-28T00:00:00+00:00,1.0,true,
+185,185-OKX-ETHUSDT-25SEP2026,OKX,ETH,WETH,2026-09-25T00:00:00+00:00,8.0,true,
+186,186-GATE-BTCUSDT-25SEP2026,GATE,BTC,WBTC,2026-09-25T00:00:00+00:00,8.0,true,
+187,187-LIGHTER-ETH-25SEP2026,LIGHTER,ETH,WETH,2026-09-25T00:00:00+00:00,1.0,true,
+188,188-GATE-ETHUSDT-25SEP2026,GATE,ETH,WETH,2026-09-25T00:00:00+00:00,8.0,true,
+189,189-HYPERLIQUID-xyzBRENTOIL-18SEP2026,HYPERLIQUID,BRENTOIL,USD₮0,2026-09-18T00:00:00+00:00,1.0,true,
+190,190-HYPERLIQUID-HYPE-25SEP2026,HYPERLIQUID,HYPE,USD₮0,2026-09-25T00:00:00+00:00,1.0,true,
+191,191-GATE-HYPEUSDT-25SEP2026,GATE,HYPE,USD₮0,2026-09-25T00:00:00+00:00,4.0,true,
+192,192-BYBIT-HYPEUSDT-25SEP2026,BYBIT,HYPE,USD₮0,2026-09-25T00:00:00+00:00,8.0,true,
+193,193-OKX-BTCUSDT-25SEP2026,OKX,BTC,WBTC,2026-09-25T00:00:00+00:00,8.0,true,
+194,194-HYPERLIQUID-BTC-25SEP2026,HYPERLIQUID,BTC,USD₮0,2026-09-25T00:00:00+00:00,1.0,true,
+195,195-KUCOIN-ETHUSDT-25SEP2026,KUCOIN,ETH,WETH,2026-09-25T00:00:00+00:00,8.0,true,
+196,196-HYPERLIQUID-ETH-30OCT2026,HYPERLIQUID,ETH,WETH,2026-10-30T00:00:00+00:00,1.0,true,
+197,197-BINANCE-ETHUSDT-30OCT2026,BINANCE,ETH,WETH,2026-10-30T00:00:00+00:00,8.0,true,
+198,198-OKX-ETHUSDT-30OCT2026,OKX,ETH,WETH,2026-10-30T00:00:00+00:00,8.0,true,
+199,199-LIGHTER-ETH-30OCT2026,LIGHTER,ETH,WETH,2026-10-30T00:00:00+00:00,1.0,true,
+200,200-GATE-ETHUSDT-30OCT2026,GATE,ETH,WETH,2026-10-30T00:00:00+00:00,8.0,true,
+201,201-HYPERLIQUID-BTC-30OCT2026,HYPERLIQUID,BTC,WBTC,2026-10-30T00:00:00+00:00,1.0,true,
+202,202-BINANCE-BTCUSDT-30OCT2026,BINANCE,BTC,WBTC,2026-10-30T00:00:00+00:00,8.0,true,
+203,203-KUCOIN-BTCUSDT-30OCT2026,KUCOIN,BTC,WBTC,2026-10-30T00:00:00+00:00,8.0,true,
+204,204-OKX-BTCUSDT-30OCT2026,OKX,BTC,WBTC,2026-10-30T00:00:00+00:00,8.0,true,
+205,205-GATE-BTCUSDT-30OCT2026,GATE,BTC,WBTC,2026-10-30T00:00:00+00:00,8.0,true,
+206,206-HYPERLIQUID-BTC-30OCT2026,HYPERLIQUID,BTC,USD₮0,2026-10-30T00:00:00+00:00,1.0,true,
+207,207-KUCOIN-ETHUSDT-30OCT2026,KUCOIN,ETH,WETH,2026-10-30T00:00:00+00:00,8.0,true,
+208,208-HYPERLIQUID-xyzBRENTOIL-19OCT2026,HYPERLIQUID,BRENTOIL,USD₮0,2026-10-19T00:00:00+00:00,1.0,true,
+209,209-HYPERLIQUID-ETH-27NOV2026,HYPERLIQUID,ETH,WETH,2026-11-27T00:00:00+00:00,1.0,true,
+210,210-BINANCE-ETHUSDT-27NOV2026,BINANCE,ETH,WETH,2026-11-27T00:00:00+00:00,8.0,true,
+211,211-GATE-ETHUSDT-27NOV2026,GATE,ETH,WETH,2026-11-27T00:00:00+00:00,8.0,true,
+212,212-LIGHTER-ETH-27NOV2026,LIGHTER,ETH,WETH,2026-11-27T00:00:00+00:00,1.0,true,
+213,213-OKX-ETHUSDT-27NOV2026,OKX,ETH,WETH,2026-11-27T00:00:00+00:00,8.0,true,
+214,214-LIGHTER-BTC-30OCT2026,LIGHTER,BTC,WBTC,2026-10-30T00:00:00+00:00,1.0,true,
+215,215-LIGHTER-BTC-27NOV2026,LIGHTER,BTC,WBTC,2026-11-27T00:00:00+00:00,1.0,true,
+216,216-HYPERLIQUID-HYPE-30OCT2026,HYPERLIQUID,HYPE,USD₮0,2026-10-30T00:00:00+00:00,1.0,true,
+217,217-GATE-HYPEUSDT-30OCT2026,GATE,HYPE,USD₮0,2026-10-30T00:00:00+00:00,4.0,true,
+218,218-BYBIT-HYPEUSDT-30OCT2026,BYBIT,HYPE,USD₮0,2026-10-30T00:00:00+00:00,8.0,true,
+219,219-HYPERLIQUID-BTC-27NOV2026,HYPERLIQUID,BTC,USD₮0,2026-11-27T00:00:00+00:00,1.0,true,
+220,220-HYPERLIQUID-BTC-27NOV2026,HYPERLIQUID,BTC,WBTC,2026-11-27T00:00:00+00:00,1.0,true,
+221,221-BINANCE-BTCUSDT-27NOV2026,BINANCE,BTC,WBTC,2026-11-27T00:00:00+00:00,8.0,true,
+222,222-GATE-BTCUSDT-27NOV2026,GATE,BTC,WBTC,2026-11-27T00:00:00+00:00,8.0,true,
+223,223-OKX-BTCUSDT-27NOV2026,OKX,BTC,WBTC,2026-11-27T00:00:00+00:00,8.0,true,
+224,224-KUCOIN-BTCUSDT-27NOV2026,KUCOIN,BTC,WBTC,2026-11-27T00:00:00+00:00,8.0,true,
+225,225-KUCOIN-ETHUSDT-27NOV2026,KUCOIN,ETH,WETH,2026-11-27T00:00:00+00:00,8.0,true,
+226,226-HYPERLIQUID-xyzBRENTOIL-18NOV2026,HYPERLIQUID,BRENTOIL,USD₮0,2026-11-18T00:00:00+00:00,1.0,true,
 227,227-GATE-BTCUSDT-25DEC2026,GATE,,,,,false,maturity date after 2026-11-30 cutoff
 228,228-GATE-ETHUSDT-25DEC2026,GATE,,,,,false,maturity date after 2026-11-30 cutoff
 229,229-HYPERLIQUID-BTC-25DEC2026,HYPERLIQUID,,,,,false,maturity date after 2026-11-30 cutoff
-230,230-HYPERLIQUID-HYPE-27NOV2026,HYPERLIQUID,HYPE,USD₮0,2026-11-27T00:00:00+00:00,1.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-231,231-BYBIT-HYPEUSDT-27NOV2026,BYBIT,HYPE,USD₮0,2026-11-27T00:00:00+00:00,8.0,pending,"pending: full-lifetime settlement completeness not certified; entry windows: excluded=1, provisional=2"
-232,232-HYPERLIQUID-ETH-GATE-ETHUSDT-27NOV2026,HYPERLIQUID/GATE,ETH,WETH,2026-11-27T00:00:00+00:00,8.0,pending,pending: full-lifetime settlement completeness not certified; entry windows: pending=3
-233,233-HYPERLIQUID-BTC-GATE-BTCUSDT-27NOV2026,HYPERLIQUID/GATE,BTC,WBTC,2026-11-27T00:00:00+00:00,8.0,pending,pending: full-lifetime settlement completeness not certified; entry windows: pending=3
+230,230-HYPERLIQUID-HYPE-27NOV2026,HYPERLIQUID,HYPE,USD₮0,2026-11-27T00:00:00+00:00,1.0,true,
+231,231-BYBIT-HYPEUSDT-27NOV2026,BYBIT,HYPE,USD₮0,2026-11-27T00:00:00+00:00,8.0,true,
+232,232-HYPERLIQUID-ETH-GATE-ETHUSDT-27NOV2026,HYPERLIQUID/GATE,ETH,WETH,2026-11-27T00:00:00+00:00,8.0,false,"two-venue market, method not applicable"
+233,233-HYPERLIQUID-BTC-GATE-BTCUSDT-27NOV2026,HYPERLIQUID/GATE,BTC,WBTC,2026-11-27T00:00:00+00:00,8.0,false,"two-venue market, method not applicable"
 234,234-OKX-ETHUSDT-25DEC2026,OKX,,,,,false,maturity date after 2026-11-30 cutoff
 235,235-LIGHTER-ETH-25DEC2026,LIGHTER,,,,,false,maturity date after 2026-11-30 cutoff
 236,236-KUCOIN-ETHUSDT-25DEC2026,KUCOIN,,,,,false,maturity date after 2026-11-30 cutoff

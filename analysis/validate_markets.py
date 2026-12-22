@@ -210,7 +210,7 @@ def build_report(markets, settlements, metadata):
 
 
 def inventory_rows(report, metadata):
-    """Original inventory schema; window passes never certify lifetime inclusion."""
+    """Mark markets with passing holding windows, not certified lifetime histories."""
     grouped = defaultdict(list)
     for row in report:
         grouped[row["market_name"]].append(row)
@@ -218,22 +218,31 @@ def inventory_rows(report, metadata):
         market_id = name.split("-", 1)[0]
         supplied = metadata.get(market_id, {})
         meta = supplied if isinstance(supplied, dict) else {}
-        excluded = all(row["status"] == "excluded" for row in windows)
-        review_reason = (
-            "pending: full-lifetime settlement completeness not certified; entry windows: "
-            + ", ".join(f"{status}={count}" for status, count in sorted(
-                Counter(row["status"] for row in windows).items()))
+        passing = any(row["status"] in ("usable", "provisional") for row in windows)
+        spread = market_id in {"232", "233"} and any(
+            "two-venue or unrecognised market type" in row["reason"] for row in windows
         )
+        excluded = all(row["status"] == "excluded" for row in windows)
+        if passing:
+            flag, reason = "true", ""
+        elif spread:
+            flag, reason = "false", "two-venue market, method not applicable"
+        elif excluded:
+            flag, reason = "false", "; ".join(sorted({r["reason"] for r in windows}))
+        else:
+            flag = "pending"
+            reason = "pending: no passing window; entry windows: " + ", ".join(
+                f"{status}={count}" for status, count in sorted(
+                    Counter(row["status"] for row in windows).items())
+            )
         yield {
             "market_id": market_id, "market_name": name,
             "exchange": "/".join(name.split("-")[1:-1:2]),
             "asset": meta.get("asset", ""), "collateral": meta.get("collateral", ""),
             "maturity_utc": meta.get("maturity_utc", ""),
             "settlement_hours": meta.get("settlement_hours", ""),
-            "included": "false" if excluded else "pending",
-            "exclusion_reason": (
-                "; ".join(sorted({r["reason"] for r in windows})) if excluded else review_reason
-            ),
+            "included": flag,
+            "exclusion_reason": reason,
         }
 
 
