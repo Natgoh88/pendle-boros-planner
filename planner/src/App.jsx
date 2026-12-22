@@ -1,15 +1,15 @@
 import { useState } from "react";
 import Banner from "./components/Banner.jsx";
-import InputsForm from "./components/InputsForm.jsx";
+import MarketStrip from "./components/MarketStrip.jsx";
+import PositionPanel from "./components/PositionPanel.jsx";
+import AnswerCard from "./components/AnswerCard.jsx";
+import StressTest from "./components/StressTest.jsx";
+import FundingOutcomes from "./components/FundingOutcomes.jsx";
 import CumulativePnlChart from "./components/CumulativePnlChart.jsx";
 import ScenarioComparison from "./components/ScenarioComparison.jsx";
-import ResultsPanel from "./components/ResultsPanel.jsx";
 import * as engine from "./engine/boros.js";
-import flatScenario from "./scenarios/flat.json";
-import fundingDriesUpScenario from "./scenarios/funding-dries-up.json";
-import fundingFlipsNegativeScenario from "./scenarios/funding-flips-negative.json";
-import fundingSpikesScenario from "./scenarios/funding-spikes.json";
-import rateShockScenario from "./scenarios/rate-shock.json";
+import { formatPercent } from "./format.js";
+import { MARKET_FIELDS } from "./fields.js";
 import market20261213Scenario from "./scenarios/market-2026-12-13.json";
 
 const REPO = "https://github.com/Natgoh88/pendle-boros-planner/blob/main";
@@ -74,15 +74,6 @@ const WORKED_EXAMPLE_INPUTS = {
   E: 0.00027,
   fL: 0,
 };
-
-const SAVED_SCENARIOS = [
-  { id: "flat", data: flatScenario },
-  { id: "funding-dries-up", data: fundingDriesUpScenario },
-  { id: "funding-flips-negative", data: fundingFlipsNegativeScenario },
-  { id: "funding-spikes", data: fundingSpikesScenario },
-  { id: "rate-shock", data: rateShockScenario },
-  { id: "market-2026-12-13", data: market20261213Scenario },
-];
 
 function toNumericInputs(rawInputs) {
   const parsed = {
@@ -156,6 +147,7 @@ function buildResults(numericInputs) {
       T,
     }),
     netLockedIn: callSafely(engine.netLockedIn, { N, rFix, fT, fS, E, T }),
+    fixedLeg: callSafely(engine.fixedLeg, { N, rFix, T }),
     takerFee: callSafely(engine.takerFee, { N, fT, T }),
     settlementFees: callSafely(engine.settlementFees, { N, fS, T }),
     entranceFee: E,
@@ -207,58 +199,124 @@ function buildResults(numericInputs) {
       rFloor,
     }),
     liquidationFee: callSafely(engine.liquidationFee, { N, fL, TRem }),
+    liquidationStatus: callSafely(engine.liquidationStatus, {
+      side,
+      N,
+      rFix,
+      C,
+      TRem,
+      fMM,
+      tFloor,
+      rFloor,
+    }),
   };
 }
 
-export default function App() {
-  const [inputs, setInputs] = useState(() => ({ ...WORKED_EXAMPLE_INPUTS }));
-  const [presetVersion, setPresetVersion] = useState(0);
-  const [selectedScenarioId, setSelectedScenarioId] = useState("");
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setSelectedScenarioId("");
-    setInputs((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
-
-  const applyPreset = (overrides, scenarioId = "") => {
-    setInputs({
+const MARKETS = [
+  {
+    id: "market-2026-12-13",
+    short: "13 Dec market",
+    pair: "ETHUSDT",
+    venue: "Binance · Boros market 251",
+    maturity: "29 Jan 2027",
+    observed: true,
+    source: "Snapshot, 13 Dec 2026, 14:32 UTC",
+    inputs: { ...WORKED_EXAMPLE_INPUTS, ...market20261213Scenario.inputs },
+  },
+  {
+    id: "worked-example",
+    short: "Spec example",
+    pair: "ETHUSDT",
+    venue: "Binance · illustrative",
+    maturity: null,
+    observed: false,
+    source: "Made-up inputs from docs/spec.md",
+    inputs: {
       ...WORKED_EXAMPLE_INPUTS,
-      ...overrides,
+      TRem: WORKED_EXAMPLE_INPUTS.T,
+      rMark: WORKED_EXAMPLE_INPUTS.rFix,
+    },
+  },
+];
+
+const marketById = (id) => MARKETS.find((m) => m.id === id) ?? MARKETS[0];
+
+// Balance and liquidation level per settlement, for the chart. Engine series from docs/spec.md.
+function buildChart(n) {
+  const { side, N, rFix, rMark, T, h, C, fS, fMM, tFloor, rFloor, rFloat } = n;
+  const paths = [
+    { id: "flat", label: `Funding stays ${formatPercent(rFloat)}`, rate: rFloat },
+    { id: "zero", label: "Funding 0%", rate: 0 },
+    { id: "spike", label: "Funding 30%", rate: 0.3 },
+  ];
+  const balances = paths.map((p) =>
+    callSafely(engine.cumulativeBalance, { side, N, rFix, rFloat: p.rate, C, TRem: T, fS, h }),
+  );
+  const level = callSafely(engine.liquidationLevel, {
+    side,
+    N,
+    rFix,
+    rMark,
+    TRem: T,
+    fMM,
+    tFloor,
+    rFloor,
+    h,
+  });
+  if (!level || balances.some((b) => !b)) return { rows: [], series: [] };
+  const rows = balances[0].map((_, k) => {
+    const row = { label: Number(((k * h) / 24).toFixed(1)) };
+    paths.forEach((p, i) => {
+      row[p.id] = balances[i][k];
     });
-    setSelectedScenarioId(scenarioId);
-    setPresetVersion((v) => v + 1);
+    row.level = k < level.length ? level[k] : null;
+    return row;
+  });
+  const series = [
+    ...paths.map((p) => ({ id: p.id, label: p.label })),
+    {
+      id: "level",
+      label: `Liquidation level (mark ${formatPercent(rMark)})`,
+      color: "#b42318",
+      dashed: true,
+    },
+  ];
+  return { rows, series };
+}
+
+export default function App() {
+  const [marketId, setMarketId] = useState(MARKETS[0].id);
+  const [inputs, setInputs] = useState(() => ({ ...MARKETS[0].inputs }));
+  const [version, setVersion] = useState(0);
+  const [edited, setEdited] = useState(false);
+
+  const setField = (name, value) => {
+    // Only the market assumptions count as editing the market, not your own position or the
+    // stress sliders.
+    if (MARKET_FIELDS.includes(name)) setEdited(true);
+    setInputs((prev) => {
+      const next = { ...prev, [name]: value };
+      // Keep "days left" inside the term when the term changes.
+      if (name === "T" && Number(prev.TRem) > Number(value)) next.TRem = value;
+      return next;
+    });
   };
 
-  const handleLoadWorkedExample = () => {
-    applyPreset({}, "");
-  };
-
-  const handleSelectScenario = (scenarioId) => {
-    if (!scenarioId) {
-      setSelectedScenarioId("");
-      return;
-    }
-    const found = SAVED_SCENARIOS.find((item) => item.id === scenarioId);
-    if (!found) {
-      setSelectedScenarioId("");
-      return;
-    }
-    applyPreset(found.data?.inputs || {}, found.id);
+  const selectMarket = (id) => {
+    setMarketId(id);
+    setInputs({ ...marketById(id).inputs });
+    setEdited(false);
+    setVersion((v) => v + 1);
   };
 
   const inputErrors = engine.validateInputs(inputs);
-  const numericInputs = toNumericInputs(inputs);
-  const engineResults = buildResults(numericInputs);
-
-  const selected = SAVED_SCENARIOS.find((item) => item.id === selectedScenarioId);
-  const dataLabel =
-    selected?.data?.dataKind === "observed"
-      ? "Observed: Boros market 251, 13 Dec 2026, 14:32 UTC"
-      : "Illustrative inputs from the spec";
+  const n = toNumericInputs(inputs);
+  // The headline answer is at entry: full term left and the mark at the fixed rate.
+  const atEntry = { ...n, TRem: n.T, rMark: n.rFix };
+  const entryResults = buildResults(atEntry);
+  const stressResults = buildResults(n);
+  const chart = buildChart(n);
+  const market = marketById(marketId);
 
   return (
     <>
@@ -279,59 +337,69 @@ export default function App() {
       </header>
 
       <main className="page">
-        <div className="page-head">
-          <div>
-            <p className="eyebrow">Funding-rate hedge · Boros by Pendle</p>
-            <h1>What does fixing your funding rate actually lock in?</h1>
-            <p className="lede">
-              Model a short YU hedge: the rate you keep after fees, the margin you need, and the
-              mark-rate move that would close you out before maturity.
-            </p>
-          </div>
-          <dl className="page-meta">
-            <div>
-              <dt>Data</dt>
-              <dd>{dataLabel}</dd>
-            </div>
-            <div>
-              <dt>Snapshot</dt>
-              <dd>13 Dec 2026</dd>
-            </div>
-          </dl>
+        <div className="intro">
+          <h1>Fix your funding rate on Boros. See what you really keep.</h1>
+          <p className="lede">
+            Alex is long 10 ETH and short the perp, earning funding. Shorting YU on Boros swaps that
+            changing income for a fixed rate. Set the position below and see the rate after fees,
+            and how far the market has to move before the hedge is liquidated.
+          </p>
         </div>
 
-        <div className="workspace">
-          <InputsForm
-            key={presetVersion}
+        <MarketStrip
+          markets={MARKETS}
+          marketId={marketId}
+          onSelectMarket={selectMarket}
+          inputs={n}
+          edited={edited}
+        />
+
+        <div className="workspace" key={version}>
+          <PositionPanel
             inputs={inputs}
+            numericInputs={n}
             errors={inputErrors}
-            onChange={handleChange}
-            onLoadWorkedExample={handleLoadWorkedExample}
-            scenarios={SAVED_SCENARIOS}
-            selectedScenarioId={selectedScenarioId}
-            onSelectScenario={handleSelectScenario}
+            initialMargin={entryResults.initialMargin}
+            onField={setField}
+            onReset={() => selectMarket(marketId)}
           />
           <div className="workspace-main">
-            <ResultsPanel engineResult={engineResults} inputs={numericInputs} />
-            <ScenarioComparison inputs={numericInputs} buildResults={buildResults} />
-            <CumulativePnlChart inputs={numericInputs} />
+            <AnswerCard
+              inputs={atEntry}
+              results={entryResults}
+              maturityLabel={edited ? null : market.maturity}
+            />
+            <StressTest
+              inputs={n}
+              results={stressResults}
+              entryLiquidation={entryResults.liquidationRate}
+              onField={setField}
+            />
+            <CumulativePnlChart
+              inputs={n}
+              seriesData={chart.rows}
+              scenarios={chart.series}
+              title="Collateral over the term"
+              subtitle="Your Boros balance after each settlement, against the level where you could be liquidated. The dashed line uses the stress-test mark rate."
+            />
+            <FundingOutcomes inputs={atEntry} />
           </div>
         </div>
 
-        <section className="panel limitations" aria-labelledby="limitations-heading">
-          <div className="panel-head">
-            <h2 id="limitations-heading">Limitations</h2>
-            <p className="panel-sub">
-              What the planner leaves out. The worked example uses made-up 6% and 60-day inputs from
-              the spec; the 13 Dec market preset uses the real rates and settings from the snapshot.
-            </p>
-          </div>
-          <ol className="limit-list">
-            {LIMITATIONS.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ol>
-        </section>
+        <div className="lower">
+          <ScenarioComparison inputs={n} buildResults={buildResults} />
+
+          <section className="panel limitations" aria-labelledby="limitations-heading">
+            <div className="panel-head">
+              <h2 id="limitations-heading">What the planner leaves out</h2>
+            </div>
+            <ol className="limit-list">
+              {LIMITATIONS.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ol>
+          </section>
+        </div>
       </main>
 
       <footer className="site-footer">

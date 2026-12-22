@@ -18,9 +18,9 @@ const AXIS_TICK = {
   fill: "#5b6470",
 };
 
-function formatCollateralTick(value, unit) {
+function formatCollateralTick(value) {
   if (typeof value !== "number" || Number.isNaN(value)) return "";
-  return `${value.toFixed(5)} ${unit}`;
+  return value.toFixed(3);
 }
 
 function formatTooltipValue(value, unit) {
@@ -29,19 +29,22 @@ function formatTooltipValue(value, unit) {
 }
 
 /**
- * Renders cumulative P&L lines across scenarios with an optional liquidation level.
+ * Collateral balance over the term for each funding path, with the liquidation level.
  *
- * @param {object} [inputs] - Form inputs, including collateralUnit (defaults to "ETH").
- * @param {Array<Object<string, any>>} [seriesData] - Per-step rows shaped like { label, [scenarioId]: value }.
- * @param {Array<{ id?: string, key?: string, label?: string }>} [scenarios] - Scenario definitions with id, key, or label.
- * @param {number|null} [liquidationPnl] - Optional P&L threshold in collateral units for the reference line.
+ * @param {object} [inputs] - Inputs, including collateralUnit (defaults to "ETH").
+ * @param {Array<Object<string, any>>} [seriesData] - Rows shaped like { label, [seriesKey]: value }.
+ * @param {Array<{ id: string, label?: string, color?: string, dashed?: boolean }>} [scenarios] - Series to draw.
+ * @param {number|null} [liquidationPnl] - Optional constant level for a reference line.
+ * @param {string} [title] - Panel title.
+ * @param {string} [subtitle] - One line under the title.
  */
-
 export default function CumulativePnlChart({
   inputs = {},
   seriesData = [],
   scenarios = [],
   liquidationPnl = null,
+  title = "Collateral over the term",
+  subtitle = null,
 }) {
   const unit = inputs?.collateralUnit || "ETH";
   const hasSeries =
@@ -53,36 +56,50 @@ export default function CumulativePnlChart({
   return (
     <section className="panel" aria-labelledby="cumulative-pnl-heading">
       <div className="panel-head">
-        <h2 id="cumulative-pnl-heading">Cumulative P&amp;L by scenario</h2>
+        <h2 id="cumulative-pnl-heading">{title}</h2>
+        <span className="panel-sub">{unit}</span>
       </div>
+      {subtitle && <p className="panel-sub">{subtitle}</p>}
 
       {!hasSeries ? (
         <div className="empty-chart" role="status">
-          <p className="empty-title">Chart not connected yet</p>
-          <p>
-            One line per scenario, plus the liquidation level, will show here once the engine series
-            are wired to the chart.
-          </p>
+          <p className="empty-title">No chart for these inputs</p>
+          <p>Check the inputs. The chart needs a whole number of settlements to maturity.</p>
         </div>
       ) : (
         <div className="chart-wrap">
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={seriesData} margin={{ top: 12, right: 16, left: 4, bottom: 8 }}>
+            <LineChart data={seriesData} margin={{ top: 8, right: 12, left: 0, bottom: 4 }}>
               <CartesianGrid stroke="#e7e9e4" vertical={false} />
               <XAxis
                 dataKey="label"
+                type="number"
+                domain={[0, "dataMax"]}
+                allowDecimals={false}
+                tickCount={8}
                 tick={AXIS_TICK}
                 tickLine={false}
                 axisLine={{ stroke: "#d5d8d2" }}
+                label={{
+                  value: "days from entry",
+                  position: "insideBottomRight",
+                  offset: -2,
+                  fontSize: 11,
+                  fill: "#8b939b",
+                }}
               />
               <YAxis
                 tick={AXIS_TICK}
                 tickLine={false}
                 axisLine={false}
-                tickFormatter={(val) => formatCollateralTick(val, unit)}
-                width={76}
+                tickFormatter={formatCollateralTick}
+                width={52}
               />
-              <Tooltip formatter={(val) => formatTooltipValue(val, unit)} />
+              <Tooltip
+                formatter={(val) => formatTooltipValue(val, unit)}
+                labelFormatter={(label) => `Day ${label}`}
+                contentStyle={{ fontSize: 12, borderRadius: 6, borderColor: "#e3e4df" }}
+              />
               <Legend wrapperStyle={{ fontSize: 12 }} iconType="plainline" />
               {typeof liquidationPnl === "number" && !Number.isNaN(liquidationPnl) && (
                 <ReferenceLine
@@ -94,16 +111,19 @@ export default function CumulativePnlChart({
               )}
               {scenarios.map((scenario, idx) => {
                 const key = scenario.id ?? scenario.key ?? `scenario_${idx}`;
-                const stroke = LINE_COLORS[idx % LINE_COLORS.length];
+                const stroke = scenario.color ?? LINE_COLORS[idx % LINE_COLORS.length];
                 return (
                   <Line
                     key={key}
-                    type="stepAfter"
+                    type="linear"
                     dataKey={key}
                     name={scenario.label ?? key}
                     stroke={stroke}
-                    strokeWidth={2}
+                    strokeWidth={scenario.dashed ? 1.5 : 2}
+                    strokeDasharray={scenario.dashed ? "5 4" : undefined}
                     dot={false}
+                    isAnimationActive={false}
+                    connectNulls={false}
                   />
                 );
               })}

@@ -158,69 +158,31 @@ a:hover {
   text-decoration: none;
 }
 
-/* ---------- Page header ---------- */
+/* ---------- Page intro ---------- */
 
 .page {
   max-width: 1240px;
   margin: 0 auto;
-  padding: 32px 24px 48px;
+  padding: 28px 24px 48px;
 }
 
-.page-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 32px;
-  padding-bottom: 24px;
-  margin-bottom: 24px;
-  border-bottom: 1px solid var(--line);
+.intro {
+  margin-bottom: 20px;
 }
 
-.eyebrow {
-  color: var(--accent);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  margin-bottom: 10px;
-}
-
-.page-head h1 {
-  font-size: 30px;
+.intro h1 {
+  font-size: 28px;
   line-height: 1.2;
   font-weight: 600;
   letter-spacing: -0.02em;
-  max-width: 22ch;
+  max-width: 30ch;
 }
 
 .lede {
-  margin-top: 10px;
+  margin-top: 8px;
   color: var(--ink-2);
-  font-size: 16px;
-  max-width: 62ch;
-}
-
-.page-meta {
-  display: flex;
-  gap: 28px;
-  margin: 0;
-  flex: none;
-}
-
-.page-meta dt {
-  color: var(--faint);
-  font-size: 11.5px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.page-meta dd {
-  margin: 2px 0 0;
-  font-size: 13.5px;
-  font-weight: 500;
-  color: var(--ink-2);
-  max-width: 24ch;
+  font-size: 15.5px;
+  max-width: 72ch;
 }
 
 /* ---------- Layout ---------- */
@@ -953,5 +915,579 @@ a:hover {
 
   .kpi-value {
     font-size: 19px;
+  }
+}
+
+/* ---------- Utilities ---------- */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.lower {
+  display: grid;
+  gap: var(--gap);
+  margin-top: var(--gap);
+}
+
+.lower .limitations {
+  margin-top: 0;
+}
+
+/* ---------- Defined terms ---------- */
+
+.term {
+  position: relative;
+  display: inline;
+}
+
+.term-trigger {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: help;
+  text-decoration: underline dotted var(--faint);
+  text-underline-offset: 3px;
+}
+
+.term-tip {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 6px);
+  z-index: 20;
+  width: max-content;
+  max-width: min(260px, calc(100vw - 48px));
+  padding: 8px 10px;
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: #f3f4f1;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.45;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: normal;
+  box-shadow: 0 6px 20px rgba(18, 22, 27, 0.18);
+  display: none;
+  pointer-events: none;
+}
+
+.term.align-right .term-tip {
+  left: auto;
+  right: 0;
+}
+
+.term:hover .term-tip,
+.term-trigger:focus-visible + .term-tip,
+.term.is-open .term-tip {
+  display: block;
+}
+
+/* ---------- Market strip ---------- */
+
+.market {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 16px 32px;
+  padding: 14px 20px;
+  margin-bottom: var(--gap);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.market-name {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.market-pair {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.market-venue {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.market-source {
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.market-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  margin: 0;
+  padding-left: 32px;
+  border-left: 1px solid var(--line);
+}
+
+.market-stats dt {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.market-stats dd {
+  margin: 2px 0 0;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.market-sub {
+  color: var(--faint);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.market-switch {
+  display: inline-flex;
+  padding: 3px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.switch-btn {
+  border: 0;
+  background: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.switch-btn.is-active {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 2px rgba(18, 22, 27, 0.06);
+}
+
+/* ---------- Range sliders and quick picks ---------- */
+
+.range {
+  width: 100%;
+  margin: 4px 0 2px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.pick {
+  padding: 4px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.pick:hover {
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.pick.is-active {
+  background: var(--accent-wash);
+  border-color: #b9d8cc;
+  color: var(--accent-ink);
+}
+
+.collateral {
+  margin-bottom: 16px;
+}
+
+.collateral .field {
+  margin-bottom: 4px;
+}
+
+.collateral .field-hint {
+  margin-top: 8px;
+}
+
+.advanced-note {
+  margin: 0 0 12px;
+  color: var(--faint);
+  font-size: 12px;
+}
+
+/* ---------- Answer ---------- */
+
+.answer-lead {
+  font-size: 19px;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  max-width: 60ch;
+}
+
+.answer-lead strong {
+  font-weight: 600;
+  color: var(--accent-ink);
+}
+
+.answer-risk {
+  margin-top: 8px;
+  font-size: 15px;
+  color: var(--ink-2);
+  max-width: 70ch;
+}
+
+.answer-risk strong {
+  font-weight: 600;
+}
+
+.answer-risk strong.is-risk {
+  color: var(--risk);
+}
+
+.gauge {
+  margin: 22px 0 46px;
+  padding: 0 4px;
+}
+
+.gauge-track {
+  position: relative;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+
+.gauge-safe {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--accent-wash);
+}
+
+.gauge-danger {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  background: repeating-linear-gradient(-45deg, var(--risk-wash) 0 4px, #f3c9c5 4px 7px);
+}
+
+.gauge-marker {
+  position: absolute;
+  top: -5px;
+  width: 2px;
+  height: 18px;
+  transform: translateX(-1px);
+}
+
+.gauge-now {
+  background: var(--ink);
+}
+
+.gauge-liq {
+  background: var(--risk);
+}
+
+.gauge-label {
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.gauge-label b {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.gauge-liq .gauge-label b {
+  color: var(--risk);
+}
+
+.explain {
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+
+.explain summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.explain summary::-webkit-details-marker {
+  display: none;
+}
+
+.explain summary::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid var(--muted);
+  border-bottom: 1.5px solid var(--muted);
+  transform: rotate(-45deg);
+  transition: transform 120ms ease;
+}
+
+.explain[open] summary::before {
+  transform: rotate(45deg);
+}
+
+.explain-body {
+  margin-top: 10px;
+}
+
+.calc {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.calc td {
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-2);
+}
+
+.calc td + td {
+  padding-left: 16px;
+}
+
+.calc td:last-child {
+  text-align: right;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.calc-formula {
+  color: var(--faint) !important;
+  font-size: 12px;
+}
+
+.calc-total td {
+  font-weight: 600;
+  color: var(--ink);
+  border-bottom-color: var(--line-strong);
+}
+
+.explain-note {
+  margin-top: 12px;
+  font-size: 12.5px;
+  color: var(--muted);
+  max-width: 80ch;
+}
+
+/* ---------- Stress test ---------- */
+
+.status {
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.status-ok {
+  background: var(--accent-wash);
+  color: var(--accent-ink);
+}
+
+.status-bad {
+  background: var(--risk-wash);
+  color: var(--risk);
+}
+
+.sliders {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 24px;
+  margin-bottom: 16px;
+}
+
+.slider-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.slider-value {
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.delta {
+  font-size: 12px;
+  color: var(--faint);
+}
+
+.delta.up {
+  color: var(--risk);
+}
+
+.delta.down {
+  color: var(--accent);
+}
+
+.stress-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.stress-grid > div {
+  padding: 12px 14px;
+  min-width: 0;
+}
+
+.stress-grid > div + div {
+  border-left: 1px solid var(--line);
+}
+
+.stress-grid dt {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.stress-grid dd {
+  margin: 4px 0 0;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.stress-ratio {
+  display: block;
+  margin-top: 2px;
+  font-size: 11.5px;
+  font-weight: 400;
+  color: var(--faint);
+}
+
+/* ---------- Funding outcomes ---------- */
+
+.th-sub {
+  display: block;
+  font-weight: 400;
+  color: var(--faint);
+  font-size: 11px;
+}
+
+.row-sub {
+  color: var(--faint);
+  font-weight: 400;
+  font-size: 12px;
+}
+
+.data-table.outcomes {
+  min-width: 520px;
+}
+
+.data-table tr.is-highlight {
+  background: var(--accent-wash);
+}
+
+.data-table tr.is-highlight:hover {
+  background: var(--accent-wash);
+}
+
+/* ---------- Responsive additions ---------- */
+
+@media (max-width: 1080px) {
+  .market {
+    grid-template-columns: 1fr auto;
+  }
+
+  .market-stats {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    padding-left: 0;
+    border-left: 0;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+}
+
+@media (max-width: 900px) {
+  .sliders {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .stress-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stress-grid > div:nth-child(3) {
+    border-left: 0;
+  }
+
+  .stress-grid > div:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+}
+
+@media (max-width: 560px) {
+  .intro h1 {
+    font-size: 23px;
+  }
+
+  .market {
+    grid-template-columns: 1fr;
+    padding: 14px 16px;
+  }
+
+  .market-switch {
+    justify-self: start;
+  }
+
+  .market-stats {
+    grid-row: auto;
+    gap: 10px 24px;
+  }
+
+  .answer-lead {
+    font-size: 17px;
   }
 }

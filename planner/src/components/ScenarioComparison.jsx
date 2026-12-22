@@ -61,11 +61,16 @@ function computeRow(row, baseInputs, buildResults) {
   }
 
   const scenarioInputs = row.scenario?.inputs ?? {};
+  // Each row stands on its own scenario file. Only the collateral unit and the two inputs the
+  // files leave out (daily volatility and the liquidation fee) come from the base inputs, and
+  // neither affects these columns. A file without TRem or rMark is at entry.
   const mergedInputs = {
-    ...baseInputs,
+    collateralUnit: baseInputs.collateralUnit,
+    sigmaD: baseInputs.sigmaD,
+    fL: baseInputs.fL,
     ...scenarioInputs,
-    TRem: scenarioInputs.TRem ?? baseInputs.TRem,
-    rMark: scenarioInputs.rMark ?? baseInputs.rMark,
+    TRem: scenarioInputs.TRem ?? scenarioInputs.T,
+    rMark: scenarioInputs.rMark ?? scenarioInputs.rFix,
   };
 
   const results = typeof buildResults === "function" ? buildResults(mergedInputs) : {};
@@ -102,12 +107,12 @@ export default function ScenarioComparison({ inputs = {}, buildResults }) {
   return (
     <section className="panel" aria-labelledby="scenario-comparison-heading">
       <div className="panel-head">
-        <h2 id="scenario-comparison-heading">Scenario comparison</h2>
+        <h2 id="scenario-comparison-heading">Spec scenarios</h2>
         <span className="tag">Illustrative</span>
       </div>
       <p className="panel-sub">
-        Alex&apos;s hedge under different funding paths. The fixed rate stays put because the hedge
-        cancels the floating leg. The Boros leg is what changes.
+        The saved scenarios from the spec, on the made-up 6% and 60-day example. They are fixed
+        reference cases and don&apos;t change with your inputs.
       </p>
 
       <div className="table-wrap">
@@ -155,9 +160,10 @@ export default function ScenarioComparison({ inputs = {}, buildResults }) {
         </table>
       </div>
       <p className="footnote">
-        Funding rows take the mark rate from the form unless the scenario sets it. Every row uses
-        days left, daily volatility and the liquidation fee from the form. Days to maturity at entry
-        and the floating rate come from the scenario file.
+        Every input comes from the scenario files in planner/src/scenarios. Rows without a mark rate
+        or days left are valued at entry, with 60 days to go, so their liquidation rate is 33.58%.
+        The spec&apos;s 34.1% is the same position a day later, with 59 days left, as in the rate
+        shock row.
       </p>
     </section>
   );
