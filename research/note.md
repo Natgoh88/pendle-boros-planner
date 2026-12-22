@@ -17,97 +17,45 @@ Keep each section concise. Every number needs a ledger id like [S12] or a calc s
 
 ### How PTs work
 
-Explain how Pendle separates yield-bearing assets into SY, PT and YT, allowing principal and future yield to be traded independently. [S5, S6, S7]
+Suppose you buy one PT-wstETH and hold it to maturity. How much wstETH should you expect back? The clue is in the full market name, **PT-wstETH (stETH)**. The asset in brackets is the unit Pendle uses to measure principal. If redemption works as expected, you receive **one stETH worth of wstETH**. The number of wstETH tokens you receive depends on how much stETH each one represents at maturity. [S5, S6, S14]
+
+That distinction matters because wstETH is a wrapped form of Lido's stETH. As staking rewards accrue, each wstETH represents more stETH. Someone holding wstETH directly benefits from that increase. A principal token (PT) buyer gives up those future rewards in exchange for buying the principal at a discount. [S5, S6, S31]
+
+Pendle makes this trade possible by wrapping the yield-bearing asset in a standardised yield token (SY). A holder can split SY into a PT and a yield token (YT). The PT carries the claim on principal. The YT receives the yield generated up to maturity. The two trade separately, so a buyer can purchase PT directly without ever holding YT. [S5, S6]
 
 <!-- Point to the mechanics diagram: research/diagram/mechanics.png -->
 
 ### What is fixed, and in what units
 
-A PT buyer locks in an implied yield through the difference
-between the purchase price and expected redemption value
-at maturity. This return is denominated in the market's
-accounting asset rather than USD. [S5, S9]
+A PT pays no periodic interest. The buyer earns the difference between what they pay today and what they can redeem at maturity. Assuming full redemption, the purchase price determines the gross return in the accounting asset. The time left to maturity determines how that return translates into an annual rate. [S5, S7, S9]
 
 #### Running example: PT-wstETH
 
-The selected market is PT-wstETH on Ethereum, maturing
-on 30 December 2027. Historical market data was recovered
-for 13 December 2026 at 14:00 UTC. [S14, S18]
+On 13 December 2026 at 14:00 UTC, one PT in the Ethereum market maturing on 30 December 2027 cost about **0.97414 stETH**. We recovered the historical quotes on 15 December. A buyer paying that price would gain **0.02586 stETH** if they redeemed in full. Relative to the amount spent, that works out to a **2.65% return** over roughly 381 days. [S14, S18, S19]
 
-| Parameter | Value |
-| --- | ---: |
-| Total market TVL [S18] | $3,459,356.99 |
-| PT price (USD) [S18] | $1,440.58 |
-| stETH price (USD) [S19] | $1,478.83 |
-| PT price (stETH) | 0.97414 |
-| Days to maturity | 381.41667 |
-| Underlying APY [S18] | 2.31% |
-| Reported implied APY [S18] | 2.53% |
-| Independently calculated APY | 2.54% |
-
-#### Independent implied APY calculation
-
-The PT price in its accounting asset is obtained by dividing
-the USD price of PT by the USD price of stETH:
-
-$$
-P_{PT} = \frac{P_{PT,USD}}{P_{stETH,USD}}
-\approx 0.97414
-$$
-
-Assuming redemption at par, the expected holding-period
-return is:
-
-$$
-R = \frac{1-P_{PT}}{P_{PT}}
-\approx 2.65\%
-$$
-
-Using a 365-day year, the annualised implied yield is:
-
-$$
-APY = \left(\frac{1}{P_{PT}}\right)^{365/T}-1
-$$
-
-$$
-APY \approx
-\left(\frac{1}{0.97414}\right)^{365/381.41667}-1
-\approx 2.54\%
-$$
-
-where T is the remaining number of days until maturity.
-[S5, S9]
-
-#### Explaining the APY discrepancy
-
-The independently calculated implied APY of 2.54% exceeds
-Pendle's reported implied APY of 2.53% by 1.04 basis points,
-calculated using unrounded inputs.
-
-The discrepancy may arise from differences in pricing
-methodology, since the independent calculation uses the
-ratio of USD asset prices rather than Pendle's directly
-implied market exchange rate. The observations were also
-recorded 19 seconds apart. [S9, S18, S19]
-
-The close agreement supports the discounted-principal
-interpretation of PT pricing. However, the calculated APY
-remains conditional on successful redemption at par and
-excludes transaction fees, slippage and potential principal
-impairment. [S5, S8, S10]
-
-Historical observations were recovered on 15 December 2026.
-All calculations use unrounded inputs; displayed figures
-are rounded according to the project's numerical conventions.
+Annualising that return gives an **annual percentage yield (APY) of 2.54%**, close to the **2.53%** Pendle reported. We used a separate stETH price from DefiLlama. The [APY appendix](pt-apy.md) shows the calculation, why the estimates can differ and how to check Pendle's figure using the saved market data. [S6, S9, S18, S19]
 
 ### Assumptions behind the fixed outcome
 
-Identify the conditions necessary for the implied yield to materialise, including holding until maturity, successful redemption without principal impairment and continued protocol functionality. [S5, S8, S10]
+The example assumes the buyer can trade at the quoted price, hold through maturity and redeem in full. A large order can move the price against the buyer. Paying more for the same claim leaves a smaller discount. Swap fees and gas further reduce the gain. [S5, S9, S10]
 
+Full redemption also depends on the backing of the PT. Pendle tracks the highest recorded exchange rate for the yield-bearing asset, called the watermark. If each wstETH represents less stETH at maturity than it did at that high point, the PT can redeem for less than one stETH worth. [S8]
+
+Some impairment would still leave the buyer ahead. The break-even point in our example is 0.97414 stETH per PT before costs. Below that, even a buyer who waited until maturity would lose stETH. [S8, S18, S19]
 
 ### Risks that remain
 
-Examine the remaining exposure to negative yield, underlying asset depreciation, smart contract vulnerabilities, interest rate movements, liquidity constraints and execution costs. [S8, S10, S11, S12, S13]
+**Depeg.** Even with full redemption, stETH could trade at a discount to ETH. A buyer measuring returns in dollars also faces changes in the price of ETH. In our example, the buyer paid USD 1,440.58. If the redemption proceeds sell for less than that, the buyer loses dollars despite earning more stETH. [S18, S19, S31]
+
+**Smart contracts.** A bug in Pendle could prevent the buyer from redeeming. A failure in Lido's contracts could damage the backing of the asset itself. The buyer depends on both systems throughout the trade. [S10, S31]
+
+**Selling early.** A buyer who needs cash before maturity sells at the prevailing market price. If new buyers demand a higher yield for the same remaining term, they will pay less for the same claim. Thin liquidity can make a large sale especially costly. [S7, S11, S12]
+
+**Yield and points.** The underlying APY of 2.31% in our snapshot reflects past performance. Staking rewards could rise enough for holding wstETH directly to beat the PT. Where a programme awards points to YT holders, the PT buyer also gives up those points. [S5, S6, S13, S18]
+
+**Rollover.** The original discount covers only the period until maturity. To keep earning a fixed return, the buyer needs to buy another PT with a later maturity. The rate available then could be lower. [S5, S32]
+
+**Looped PT collateral.** Where a lender accepts PT as collateral, a buyer can pledge it, borrow, buy more PT and repeat. Rising borrowing costs can consume the discount. If the lender's price oracle marks down the collateral enough, the lender can liquidate the position before maturity. Someone who pays entirely with their own funds avoids this liquidation risk. [S10, S11]
 
 ## Part B: What fixing a funding rate on Boros means (Renee)
 
