@@ -16,6 +16,154 @@ const HIDDEN_FIELDS = [
   "fL",
 ];
 
+// One entry per numeric input. Units: "%" fields are typed as percentages and stored as decimals.
+const FIELDS = [
+  {
+    name: "N",
+    label: "Notional",
+    symbol: "N",
+    unit: "YU",
+    step: "1",
+    group: "position",
+    hint: "Size of the position in Yield Units. 1 YU is the funding on 1 unit of collateral.",
+  },
+  {
+    name: "rFix",
+    label: "Entry implied APR",
+    symbol: "rFix",
+    unit: "%",
+    step: "0.5",
+    group: "position",
+    hint: "The fixed rate locked in when the position opens. Type 6 for 6.00%.",
+  },
+  {
+    name: "C",
+    label: "Collateral balance",
+    symbol: "C",
+    unit: "collateral",
+    step: "0.1",
+    group: "position",
+    hint: "Collateral backing the position. It absorbs mark-to-market swings.",
+  },
+  {
+    name: "T",
+    label: "Days to maturity at entry",
+    symbol: "T",
+    unit: "days",
+    step: "1",
+    group: "position",
+    hint: "Days from opening the position to maturity.",
+  },
+  {
+    name: "rMark",
+    label: "Mark rate now",
+    symbol: "rMark",
+    unit: "%",
+    step: "0.5",
+    group: "market",
+    hint: "Recent average of traded rates. Boros uses it for unrealised P&L and margin.",
+  },
+  {
+    name: "TRem",
+    label: "Days to maturity now",
+    symbol: "TRem",
+    unit: "days",
+    step: "1",
+    group: "market",
+    hint: "Days left at the moment you are checking, for example after a rate shock.",
+  },
+  {
+    name: "h",
+    label: "Settlement interval",
+    symbol: "h",
+    unit: "hours",
+    step: "1",
+    group: "market",
+    hint: "How often fixed and floating payments settle. 8 hours for Binance.",
+  },
+  {
+    name: "fIM",
+    label: "Initial margin factor",
+    symbol: "fIM",
+    unit: "×",
+    step: "0.1",
+    group: "market",
+    hint: "Multiplier that sets the margin needed to open.",
+  },
+  {
+    name: "fMM",
+    label: "Maintenance margin factor",
+    symbol: "fMM",
+    unit: "×",
+    step: "0.01",
+    group: "market",
+    hint: "Multiplier for the margin you must keep. Below it, you can be liquidated.",
+  },
+  {
+    name: "rFloor",
+    label: "Rate floor",
+    symbol: "rFloor",
+    unit: "%",
+    step: "1",
+    group: "market",
+    hint: "Margin uses at least this rate, even when the mark rate is lower.",
+  },
+  {
+    name: "tFloor",
+    label: "Time floor",
+    symbol: "tFloor",
+    unit: "days",
+    step: "1",
+    group: "market",
+    hint: "Margin uses at least this many days, even close to maturity.",
+  },
+  {
+    name: "sigmaD",
+    label: "Daily volatility",
+    symbol: "σd",
+    unit: "%/day",
+    step: "0.1",
+    group: "market",
+    hint: "7-day average of the daily implied APR range. Sets the typical daily swing.",
+  },
+  {
+    name: "fT",
+    label: "Taker fee",
+    symbol: "fT",
+    unit: "%/yr",
+    step: "0.01",
+    group: "market",
+    hint: "Charged on opening, scaled by time to maturity.",
+  },
+  {
+    name: "fS",
+    label: "Settlement fee",
+    symbol: "fS",
+    unit: "%/yr",
+    step: "0.05",
+    group: "market",
+    hint: "Charged on every settlement, on both sides.",
+  },
+  {
+    name: "E",
+    label: "Entrance fee",
+    symbol: "E",
+    unit: "collateral",
+    step: "0.00001",
+    group: "market",
+    hint: "One-off fee the first time you trade a market.",
+  },
+  {
+    name: "fL",
+    label: "Liquidation fee",
+    symbol: "fL",
+    unit: "dec/yr",
+    step: "0.01",
+    group: "market",
+    hint: "Boros does not publish this rate, so it is left at 0 and shown as not included.",
+  },
+];
+
 function toPercentString(val) {
   if (val === "" || val === null || val === undefined) return "";
   const num = Number(val);
@@ -118,32 +266,82 @@ export default function InputsForm({
     ? `${Number((scenarioData.inputs.rFloat * 100).toFixed(2))}%`
     : null;
   const hiddenError = HIDDEN_FIELDS.some((name) => errors[name]);
+  const unit = inputs.collateralUnit || "ETH";
+  const position = FIELDS.filter((field) => field.group === "position");
+  const market = FIELDS.filter((field) => field.group === "market");
+
+  const renderField = (field) => {
+    const invalid = Boolean(errors[field.name]);
+    const describedBy = [invalid ? `${field.name}-error` : null, `${field.name}-hint`]
+      .filter(Boolean)
+      .join(" ");
+    return (
+      <div className="field" key={field.name}>
+        <div className="field-label">
+          <label htmlFor={field.name}>{field.label}</label>
+          <span className="field-symbol">{field.symbol}</span>
+        </div>
+        <div className={invalid ? "control is-invalid" : "control"}>
+          <input
+            id={field.name}
+            name={field.name}
+            type="number"
+            inputMode="decimal"
+            step={field.step}
+            value={getDisplayValue(field.name, inputs, drafts)}
+            onChange={handleFieldChange}
+            onBlur={handleFieldBlur}
+            aria-invalid={invalid}
+            aria-describedby={describedBy}
+          />
+          <span className="control-unit">{field.unit === "collateral" ? unit : field.unit}</span>
+        </div>
+        <FieldError name={field.name} errors={errors} />
+        <p className="field-hint" id={`${field.name}-hint`}>
+          {field.hint}
+        </p>
+      </div>
+    );
+  };
 
   return (
-    <section className="card">
-      <h2>Inputs</h2>
-      <div className="preset-controls">
-        <button type="button" onClick={onLoadWorkedExample}>
-          Load worked example
+    <aside className="panel inputs" aria-labelledby="inputs-heading">
+      <div className="panel-head">
+        <h2 id="inputs-heading">Position</h2>
+        <button type="button" className="link-button" onClick={onLoadWorkedExample}>
+          Reset to worked example
         </button>
-        {scenarios?.length > 0 && (
+      </div>
+
+      {scenarios?.length > 0 && (
+        <div className="field">
+          <div className="field-label">
+            <label htmlFor="preset">Preset</label>
+          </div>
           <select
-            aria-label="Saved scenario"
+            id="preset"
+            className="select"
             value={selectedScenarioId || ""}
             onChange={(e) => onSelectScenario?.(e.target.value)}
           >
-            <option value="">Choose a saved scenario</option>
+            <option value="">Worked example (spec, illustrative)</option>
             {scenarios.map((item) => (
               <option key={item.id} value={item.id}>
                 {item.data?.name || item.id}
               </option>
             ))}
           </select>
-        )}
-      </div>
+        </div>
+      )}
 
       {scenarioData && (
         <p className="preset-note">
+          <span
+            className={scenarioData.dataKind === "observed" ? "tag tag-observed" : "tag"}
+            aria-hidden="true"
+          >
+            {scenarioData.dataKind === "observed" ? "Observed" : "Illustrative"}
+          </span>
           {scenarioData.description}
           {fundingRatePercent !== null
             ? scenarioData.dataKind === "observed"
@@ -154,332 +352,51 @@ export default function InputsForm({
       )}
       {!selectedScenarioId && Number(inputs.sigmaD) === 0.01 && Number(inputs.fL) === 0 && (
         <p className="preset-note">
-          Assumed values: sigmaD is 0.01 and fL is 0, outside the spec worked example.
+          Daily volatility (1.00%) and the liquidation fee (0) are assumed here. They are not part
+          of the spec&apos;s worked example.
         </p>
       )}
 
-      <div className="input-group">
-        <label htmlFor="side">Side</label>
-        <select id="side" name="side" value={inputs.side} onChange={handleFieldChange}>
-          <option value="short">Short (Pay floating, receive fixed)</option>
-          <option value="long">Long (Pay fixed, receive floating)</option>
-        </select>
-        <small className="tooltip">
-          Long pays fixed and receives floating; short receives fixed and pays floating.
-        </small>
-      </div>
+      <fieldset className="segmented">
+        <legend>Side</legend>
+        <label className={inputs.side === "short" ? "segment is-active" : "segment"}>
+          <input
+            type="radio"
+            name="side"
+            value="short"
+            checked={inputs.side === "short"}
+            onChange={handleFieldChange}
+          />
+          <span className="segment-title">Short YU</span>
+          <span className="segment-sub">Receive fixed, pay floating</span>
+        </label>
+        <label className={inputs.side === "long" ? "segment is-active" : "segment"}>
+          <input
+            type="radio"
+            name="side"
+            value="long"
+            checked={inputs.side === "long"}
+            onChange={handleFieldChange}
+          />
+          <span className="segment-title">Long YU</span>
+          <span className="segment-sub">Pay fixed, receive floating</span>
+        </label>
+      </fieldset>
 
-      <div className="input-group">
-        <label htmlFor="N">Notional (N) [YU]</label>
-        <input
-          id="N"
-          name="N"
-          type="number"
-          step="1"
-          value={getDisplayValue("N", inputs, drafts)}
-          onChange={handleFieldChange}
-          onBlur={handleFieldBlur}
-          aria-invalid={Boolean(errors.N)}
-          aria-describedby={errors.N ? "N-error" : undefined}
-        />
-        <FieldError name="N" errors={errors} />
-        <small className="tooltip">
-          Size of the position in Yield Units (1 YU = funding on 1 unit of collateral).
-        </small>
-      </div>
+      <div className="field-grid">{position.map(renderField)}</div>
 
-      <div className="input-group">
-        <label htmlFor="rFix">Entry implied APR (fixed rate) [%]</label>
-        <input
-          id="rFix"
-          name="rFix"
-          type="number"
-          step="0.5"
-          value={getDisplayValue("rFix", inputs, drafts)}
-          onChange={handleFieldChange}
-          onBlur={handleFieldBlur}
-          aria-invalid={Boolean(errors.rFix)}
-          aria-describedby={errors.rFix ? "rFix-error" : undefined}
-        />
-        <FieldError name="rFix" errors={errors} />
-        <small className="tooltip">
-          Fixed annualised rate locked in when opening the Boros position (enter in %, e.g. 6 for
-          6.00%).
-        </small>
-      </div>
-
-      <div className="input-group">
-        <label htmlFor="C">Current balance (C) [ETH]</label>
-        <input
-          id="C"
-          name="C"
-          type="number"
-          step="0.1"
-          value={getDisplayValue("C", inputs, drafts)}
-          onChange={handleFieldChange}
-          onBlur={handleFieldBlur}
-          aria-invalid={Boolean(errors.C)}
-          aria-describedby={errors.C ? "C-error" : undefined}
-        />
-        <FieldError name="C" errors={errors} />
-        <small className="tooltip">
-          Current balance backing the position and absorbing mark-to-market swings.
-        </small>
-      </div>
-
-      <div className="input-group">
-        <label htmlFor="T">Days to maturity at entry (T) [days]</label>
-        <input
-          id="T"
-          name="T"
-          type="number"
-          step="1"
-          value={getDisplayValue("T", inputs, drafts)}
-          onChange={handleFieldChange}
-          onBlur={handleFieldBlur}
-          aria-invalid={Boolean(errors.T)}
-          aria-describedby={errors.T ? "T-error" : undefined}
-        />
-        <FieldError name="T" errors={errors} />
-        <small className="tooltip">Total days remaining until the contract matures at entry.</small>
-      </div>
       {hiddenError && (
         <p className="field-error" role="alert">
-          Some fields in Market &amp; Fee Parameters need changing.
+          Some market and fee settings need changing.
         </p>
       )}
-      <details style={{ marginTop: "1rem" }}>
-        <summary style={{ cursor: "pointer", fontWeight: "600" }}>
-          Market &amp; Fee Parameters
+      <details className="advanced" open={hiddenError || undefined}>
+        <summary>
+          Market &amp; fee settings
+          <span className="advanced-count">{market.length}</span>
         </summary>
-
-        <div className="input-group" style={{ marginTop: "0.75rem" }}>
-          <label htmlFor="rMark">Mark rate now (rMark) [%]</label>
-          <input
-            id="rMark"
-            name="rMark"
-            type="number"
-            step="0.5"
-            value={getDisplayValue("rMark", inputs, drafts)}
-            onChange={handleFieldChange}
-            onBlur={handleFieldBlur}
-            aria-invalid={Boolean(errors.rMark)}
-            aria-describedby={errors.rMark ? "rMark-error" : undefined}
-          />
-          <FieldError name="rMark" errors={errors} />
-          <small className="tooltip">
-            Current TWAP implied APR used by Boros to calculate unrealised P&amp;L and margin (%).
-          </small>
-        </div>
-
-        <div className="input-group">
-          <label htmlFor="TRem">Days to maturity now (TRem) [days]</label>
-          <input
-            id="TRem"
-            name="TRem"
-            type="number"
-            step="1"
-            value={getDisplayValue("TRem", inputs, drafts)}
-            onChange={handleFieldChange}
-            onBlur={handleFieldBlur}
-            aria-invalid={Boolean(errors.TRem)}
-            aria-describedby={errors.TRem ? "TRem-error" : undefined}
-          />
-          <FieldError name="TRem" errors={errors} />
-          <small className="tooltip">
-            Remaining days to maturity at the time of evaluation or rate shock.
-          </small>
-        </div>
-
-        <div className="input-group">
-          <label htmlFor="h">Settlement interval (h) [hours]</label>
-          <input
-            id="h"
-            name="h"
-            type="number"
-            step="1"
-            value={getDisplayValue("h", inputs, drafts)}
-            onChange={handleFieldChange}
-            onBlur={handleFieldBlur}
-            aria-invalid={Boolean(errors.h)}
-            aria-describedby={errors.h ? "h-error" : undefined}
-          />
-          <FieldError name="h" errors={errors} />
-          <small className="tooltip">
-            How often floating vs. fixed funding payments settle (e.g. 8 for Binance).
-          </small>
-        </div>
-
-        <div className="input-group">
-          <label htmlFor="fIM">Initial margin factor (fIM) [multiplier]</label>
-          <input
-            id="fIM"
-            name="fIM"
-            type="number"
-            step="0.1"
-            value={getDisplayValue("fIM", inputs, drafts)}
-            onChange={handleFieldChange}
-            onBlur={handleFieldBlur}
-            aria-invalid={Boolean(errors.fIM)}
-            aria-describedby={errors.fIM ? "fIM-error" : undefined}
-          />
-          <FieldError name="fIM" errors={errors} />
-          <small className="tooltip">
-            Multiplier applied to notional, time, and rate floors to set initial margin.
-          </small>
-        </div>
-
-        <div className="input-group">
-          <label htmlFor="fMM">Maintenance margin factor (fMM) [multiplier]</label>
-          <input
-            id="fMM"
-            name="fMM"
-            type="number"
-            step="0.01"
-            value={getDisplayValue("fMM", inputs, drafts)}
-            onChange={handleFieldChange}
-            onBlur={handleFieldBlur}
-            aria-invalid={Boolean(errors.fMM)}
-            aria-describedby={errors.fMM ? "fMM-error" : undefined}
-          />
-          <FieldError name="fMM" errors={errors} />
-          <small className="tooltip">
-            Minimum margin multiplier required before liquidation is triggered.
-          </small>
-        </div>
-
-        <div className="input-group">
-          <label htmlFor="rFloor">Rate floor (rFloor) [%]</label>
-          <input
-            id="rFloor"
-            name="rFloor"
-            type="number"
-            step="1"
-            value={getDisplayValue("rFloor", inputs, drafts)}
-            onChange={handleFieldChange}
-            onBlur={handleFieldBlur}
-            aria-invalid={Boolean(errors.rFloor)}
-            aria-describedby={errors.rFloor ? "rFloor-error" : undefined}
-          />
-          <FieldError name="rFloor" errors={errors} />
-          <small className="tooltip">
-            Minimum rate floor used in Boros margin calculations when implied APR is low (%).
-          </small>
-        </div>
-
-        <div className="input-group">
-          <label htmlFor="tFloor">Time floor (tFloor) [days]</label>
-          <input
-            id="tFloor"
-            name="tFloor"
-            type="number"
-            step="1"
-            value={getDisplayValue("tFloor", inputs, drafts)}
-            onChange={handleFieldChange}
-            onBlur={handleFieldBlur}
-            aria-invalid={Boolean(errors.tFloor)}
-            aria-describedby={errors.tFloor ? "tFloor-error" : undefined}
-          />
-          <FieldError name="tFloor" errors={errors} />
-          <small className="tooltip">
-            Minimum days-to-maturity floor used in margin calculations near expiry.
-          </small>
-        </div>
-
-        <div className="input-group">
-          <label htmlFor="sigmaD">Daily volatility (sigmaD) [%/day]</label>
-          <input
-            id="sigmaD"
-            name="sigmaD"
-            type="number"
-            step="0.1"
-            value={getDisplayValue("sigmaD", inputs, drafts)}
-            onChange={handleFieldChange}
-            onBlur={handleFieldBlur}
-            aria-invalid={Boolean(errors.sigmaD)}
-            aria-describedby={errors.sigmaD ? "sigmaD-error" : undefined}
-          />
-          <FieldError name="sigmaD" errors={errors} />
-          <small className="tooltip">
-            7-day average of daily implied APR range used to estimate typical daily P&amp;L swing
-            (%).
-          </small>
-        </div>
-
-        <div className="input-group">
-          <label htmlFor="fT">Taker fee rate (fT) [%/year]</label>
-          <input
-            id="fT"
-            name="fT"
-            type="number"
-            step="0.01"
-            value={getDisplayValue("fT", inputs, drafts)}
-            onChange={handleFieldChange}
-            onBlur={handleFieldBlur}
-            aria-invalid={Boolean(errors.fT)}
-            aria-describedby={errors.fT ? "fT-error" : undefined}
-          />
-          <FieldError name="fT" errors={errors} />
-          <small className="tooltip">
-            Annualised trading fee scaled by time to maturity upon opening (%).
-          </small>
-        </div>
-
-        <div className="input-group">
-          <label htmlFor="fS">Settlement fee rate (fS) [%/year]</label>
-          <input
-            id="fS"
-            name="fS"
-            type="number"
-            step="0.05"
-            value={getDisplayValue("fS", inputs, drafts)}
-            onChange={handleFieldChange}
-            onBlur={handleFieldBlur}
-            aria-invalid={Boolean(errors.fS)}
-            aria-describedby={errors.fS ? "fS-error" : undefined}
-          />
-          <FieldError name="fS" errors={errors} />
-          <small className="tooltip">
-            Ongoing fee rate charged across each settlement period (%).
-          </small>
-        </div>
-
-        <div className="input-group">
-          <label htmlFor="E">Entrance fee (E) [collateral units]</label>
-          <input
-            id="E"
-            name="E"
-            type="number"
-            step="0.00001"
-            value={getDisplayValue("E", inputs, drafts)}
-            onChange={handleFieldChange}
-            onBlur={handleFieldBlur}
-            aria-invalid={Boolean(errors.E)}
-            aria-describedby={errors.E ? "E-error" : undefined}
-          />
-          <FieldError name="E" errors={errors} />
-          <small className="tooltip">
-            Flat one-time protocol fee charged in collateral units at entry.
-          </small>
-        </div>
-
-        <div className="input-group">
-          <label htmlFor="fL">Liquidation fee (fL)</label>
-          <input
-            id="fL"
-            name="fL"
-            type="number"
-            step="0.01"
-            value={getDisplayValue("fL", inputs, drafts)}
-            onChange={handleFieldChange}
-            onBlur={handleFieldBlur}
-            aria-invalid={Boolean(errors.fL)}
-            aria-describedby={errors.fL ? "fL-error" : undefined}
-          />
-          <FieldError name="fL" errors={errors} />
-          <small className="tooltip">Liquidation fee parameter (value TODO per spec).</small>
-        </div>
+        <div className="field-grid">{market.map(renderField)}</div>
       </details>
-    </section>
+    </aside>
   );
 }

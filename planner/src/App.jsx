@@ -254,19 +254,53 @@ export default function App() {
   const numericInputs = toNumericInputs(inputs);
   const engineResults = buildResults(numericInputs);
 
+  const selected = SAVED_SCENARIOS.find((item) => item.id === selectedScenarioId);
+  const dataLabel =
+    selected?.data?.dataKind === "observed"
+      ? "Observed: Boros market 251, 13 Dec 2026, 14:32 UTC"
+      : "Illustrative inputs from the spec";
+
   return (
     <>
       <Banner />
-      <main>
-        <header>
-          <h1>Boros rate planner</h1>
-          <p className="lead">
-            If you fix your funding rate on Boros, what rate do you actually end up with, and what
-            could still knock you out before maturity?
-          </p>
-        </header>
+      <header className="topbar">
+        <div className="topbar-inner">
+          <a className="brand" href="./">
+            <span className="brand-mark" aria-hidden="true" />
+            Boros Rate Planner
+          </a>
+          <nav className="topnav" aria-label="Project documents">
+            <a href={`${REPO}/docs/spec.md`}>Formulas</a>
+            <a href={`${REPO}/docs/usage-guide.md`}>Guide</a>
+            <a href={`${REPO}/research/note.md`}>Research note</a>
+            <a href="https://github.com/Natgoh88/pendle-boros-planner">GitHub</a>
+          </nav>
+        </div>
+      </header>
 
-        <div className="grid">
+      <main className="page">
+        <div className="page-head">
+          <div>
+            <p className="eyebrow">Funding-rate hedge · Boros by Pendle</p>
+            <h1>What does fixing your funding rate actually lock in?</h1>
+            <p className="lede">
+              Model a short YU hedge: the rate you keep after fees, the margin you need, and the
+              mark-rate move that would close you out before maturity.
+            </p>
+          </div>
+          <dl className="page-meta">
+            <div>
+              <dt>Data</dt>
+              <dd>{dataLabel}</dd>
+            </div>
+            <div>
+              <dt>Snapshot</dt>
+              <dd>13 Dec 2026</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div className="workspace">
           <InputsForm
             key={presetVersion}
             inputs={inputs}
@@ -277,44 +311,45 @@ export default function App() {
             selectedScenarioId={selectedScenarioId}
             onSelectScenario={handleSelectScenario}
           />
-          <ResultsPanel engineResult={engineResults} inputs={numericInputs} />
+          <div className="workspace-main">
+            <ResultsPanel engineResult={engineResults} inputs={numericInputs} />
+            <ScenarioComparison inputs={numericInputs} buildResults={buildResults} />
+            <CumulativePnlChart inputs={numericInputs} />
+          </div>
         </div>
-        <ScenarioComparison inputs={numericInputs} buildResults={buildResults} />
-        <CumulativePnlChart inputs={numericInputs} />
-        <section className="card" aria-labelledby="limitations-heading">
-          <h2 id="limitations-heading">Limitations</h2>
-          <p className="lead">
-            What this planner leaves out. The worked example uses made-up 6% and 60-day inputs from
-            the spec. Choose the 13 Dec market preset to see the real rates and settings from the 13
-            Dec 2026 snapshot.
-          </p>
-          <ul>
+
+        <section className="panel limitations" aria-labelledby="limitations-heading">
+          <div className="panel-head">
+            <h2 id="limitations-heading">Limitations</h2>
+            <p className="panel-sub">
+              What the planner leaves out. The worked example uses made-up 6% and 60-day inputs from
+              the spec; the 13 Dec market preset uses the real rates and settings from the snapshot.
+            </p>
+          </div>
+          <ol className="limit-list">
             {LIMITATIONS.map((item) => (
               <li key={item}>{item}</li>
             ))}
-          </ul>
+          </ol>
         </section>
       </main>
-      <footer>
-        <p>
-          NUS FinTech Society, Team 2. Market data from the 13 Dec 2026 snapshot. Simulated funds
-          only.
-        </p>
-        <nav aria-label="Project documents">
-          <a href={`${REPO}/docs/spec.md`}>Formulas</a>
-          {" · "}
-          <a href={`${REPO}/docs/worked-example.md`}>Worked example</a>
-          {" · "}
-          <a href={`${REPO}/docs/usage-guide.md`}>Usage guide</a>
-          {" · "}
-          <a href={`${REPO}/docs/limitations.md`}>Limitations</a>
-          {" · "}
-          <a href={`${REPO}/research/note.md`}>Research note</a>
-          {" · "}
-          <a href={`${REPO}/planner/public/data/snapshot-2026-12-13.json`}>13 Dec snapshot</a>
-          {" · "}
-          <a href="https://github.com/Natgoh88/pendle-boros-planner">Source code</a>
-        </nav>
+
+      <footer className="site-footer">
+        <div className="footer-inner">
+          <p>
+            NUS FinTech Society · Team 2. Market data from the 13 Dec 2026 snapshot. Simulated funds
+            only.
+          </p>
+          <nav aria-label="All project documents">
+            <a href={`${REPO}/docs/spec.md`}>Formulas</a>
+            <a href={`${REPO}/docs/worked-example.md`}>Worked example</a>
+            <a href={`${REPO}/docs/usage-guide.md`}>Usage guide</a>
+            <a href={`${REPO}/docs/limitations.md`}>Limitations</a>
+            <a href={`${REPO}/research/note.md`}>Research note</a>
+            <a href={`${REPO}/planner/public/data/snapshot-2026-12-13.json`}>13 Dec snapshot</a>
+            <a href="https://github.com/Natgoh88/pendle-boros-planner">Source code</a>
+          </nav>
+        </div>
       </footer>
     </>
   );

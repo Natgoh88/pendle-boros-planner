@@ -1,4 +1,5 @@
 import {
+  CartesianGrid,
   LineChart,
   Line,
   XAxis,
@@ -9,7 +10,13 @@ import {
   ResponsiveContainer,
 } from "recharts";
 
-const LINE_COLORS = ["#2563eb", "#16a34a", "#d0598f", "#d97706", "#7c3aed", "#0891b2"];
+// Muted, distinguishable series colours that sit with the page palette.
+const LINE_COLORS = ["#0b6b4f", "#2f5d8a", "#b5651d", "#7a4f9e", "#5f6b76", "#9c3d54"];
+const AXIS_TICK = {
+  fontSize: 11,
+  fontFamily: "IBM Plex Mono, ui-monospace, monospace",
+  fill: "#5b6470",
+};
 
 function formatCollateralTick(value, unit) {
   if (typeof value !== "number" || Number.isNaN(value)) return "";
@@ -44,30 +51,43 @@ export default function CumulativePnlChart({
     scenarios.length > 0;
 
   return (
-    <section className="card" aria-labelledby="cumulative-pnl-heading">
-      <h2 id="cumulative-pnl-heading">Cumulative P&amp;L by scenario</h2>
+    <section className="panel" aria-labelledby="cumulative-pnl-heading">
+      <div className="panel-head">
+        <h2 id="cumulative-pnl-heading">Cumulative P&amp;L by scenario</h2>
+      </div>
 
       {!hasSeries ? (
-        <p role="status" className="lead">
-          Cumulative P&amp;L paths are pending scenario series and engine outputs. One line per
-          scenario and the liquidation level will appear here once data is connected.
-        </p>
+        <div className="empty-chart" role="status">
+          <p className="empty-title">Chart not connected yet</p>
+          <p>
+            One line per scenario, plus the liquidation level, will show here once the engine series
+            are wired to the chart.
+          </p>
+        </div>
       ) : (
         <div className="chart-wrap">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={seriesData} margin={{ top: 12, right: 16, left: 4, bottom: 8 }}>
-              <XAxis dataKey="label" tick={{ fontSize: 12 }} />
+              <CartesianGrid stroke="#e7e9e4" vertical={false} />
+              <XAxis
+                dataKey="label"
+                tick={AXIS_TICK}
+                tickLine={false}
+                axisLine={{ stroke: "#d5d8d2" }}
+              />
               <YAxis
-                tick={{ fontSize: 12 }}
+                tick={AXIS_TICK}
+                tickLine={false}
+                axisLine={false}
                 tickFormatter={(val) => formatCollateralTick(val, unit)}
                 width={76}
               />
               <Tooltip formatter={(val) => formatTooltipValue(val, unit)} />
-              <Legend wrapperStyle={{ fontSize: 12 }} />
+              <Legend wrapperStyle={{ fontSize: 12 }} iconType="plainline" />
               {typeof liquidationPnl === "number" && !Number.isNaN(liquidationPnl) && (
                 <ReferenceLine
                   y={liquidationPnl}
-                  stroke="#dc2626"
+                  stroke="#b42318"
                   strokeDasharray="4 4"
                   label={{ value: "Liquidation", position: "insideTopRight", fontSize: 11 }}
                 />

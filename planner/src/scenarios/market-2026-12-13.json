@@ -1,5 +1,5 @@
 {
-  "name": "13 Dec market: Boros ETHUSDT (Binance), 4.02%",
+  "name": "13 Dec market: ETHUSDT, 4.02% (observed)",
   "description": "Alex shorts 10 YU on Boros market 251 (ETHUSDT on Binance, maturing 29 Jan 2027) at the rates and settings seen on 13 Dec 2026, posting 1 ETH. This is the setup used in the research note and docs/worked-example.md. Simulated funds only, not a trading recommendation.",
   "asOf": "2026-12-13T14:32:00Z",
   "status": "draft",

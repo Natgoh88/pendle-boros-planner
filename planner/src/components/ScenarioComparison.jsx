@@ -83,44 +83,54 @@ function computeRow(row, baseInputs, buildResults) {
   };
 }
 
+const signClass = (value) =>
+  typeof value === "number" && !Number.isNaN(value) && value < 0 ? "num is-negative" : "num";
+
+const COLUMNS = [
+  "Effective fixed rate",
+  "Net locked in",
+  "Boros leg (total settlement)",
+  "Unrealised P&L",
+  "Maintenance margin",
+  "Liquidation at",
+];
+
 export default function ScenarioComparison({ inputs = {}, buildResults }) {
   const unit = inputs.collateralUnit || "ETH";
   const rows = SCENARIO_ROWS.map((row) => computeRow(row, inputs, buildResults));
 
   return (
-    <section className="card" aria-labelledby="scenario-comparison-heading">
-      <span className="badge">Illustrative presets</span>
-      <h2 id="scenario-comparison-heading">Scenario comparison</h2>
-      <p className="lead">
-        Compares Alex&apos;s outcomes across example scenarios, including what the Boros position
-        paid or received.
+    <section className="panel" aria-labelledby="scenario-comparison-heading">
+      <div className="panel-head">
+        <h2 id="scenario-comparison-heading">Scenario comparison</h2>
+        <span className="tag">Illustrative</span>
+      </div>
+      <p className="panel-sub">
+        Alex&apos;s hedge under different funding paths. The fixed rate stays put because the hedge
+        cancels the floating leg. The Boros leg is what changes.
       </p>
 
       <div className="table-wrap">
-        <table>
+        <table className="data-table">
           <thead>
             <tr>
               <th scope="col">Scenario</th>
-              <th scope="col">Effective fixed rate</th>
-              <th scope="col">Net locked in</th>
-              <th scope="col">Total settlement</th>
-              <th scope="col">Unrealised P&amp;L</th>
-              <th scope="col">Maintenance margin (MM)</th>
-              <th scope="col">Liquidation implied APR</th>
+              {COLUMNS.map((name) => (
+                <th scope="col" className="num" key={name}>
+                  {name}
+                </th>
+              ))}
             </tr>
           </thead>
           <tbody>
             {rows.map((row) => {
               if (row.pending) {
                 return (
-                  <tr key={row.key}>
+                  <tr key={row.key} className="is-pending">
                     <th scope="row">{row.label}</th>
-                    <td>data pending</td>
-                    <td>data pending</td>
-                    <td>data pending</td>
-                    <td>data pending</td>
-                    <td>data pending</td>
-                    <td>data pending</td>
+                    <td className="num" colSpan={COLUMNS.length}>
+                      Data pending from the backtest
+                    </td>
                   </tr>
                 );
               }
@@ -128,22 +138,26 @@ export default function ScenarioComparison({ inputs = {}, buildResults }) {
               return (
                 <tr key={row.key}>
                   <th scope="row">{row.label}</th>
-                  <td>{formatPercent(row.effectiveFixedRate)}</td>
-                  <td>{formatCollateral(row.netLockedIn, unit)}</td>
-                  <td>{formatCollateral(row.totalSettlement, unit)}</td>
-                  <td>{formatCollateral(row.unrealisedPnl, unit)}</td>
-                  <td>{formatCollateral(row.maintenanceMargin, unit)}</td>
-                  <td>{formatPercent(row.liquidationRate)}</td>
+                  <td className="num">{formatPercent(row.effectiveFixedRate)}</td>
+                  <td className="num">{formatCollateral(row.netLockedIn, unit)}</td>
+                  <td className={signClass(row.totalSettlement)}>
+                    {formatCollateral(row.totalSettlement, unit)}
+                  </td>
+                  <td className={signClass(row.unrealisedPnl)}>
+                    {formatCollateral(row.unrealisedPnl, unit)}
+                  </td>
+                  <td className="num">{formatCollateral(row.maintenanceMargin, unit)}</td>
+                  <td className="num">{formatPercent(row.liquidationRate)}</td>
                 </tr>
               );
             })}
           </tbody>
         </table>
       </div>
-      <p className="note">
-        Funding rows take mark rate (rMark) from the form unless the scenario sets it. All rows use
-        remaining days (TRem), daily volatility (sigmaD) and liquidation fee (fL) from the form,
-        while days to maturity at entry (T) and floating rate (rFloat) come from the scenario file.
+      <p className="footnote">
+        Funding rows take the mark rate from the form unless the scenario sets it. Every row uses
+        days left, daily volatility and the liquidation fee from the form. Days to maturity at entry
+        and the floating rate come from the scenario file.
       </p>
     </section>
   );
