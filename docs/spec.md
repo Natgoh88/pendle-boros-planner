@@ -112,7 +112,7 @@ Checked: Partly matches. k × MM and the 25% and 50% ends match [S3]. [S3] gives
 | `side` | long or short |
 | `N`, `T`, `TRem`, `h`, `fIM`, `fMM` | above 0 |
 | `C`, `rFloor`, `tFloor`, `sigmaD`, `fT`, `fS`, `E`, `fL` | 0 or more |
-| `rFix`, `rMark` | any number |
+| `rFix`, `rFloat`, `rMark` | any number |
 | `T` and `TRem` | a whole number of settlements each, and `TRem` is not more than `T` |
 | `fMM` | below `fIM` |
 | `C` | at least IM, only at entry (`TRem` = `T`) |
