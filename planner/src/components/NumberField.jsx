@@ -30,7 +30,8 @@ export default function NumberField({ name, value, error, unit, onChange }) {
     }
     const parsed = parseFloat(text);
     if (!Number.isNaN(parsed)) {
-      onChange(name, RATE_FIELDS.has(name) ? parsed / 100 : parsed);
+      // toPrecision drops the float noise in 3.76 / 100, which would count as a changed rate.
+      onChange(name, RATE_FIELDS.has(name) ? Number((parsed / 100).toPrecision(12)) : parsed);
     }
   };
 
