@@ -65,15 +65,15 @@ Two functions have extra checks, listed under each one: `settlementCount` and `t
 
 Checks everything the user can enter in the form, so the UI can show a message beside each field that needs changing. It doesn't change the inputs or stop the other functions from running.
 
-- **Takes:** the form's raw values in one object: `side`, `N`, `rFix`, `C`, `T`, `rMark`, `TRem`, `h`, `fIM`, `fMM`, `rFloor`, `tFloor`, `sigmaD`, `fT`, `fS`, `E` and `fL`. Other keys are ignored.
+- **Takes:** the form's raw values in one object: `side`, `N`, `rFix`, `rFloat`, `C`, `T`, `rMark`, `TRem`, `h`, `fIM`, `fMM`, `rFloor`, `tFloor`, `sigmaD`, `fT`, `fS`, `E` and `fL`. Other keys are ignored.
 - **Returns:** an object of messages keyed by input name, or `{}` when everything is fine.
 - **Doesn't throw** on a bad value. It returns a message instead.
 
 ```js
 engine.validateInputs({ ...inputs, N: "", TRem: 61 }); // T is 60
 // {
-//   N: "Notional is blank. Enter a value.",
-//   TRem: "Days to maturity now can't be more than days to maturity at entry.",
+//   N: "Position size is blank. Enter a value.",
+//   TRem: "Days to maturity now can't be more than days to maturity.",
 // }
 ```
 

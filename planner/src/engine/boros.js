@@ -18,10 +18,11 @@ const isWhole = (x) => Math.abs(x - Math.round(x)) < 1e-9;
  */
 const FIELD_RULES = {
   side: { label: "Side", rule: "side" },
-  N: { label: "Notional", rule: "positive" },
+  N: { label: "Position size", rule: "positive" },
   rFix: { label: "Fixed rate", rule: "finite" },
-  C: { label: "Current balance", rule: "nonNegative" },
-  T: { label: "Days to maturity at entry", rule: "positive" },
+  rFloat: { label: "Funding rate now", rule: "finite" },
+  C: { label: "Collateral", rule: "nonNegative" },
+  T: { label: "Days to maturity", rule: "positive" },
   rMark: { label: "Mark rate now", rule: "finite" },
   TRem: { label: "Days to maturity now", rule: "positive" },
   h: { label: "Settlement interval", rule: "positive" },
@@ -87,10 +88,10 @@ export function validateInputs(inputs) {
   const { N, C, T, TRem, h, rMark, fIM, fMM, rFloor, tFloor } = values;
 
   if (passed("T", "TRem") && TRem > T) {
-    addError("TRem", "Days to maturity now can't be more than days to maturity at entry.");
+    addError("TRem", "Days to maturity now can't be more than days to maturity.");
   }
   if (passed("T", "h") && !isWhole((24 * T) / h)) {
-    addError("T", `Days to maturity at entry must be a whole number of ${h}-hour settlements.`);
+    addError("T", `Days to maturity must be a whole number of ${h}-hour settlements.`);
   }
   if (passed("TRem", "h") && !isWhole((24 * TRem) / h)) {
     addError("TRem", `Days to maturity now must be a whole number of ${h}-hour settlements.`);
@@ -101,7 +102,7 @@ export function validateInputs(inputs) {
   if (passed("N", "C", "T", "TRem", "rMark", "fIM", "rFloor", "tFloor") && TRem === T) {
     const initialMargin = margin({ factor: fIM, N, TRem, tFloor, rMark, rFloor });
     if (C < initialMargin) {
-      addError("C", "Current balance is below the initial margin needed to open this position.");
+      addError("C", "Collateral is below the initial margin needed to open this position.");
     }
   }
 
