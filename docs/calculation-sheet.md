@@ -8,7 +8,7 @@ Build it from `docs/spec.md` alone, without reading the engine code. It's our in
 
 `docs/scenario-calculations.csv` contains both the illustrative worked-example set and the snapshot-based set. Open it in Excel or Google Sheets to inspect the inputs, formulas and expected answers. It is a draft for Tasty to verify, not an engine-generated answer sheet. Blank entrance fees in the snapshot set mean unknown, not zero. `planner/src/scenarios/README.md` explains the assumptions and maps every JSON to its CSV row.
 
-The supplied `Boros Planner Calculation Workbook.xlsx` is supporting evidence and has not been modified. The CSV adds the missing worked-example settlement calculations and explicit constant-funding assumptions for the mark-shock presets.
+The exported workbook, `docs/calculation-sheet.xlsx`, is supporting evidence. The CSV adds the missing worked-example settlement calculations, `dailyRange`, `liquidationRate`, `liquidationPenalty` and explicit constant-funding assumptions for the mark-shock presets.
 
 Sheet link:
 https://docs.google.com/spreadsheets/d/1hKzgypk346fkBldcYjU0gumYswiV3XiD/edit?usp=sharing&ouid=113482858327847924000&rtpof=true&sd=true
