@@ -62,3 +62,21 @@ def test_archive_summary_counts_clean_market(monkeypatch, tmp_path):
     assert report["markets_in_archive"] == 1
     assert report["quality_totals"]["invalid_or_off_hour_timestamps"] == 0
     assert report["complete_window_extremes"]["largest_increase"]["change_percentage_points"] == "10.0"
+
+
+def test_binance_ethusdt_group_ignores_bigger_moves_elsewhere(monkeypatch, tmp_path):
+    path = tmp_path / "market-data.zip"
+    path.write_bytes(b"test archive")
+    monkeypatch.setattr(largest_mark_move, "read_archive", lambda _: {
+        "1-BINANCE-ETHUSDT-26SEP2025": records([0.0] * 24 + [0.1]),
+        "2-OKX-ETHUSDT-26SEP2025": records([0.0] * 24 + [0.5]),
+        "3-BINANCE-BTCUSDT-26SEP2025": records([0.0] * 24 + [0.9]),
+    })
+    report = largest_mark_move.scan_archive(path)
+    group = report["binance_ethusdt"]
+    assert group["markets"] == 1
+    assert group["complete_pairs"] == 1
+    increase = group["complete_window_extremes"]["largest_increase"]
+    assert increase["market"] == "1-BINANCE-ETHUSDT-26SEP2025"
+    assert increase["change_percentage_points"] == "10.0"
+    assert report["complete_window_extremes"]["largest_increase"]["change_percentage_points"] == "90.0"

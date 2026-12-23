@@ -332,5 +332,167 @@
         }
       ]
     }
+  },
+  "binance_ethusdt": {
+    "markets": 17,
+    "complete_pairs": 30935,
+    "complete_window_extremes": {
+      "largest_absolute": {
+        "market": "86-BINANCE-ETHUSDT-24APR2026",
+        "start_utc": "2026-04-22T16:00:00Z",
+        "end_utc": "2026-04-23T16:00:00Z",
+        "start_mark_apr_decimal": "0.045399271084978585",
+        "end_mark_apr_decimal": "-0.06875918732077252",
+        "change_percentage_points": "-11.415845840575110500",
+        "valid_hourly_snapshots": 25,
+        "ties": 1,
+        "surrounding_hourly_marks": [
+          {
+            "timestamp_utc": "2026-04-22T14:00:00Z",
+            "mark_apr_decimal": "0.05232155161709231"
+          },
+          {
+            "timestamp_utc": "2026-04-22T15:00:00Z",
+            "mark_apr_decimal": "0.045399271084978585"
+          },
+          {
+            "timestamp_utc": "2026-04-22T16:00:00Z",
+            "mark_apr_decimal": "0.045399271084978585"
+          },
+          {
+            "timestamp_utc": "2026-04-22T17:00:00Z",
+            "mark_apr_decimal": "0.045399271084978585"
+          },
+          {
+            "timestamp_utc": "2026-04-22T18:00:00Z",
+            "mark_apr_decimal": "0.045399271084978585"
+          },
+          {
+            "timestamp_utc": "2026-04-23T14:00:00Z",
+            "mark_apr_decimal": "-0.028189311283082504"
+          },
+          {
+            "timestamp_utc": "2026-04-23T15:00:00Z",
+            "mark_apr_decimal": "-0.028189311283082504"
+          },
+          {
+            "timestamp_utc": "2026-04-23T16:00:00Z",
+            "mark_apr_decimal": "-0.06875918732077252"
+          },
+          {
+            "timestamp_utc": "2026-04-23T17:00:00Z",
+            "mark_apr_decimal": "-0.05032408879574286"
+          },
+          {
+            "timestamp_utc": "2026-04-23T18:00:00Z",
+            "mark_apr_decimal": "-0.05032408879574286"
+          }
+        ]
+      },
+      "largest_increase": {
+        "market": "3-BINANCE-ETHUSDT-26SEP2025",
+        "start_utc": "2025-09-24T23:00:00Z",
+        "end_utc": "2025-09-25T23:00:00Z",
+        "start_mark_apr_decimal": "-0.03489414127857263",
+        "end_mark_apr_decimal": "0.07663581389351948",
+        "change_percentage_points": "11.15299551720921100",
+        "valid_hourly_snapshots": 25,
+        "ties": 1,
+        "surrounding_hourly_marks": [
+          {
+            "timestamp_utc": "2025-09-24T21:00:00Z",
+            "mark_apr_decimal": "0.001058200946372523"
+          },
+          {
+            "timestamp_utc": "2025-09-24T22:00:00Z",
+            "mark_apr_decimal": "-0.024778737164113815"
+          },
+          {
+            "timestamp_utc": "2025-09-24T23:00:00Z",
+            "mark_apr_decimal": "-0.03489414127857263"
+          },
+          {
+            "timestamp_utc": "2025-09-25T00:00:00Z",
+            "mark_apr_decimal": "-0.04057566407091332"
+          },
+          {
+            "timestamp_utc": "2025-09-25T01:00:00Z",
+            "mark_apr_decimal": "-0.040809733416826796"
+          },
+          {
+            "timestamp_utc": "2025-09-25T21:00:00Z",
+            "mark_apr_decimal": "0.05801931567064106"
+          },
+          {
+            "timestamp_utc": "2025-09-25T22:00:00Z",
+            "mark_apr_decimal": "0.0670505825841043"
+          },
+          {
+            "timestamp_utc": "2025-09-25T23:00:00Z",
+            "mark_apr_decimal": "0.07663581389351948"
+          },
+          {
+            "timestamp_utc": "2025-09-26T00:00:00Z",
+            "mark_apr_decimal": null
+          },
+          {
+            "timestamp_utc": "2025-09-26T01:00:00Z",
+            "mark_apr_decimal": null
+          }
+        ]
+      },
+      "largest_decrease": {
+        "market": "86-BINANCE-ETHUSDT-24APR2026",
+        "start_utc": "2026-04-22T16:00:00Z",
+        "end_utc": "2026-04-23T16:00:00Z",
+        "start_mark_apr_decimal": "0.045399271084978585",
+        "end_mark_apr_decimal": "-0.06875918732077252",
+        "change_percentage_points": "-11.415845840575110500",
+        "valid_hourly_snapshots": 25,
+        "ties": 1,
+        "surrounding_hourly_marks": [
+          {
+            "timestamp_utc": "2026-04-22T14:00:00Z",
+            "mark_apr_decimal": "0.05232155161709231"
+          },
+          {
+            "timestamp_utc": "2026-04-22T15:00:00Z",
+            "mark_apr_decimal": "0.045399271084978585"
+          },
+          {
+            "timestamp_utc": "2026-04-22T16:00:00Z",
+            "mark_apr_decimal": "0.045399271084978585"
+          },
+          {
+            "timestamp_utc": "2026-04-22T17:00:00Z",
+            "mark_apr_decimal": "0.045399271084978585"
+          },
+          {
+            "timestamp_utc": "2026-04-22T18:00:00Z",
+            "mark_apr_decimal": "0.045399271084978585"
+          },
+          {
+            "timestamp_utc": "2026-04-23T14:00:00Z",
+            "mark_apr_decimal": "-0.028189311283082504"
+          },
+          {
+            "timestamp_utc": "2026-04-23T15:00:00Z",
+            "mark_apr_decimal": "-0.028189311283082504"
+          },
+          {
+            "timestamp_utc": "2026-04-23T16:00:00Z",
+            "mark_apr_decimal": "-0.06875918732077252"
+          },
+          {
+            "timestamp_utc": "2026-04-23T17:00:00Z",
+            "mark_apr_decimal": "-0.05032408879574286"
+          },
+          {
+            "timestamp_utc": "2026-04-23T18:00:00Z",
+            "mark_apr_decimal": "-0.05032408879574286"
+          }
+        ]
+      }
+    }
   }
 }
