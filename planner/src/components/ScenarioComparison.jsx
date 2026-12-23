@@ -61,11 +61,16 @@ function computeRow(row, baseInputs, buildResults) {
   }
 
   const scenarioInputs = row.scenario?.inputs ?? {};
+  // Each row stands on its own scenario file. Only the collateral unit and the two inputs the
+  // files leave out (daily volatility and the liquidation fee) come from the base inputs, and
+  // neither affects these columns. A file without TRem or rMark is at entry.
   const mergedInputs = {
-    ...baseInputs,
+    collateralUnit: baseInputs.collateralUnit,
+    sigmaD: baseInputs.sigmaD,
+    fL: baseInputs.fL,
     ...scenarioInputs,
-    TRem: scenarioInputs.TRem ?? baseInputs.TRem,
-    rMark: scenarioInputs.rMark ?? baseInputs.rMark,
+    TRem: scenarioInputs.TRem ?? scenarioInputs.T,
+    rMark: scenarioInputs.rMark ?? scenarioInputs.rFix,
   };
 
   const results = typeof buildResults === "function" ? buildResults(mergedInputs) : {};
@@ -83,44 +88,54 @@ function computeRow(row, baseInputs, buildResults) {
   };
 }
 
+const signClass = (value) =>
+  typeof value === "number" && !Number.isNaN(value) && value < 0 ? "num is-negative" : "num";
+
+const COLUMNS = [
+  "Effective fixed rate",
+  "Net locked in",
+  "Boros leg (total settlement)",
+  "Unrealised P&L",
+  "Maintenance margin",
+  "Liquidation at",
+];
+
 export default function ScenarioComparison({ inputs = {}, buildResults }) {
   const unit = inputs.collateralUnit || "ETH";
   const rows = SCENARIO_ROWS.map((row) => computeRow(row, inputs, buildResults));
 
   return (
-    <section className="card" aria-labelledby="scenario-comparison-heading">
-      <span className="badge">Illustrative presets</span>
-      <h2 id="scenario-comparison-heading">Scenario comparison</h2>
-      <p className="lead">
-        Compares Alex&apos;s outcomes across example scenarios, including what the Boros position
-        paid or received.
+    <section className="panel" aria-labelledby="scenario-comparison-heading">
+      <div className="panel-head">
+        <h2 id="scenario-comparison-heading">Spec scenarios</h2>
+        <span className="tag">Illustrative</span>
+      </div>
+      <p className="panel-sub">
+        The saved scenarios from the spec, on the made-up 6% and 60-day example. They are fixed
+        reference cases and don&apos;t change with your inputs.
       </p>
 
       <div className="table-wrap">
-        <table>
+        <table className="data-table">
           <thead>
             <tr>
               <th scope="col">Scenario</th>
-              <th scope="col">Effective fixed rate</th>
-              <th scope="col">Net locked in</th>
-              <th scope="col">Total settlement</th>
-              <th scope="col">Unrealised P&amp;L</th>
-              <th scope="col">Maintenance margin (MM)</th>
-              <th scope="col">Liquidation implied APR</th>
+              {COLUMNS.map((name) => (
+                <th scope="col" className="num" key={name}>
+                  {name}
+                </th>
+              ))}
             </tr>
           </thead>
           <tbody>
             {rows.map((row) => {
               if (row.pending) {
                 return (
-                  <tr key={row.key}>
+                  <tr key={row.key} className="is-pending">
                     <th scope="row">{row.label}</th>
-                    <td>data pending</td>
-                    <td>data pending</td>
-                    <td>data pending</td>
-                    <td>data pending</td>
-                    <td>data pending</td>
-                    <td>data pending</td>
+                    <td className="num" colSpan={COLUMNS.length}>
+                      Data pending from the backtest
+                    </td>
                   </tr>
                 );
               }
@@ -128,22 +143,27 @@ export default function ScenarioComparison({ inputs = {}, buildResults }) {
               return (
                 <tr key={row.key}>
                   <th scope="row">{row.label}</th>
-                  <td>{formatPercent(row.effectiveFixedRate)}</td>
-                  <td>{formatCollateral(row.netLockedIn, unit)}</td>
-                  <td>{formatCollateral(row.totalSettlement, unit)}</td>
-                  <td>{formatCollateral(row.unrealisedPnl, unit)}</td>
-                  <td>{formatCollateral(row.maintenanceMargin, unit)}</td>
-                  <td>{formatPercent(row.liquidationRate)}</td>
+                  <td className="num">{formatPercent(row.effectiveFixedRate)}</td>
+                  <td className="num">{formatCollateral(row.netLockedIn, unit)}</td>
+                  <td className={signClass(row.totalSettlement)}>
+                    {formatCollateral(row.totalSettlement, unit)}
+                  </td>
+                  <td className={signClass(row.unrealisedPnl)}>
+                    {formatCollateral(row.unrealisedPnl, unit)}
+                  </td>
+                  <td className="num">{formatCollateral(row.maintenanceMargin, unit)}</td>
+                  <td className="num">{formatPercent(row.liquidationRate)}</td>
                 </tr>
               );
             })}
           </tbody>
         </table>
       </div>
-      <p className="note">
-        Funding rows take mark rate (rMark) from the form unless the scenario sets it. All rows use
-        remaining days (TRem), daily volatility (sigmaD) and liquidation fee (fL) from the form,
-        while days to maturity at entry (T) and floating rate (rFloat) come from the scenario file.
+      <p className="footnote">
+        Every input comes from the scenario files in planner/src/scenarios. Rows without a mark rate
+        or days left are valued at entry, with 60 days to go, so their liquidation rate is 33.58%.
+        The spec&apos;s 34.1% is the same position a day later, with 59 days left, as in the rate
+        shock row.
       </p>
     </section>
   );

@@ -1,5 +1,5 @@
 {
-  "name": "13 Dec market: Boros ETHUSDT (Binance), 4.02%",
+  "name": "13 Dec market: ETHUSDT, 4.02% (observed)",
   "description": "Alex shorts 10 YU on Boros market 251 (ETHUSDT on Binance, maturing 29 Jan 2027) at the rates and settings seen on 13 Dec 2026, posting 1 ETH. This is the setup used in the research note and docs/worked-example.md. Simulated funds only, not a trading recommendation.",
   "asOf": "2026-12-13T14:32:00Z",
   "status": "draft",
@@ -24,7 +24,9 @@
     "E": 0.00027,
     "fL": 0
   },
-  "expected": {},
+  "expected": {
+    "totalSettlement": 0.0032767123
+  },
   "assumptions": "Days to maturity is the rounded 46 days Boros displayed, not an exact time. rFloat is the funding rate shown at the snapshot, held constant. sigmaD reads the displayed daily volatility of ±0.07% as 0.0007 a day; that reading is not verified. The entrance fee is the 0.00027 ETH Boros docs example because the snapshot did not record one. The liquidation fee rate was not published, so fL is 0 and the app shows the fee as not included.",
-  "source": "planner/public/data/snapshot-2026-12-13.json (market strip 14:32 UTC, settings panel 14:35 UTC, with screenshots in planner/public/data/evidence/2026-12-13/). Entrance fee: [S2]. Expected values are left empty until Tasty adds calculation sheet rows for this market."
+  "source": "planner/public/data/snapshot-2026-12-13.json (market strip 14:32 UTC, settings panel 14:35 UTC, with screenshots in planner/public/data/evidence/2026-12-13/). Entrance fee: [S2]. Expected totalSettlement: docs/scenario-calculations.csv row 11, which uses the same side, size, rates and term."
 }
