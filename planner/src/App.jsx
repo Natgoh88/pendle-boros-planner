@@ -20,7 +20,9 @@ import {
   buildLadder,
   buildResults,
   cushionAt,
+  limitMark,
   liquidationBoundary,
+  markRange,
   toNumericInputs,
 } from "./model.js";
 import { TAB_IDS, readUrl, writeUrl } from "./url.js";
@@ -41,13 +43,6 @@ export default function App() {
   const [howOpen, setHowOpen] = useState(false);
   const [answerVisible, setAnswerVisible] = useState(true);
   const chartRef = useRef(null);
-
-  // Wait for a pause before saving, because browsers limit how often a page can change its URL
-  // and dragging the point changes the inputs many times a second.
-  useEffect(() => {
-    const timer = setTimeout(() => writeUrl(marketId, inputs, tab), 200);
-    return () => clearTimeout(timer);
-  }, [marketId, inputs, tab]);
 
   // On phones, show the pinned summary only while the answer and chart are off screen.
   useEffect(() => {
@@ -93,7 +88,7 @@ export default function App() {
   const probe = (rMark, TRem) => setInputs((prev) => ({ ...prev, rMark, TRem }));
 
   const copyLink = async () => {
-    writeUrl(marketId, inputs, tab);
+    writeUrl(marketId, { ...inputs, rMark }, tab);
     try {
       await navigator.clipboard.writeText(window.location.href);
       setCopied(true);
@@ -106,7 +101,20 @@ export default function App() {
   // Check the inputs as they are at entry, so moving the stress sliders never flags the
   // collateral as too low to open.
   const inputErrors = engine.validateInputs({ ...inputs, TRem: inputs.T, rMark: inputs.rFix });
-  const n = toNumericInputs(inputs);
+  const typed = toNumericInputs(inputs);
+  // Keep the tested rate inside the slider's range when other inputs change that range.
+  const n = { ...typed, rMark: limitMark(typed) };
+  // Blank while the fixed rate is being retyped, so the link doesn't save it as 0.
+  const rMark = inputs.rMark === "" ? "" : n.rMark;
+
+  // Save the inputs in the URL, with the tested rate as shown. Wait for a pause first, because
+  // browsers limit how often a page can change its URL and dragging the point changes the inputs
+  // many times a second.
+  useEffect(() => {
+    const timer = setTimeout(() => writeUrl(marketId, { ...inputs, rMark }, tab), 200);
+    return () => clearTimeout(timer);
+  }, [marketId, inputs, rMark, tab]);
+
   // The headline answer is at entry: full term left and the mark at the fixed rate.
   const atEntry = { ...n, TRem: n.T, rMark: n.rFix };
   // A blank or invalid field would be read as 0, so show no results until it's fixed. Collateral
@@ -195,7 +203,7 @@ export default function App() {
           inputs={n}
           results={stressResults}
           cushion={stressCushion}
-          entryLiquidation={entryResults.liquidationRate}
+          range={markRange(n)}
           onField={setField}
         />
       ),

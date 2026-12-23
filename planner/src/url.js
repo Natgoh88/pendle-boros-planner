@@ -1,5 +1,6 @@
 import { MARKET_FIELDS } from "./fields.js";
 import { MARKETS, marketById } from "./markets.js";
+import { limitMark, toNumericInputs } from "./model.js";
 
 // The inputs live in the URL, so a position can be shared as a link.
 
@@ -12,9 +13,10 @@ export function readUrl() {
   const market = marketById(params.get("m"));
   const inputs = { ...market.inputs };
   let edited = false;
+  const given = new Set();
   for (const name of URL_FIELDS) {
     const raw = params.get(name);
-    if (raw === null) continue;
+    if (raw === null || raw.trim() === "") continue;
     if (name === "side") {
       if (raw === "short" || raw === "long") inputs.side = raw;
       continue;
@@ -22,11 +24,13 @@ export function readUrl() {
     const value = Number(raw);
     if (!Number.isFinite(value)) continue;
     inputs[name] = value;
+    given.add(name);
     if (MARKET_FIELDS.includes(name) && value !== market.inputs[name]) edited = true;
   }
-  // The stress sliders start at entry unless the link says otherwise.
-  if (!params.has("TRem")) inputs.TRem = inputs.T;
-  if (!params.has("rMark")) inputs.rMark = inputs.rFix;
+  // The stress sliders start at entry unless the link has values they could reach.
+  const { T, TRem } = inputs;
+  if (!given.has("TRem") || !Number.isInteger(TRem) || TRem < 1 || TRem > T) inputs.TRem = T;
+  inputs.rMark = given.has("rMark") ? limitMark(toNumericInputs(inputs)) : inputs.rFix;
   const tab = TAB_IDS.includes(params.get("tab")) ? params.get("tab") : TAB_IDS[0];
   return { marketId: market.id, inputs, edited, tab };
 }

@@ -7,7 +7,7 @@ const isNumber = (v) => typeof v === "number" && Number.isFinite(v);
  * "What if the rate moves?" Two sliders drive the mark rate and the days left, and the panel
  * shows the paper loss, the margin Boros would require and whether the position survives.
  */
-export default function StressTest({ inputs, results, cushion, entryLiquidation, onField }) {
+export default function StressTest({ inputs, results, cushion, range, onField }) {
   const unit = inputs.collateralUnit || "ETH";
   const { side, rFix, rMark, T, TRem, C } = inputs;
   // The liquidation rate with the days left on the slider, rounded to 5 dp on the liquidatable
@@ -15,15 +15,6 @@ export default function StressTest({ inputs, results, cushion, entryLiquidation,
   const stressLiquidation = isNumber(results?.liquidationRate)
     ? (side === "long" ? Math.floor : Math.ceil)(results.liquidationRate * 1e5) / 1e5
     : null;
-  // The slider always reaches the current rate and both liquidation points.
-  const span = Math.max(
-    0.2,
-    ...[entryLiquidation, stressLiquidation, rMark]
-      .filter(isNumber)
-      .map((rate) => Math.abs(rate - rFix) * 1.1),
-  );
-  const min = Number((rFix - span).toFixed(4));
-  const max = Number((rFix + span).toFixed(4));
   const move = (rMark - rFix) * 100;
 
   const pnl = results?.unrealisedPnl;
@@ -79,8 +70,8 @@ export default function StressTest({ inputs, results, cushion, entryLiquidation,
               id="stress-rate"
               className="range"
               type="range"
-              min={min}
-              max={max}
+              min={range.min}
+              max={range.max}
               step="0.0005"
               value={isNumber(rMark) ? rMark : rFix}
               onChange={(e) => onField("rMark", Number(e.target.value))}

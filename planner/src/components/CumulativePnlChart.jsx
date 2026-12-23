@@ -57,12 +57,17 @@ export default function CumulativePnlChart({
     scenarios.length > 0;
 
   // Fit the axis to the data (and the liquidation line), not to zero-to-max.
-  const values = hasSeries
-    ? seriesData.flatMap((row) => scenarios.map((s) => row[s.id]).filter(isNumber))
-    : [];
-  if (isNumber(liquidationPnl)) values.push(liquidationPnl);
-  const lo = values.length ? Math.min(...values) : 0;
-  const hi = values.length ? Math.max(...values) : 1;
+  // A loop, because Math.min(...values) fails when a short interval gives too many settlements.
+  let lo = isNumber(liquidationPnl) ? liquidationPnl : Infinity;
+  let hi = isNumber(liquidationPnl) ? liquidationPnl : -Infinity;
+  for (const row of hasSeries ? seriesData : []) {
+    for (const { id } of scenarios) {
+      if (!isNumber(row[id])) continue;
+      if (row[id] < lo) lo = row[id];
+      if (row[id] > hi) hi = row[id];
+    }
+  }
+  if (lo > hi) [lo, hi] = [0, 1];
   // Round the axis out to a clean step (1, 2 or 5 times a power of ten) so ticks are even.
   const raw = Math.max((hi - lo) / 5, 0.0005);
   const mag = 10 ** Math.floor(Math.log10(raw));

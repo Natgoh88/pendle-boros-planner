@@ -163,6 +163,8 @@ export function buildResults(numericInputs) {
   };
 }
 
+const CHART_POINTS = 500;
+
 // Cushion (balance minus liquidation level) per settlement, for each funding path.
 // Both series come from engine functions in docs/spec.md: cumulativeBalance and liquidationLevel.
 export function buildChart(n) {
@@ -189,19 +191,24 @@ export function buildChart(n) {
   if (!level || balances.some((b) => !b)) return { rows: [], series: [], crossings: [] };
 
   const day = (k) => Number(((k * h) / 24).toFixed(2));
-  const rows = level.map((lvl, k) => {
+  // Draw a few hundred points at most. A very short settlement interval gives over 100,000, which
+  // freezes the page. The liquidation days below still check every settlement.
+  const last = level.length - 1;
+  const step = Math.max(1, Math.ceil(last / CHART_POINTS));
+  const rows = [];
+  for (let k = 0; k <= last; k = k < last ? Math.min(k + step, last) : k + 1) {
     const row = { label: day(k) };
     paths.forEach((p, i) => {
-      row[p.id] = balances[i][k] - lvl;
+      row[p.id] = balances[i][k] - level[k];
     });
-    return row;
-  });
+    rows.push(row);
+  }
   const crossings = paths
-    .map((p) => {
-      const k = rows.findIndex((row) => row[p.id] < 0);
+    .map((p, i) => {
+      const k = level.findIndex((lvl, at) => balances[i][at] - lvl < 0);
       return k < 0
         ? null
-        : { id: p.id, label: p.label, day: Math.ceil(rows[k].label), value: rows[k][p.id] };
+        : { id: p.id, label: p.label, day: Math.ceil(day(k)), value: balances[i][k] - level[k] };
     })
     .filter(Boolean);
   return { rows, series: paths.map((p) => ({ id: p.id, label: p.label })), crossings };
@@ -240,6 +247,32 @@ export function liquidationBoundary(n) {
     points.push({ day, rate });
   }
   return points;
+}
+
+/**
+ * The mark rates the stress test can reach. It depends on the fixed rate and the liquidation
+ * rates (at entry and with the days left), never on the mark rate itself, so it can't grow as
+ * the mark is dragged. 1.6 times the distance to liquidation covers every row of the ladder.
+ */
+export function markRange(n) {
+  const { side, N, rFix, C, T, TRem, fMM, tFloor, rFloor } = n;
+  const distances = [T, TRem]
+    .map((days) =>
+      callSafely(engine.liquidationRate, { side, N, rFix, C, TRem: days, fMM, tFloor, rFloor }),
+    )
+    .filter(isNumber)
+    .map((rate) => Math.abs(rate - rFix) * 1.6);
+  const span = distances.length > 0 ? Math.max(0.3, ...distances) : 0.6;
+  return {
+    min: Math.floor((rFix - span) * 1e4) / 1e4,
+    max: Math.ceil((rFix + span) * 1e4) / 1e4,
+  };
+}
+
+/** The mark rate, moved to the nearest end of its range if it's outside. */
+export function limitMark(n) {
+  const { min, max } = markRange(n);
+  return Math.min(max, Math.max(min, n.rMark));
 }
 
 /** The smallest of 1, 2, 2.5 or 5 times a power of ten that is at least `raw`. */
