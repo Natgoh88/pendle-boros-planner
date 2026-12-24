@@ -1,4 +1,4 @@
-Lim Minzhe — Research Part A (Boros)
+Lim Minzhe, Research Part A (PTs)
 
 ## Part A: What a principal token buyer locks in
 
