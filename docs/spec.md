@@ -163,8 +163,9 @@ These are implemented in `planner/src/engine/boros.js`. Signatures were fixed at
 2. **Funding dries up:** 0% for the whole period.
 3. **Funding flips negative:** -5%.
 4. **Funding spikes:** 30%.
-5. **Historical replay:** real funding over a past 60-day window from the Boros exports.
-6. **Rate shock:** mark rate jumps by the largest one-day move in Boros history (Tasty finds it), and separately by a 10-point stress.
+5. **Rate shock:** mark rate jumps by 10 points, and separately by 11.15 points, the largest 24-hour rise in the Binance ETHUSDT data (`analysis/mark-move-findings.md`).
+
+A 60-day historical replay was planned and dropped on 25 Dec. The backtest already replays real funding across past markets.
 
 ## Worked example (illustrative inputs)
 

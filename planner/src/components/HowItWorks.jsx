@@ -86,6 +86,11 @@ export default function HowItWorks({ open, onClose }) {
             fixed rate
           </text>
         </svg>
+        <p>
+          A <strong>perp</strong> is a futures contract that never expires. To keep its price close
+          to ETH, one side pays the other a small amount called funding. <strong>1 YU</strong> is
+          the funding on 1 ETH of that perp until the Boros market matures.
+        </p>
         <ol>
           <li>
             <strong>Alex earns funding, but it keeps changing.</strong> Holding 10 ETH and shorting
