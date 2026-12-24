@@ -15,7 +15,7 @@ Keep each section concise. Every number needs a ledger id like [S12] or a calc s
 
 Both products fix a rate, but neither one guarantees the final result. A buyer of our example PT locks in about 2.54% a year, measured in stETH, if they hold to maturity and it redeems in full. [S14, S18, S19] A trader who shorts YU on Boros swaps changing funding for a fixed rate, which was 4.02% a year on 13 Dec 2026, or 3.85% after fees. [S2, S33]
 
-The Boros rate only holds if the position isn't liquidated first. In our backtest of 446 past positions, fixing beat floating 54% of the time, by 0.42 points a year on average. But 8.1% of those with 1.5 times the initial margin were liquidated before maturity. [backtest, summary.csv] Pendle's hedging guide tells someone hedging the funding they receive to look only at the current rate, and never mentions collateral or liquidation. [S34] We found that collateral is what decides whether the fixed rate lasts.
+The Boros rate only holds if the position isn't liquidated first. We simulated 446 positions on past Boros markets. Fixing beat floating 54% of the time, and the average gain was 0.42 points a year. But with 1.5 times the initial margin posted, 8.1% of the positions were liquidated before maturity. [backtest, summary.csv] Pendle's hedging guide tells someone hedging the funding they receive to look only at the current rate, and never mentions collateral or liquidation. [S34] We found that collateral is what decides whether the fixed rate lasts.
 
 ## Part A: What a principal token buyer locks in
 
