@@ -121,7 +121,7 @@ The backtest asks a simple question: if someone like Alex had shorted 10 YU on p
 
 The spread of outcomes matters more than the average. Windows that started 60 days before maturity were steady: 63% came out ahead and the worst was 3.73 points behind. Windows that started 14 days out had a worst case of 66 points behind. The five worst were all crude oil markets on Hyperliquid, where the short locked in a rate between -61% and -110% and funding then came in less negative. For ETHUSDT on Binance, Alex's market, 24 of 36 windows came out ahead, with an average gain of 1.06 points a year. [backtest, entry_results.csv]
 
-The bigger risk was not getting there. With collateral of 1.5 times the initial margin, 36 of the 446 short positions (8.1%) were liquidated before maturity. That fell to 2.5% with twice the margin and 0.9% with three times. [backtest, summary.csv] In 7 of the 36 cases at 1.5 times, the fixed rate would have beaten floating funding by maturity, so the trader was right about funding and still lost the hedge. [backtest, entry_results.csv]
+The bigger risk was not getting there. With collateral of 1.5 times the initial margin, 36 of the 446 short positions (8.1%) were liquidated before maturity. That fell to 2.5% with twice the margin and 0.9% with three times. [backtest, summary.csv] On Alex's market, 5 of the 36 windows were liquidated at 1.5 times and none at twice the margin. [backtest, entry_results.csv] In 7 of the 36 cases at 1.5 times, the fixed rate would have beaten floating funding by maturity, so the trader was right about funding and still lost the hedge. [backtest, entry_results.csv]
 
 ### Method in brief
 
