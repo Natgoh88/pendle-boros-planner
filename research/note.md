@@ -2,6 +2,8 @@
 
 NUS FinTech Society, Team 2. Nathaniel Goh (lead), Minzhe Lim, Renee, Kabir Basu, Alger Yu, Tasty Salmon.
 
+Part A and the blockchain section are by Minzhe. Part B and the backtest write-up are by Renee. Tasty ran the backtest and collected the data. Kabir and Alger built the planner. Nathaniel edited the note.
+
 Data as of 13 Dec 2026 unless stated. Simulated funds only. Not financial advice.
 
 <!--
@@ -11,17 +13,19 @@ Keep each section concise. Every number needs a ledger id like [S12] or a calc s
 
 ## Summary
 
-<!-- Nathaniel writes this last, during the review window. 4 to 5 sentences: the answer, the key number, the finding that challenges the marketing. -->
+Both products fix a rate, but neither one guarantees the final result. A buyer of our example PT locks in about 2.54% a year, measured in stETH, if they hold to maturity and it redeems in full. [S14, S18, S19] A trader who shorts YU on Boros swaps changing funding for a fixed rate, which was 4.02% a year on 13 Dec 2026, or 3.85% after fees. [S2, S33]
 
-## Part A: What a principal token buyer locks in (Minzhe)
+The Boros rate only holds if the position isn't liquidated first. We simulated 446 positions on past Boros markets. Fixing beat floating 54% of the time, and the average gain was 0.42 points a year. But with 1.5 times the initial margin posted, 8.1% of the positions were liquidated before maturity. [backtest, summary.csv] Pendle's hedging guide tells someone hedging the funding they receive to look only at the current rate, and never mentions collateral or liquidation. [S34] We found that collateral is what decides whether the fixed rate lasts.
+
+## Part A: What a principal token buyer locks in
 
 ### How PTs work
 
-Suppose you buy one PT-wstETH and hold it to maturity. How much wstETH should you expect back? The clue is in the full market name, **PT-wstETH (stETH)**. The asset in brackets is the unit Pendle uses to measure principal. If redemption works as expected, you receive **one stETH worth of wstETH**. The number of wstETH tokens you receive depends on how much stETH each one represents at maturity. [S5, S6, S14]
+Suppose someone buys one PT-wstETH and holds it to maturity. How much wstETH do they get back? The full market name, **PT-wstETH (stETH)**, gives the answer. The asset in brackets is the unit Pendle uses to measure principal. If redemption works as expected, the buyer receives **one stETH worth of wstETH**. The number of wstETH tokens depends on how much stETH each one represents at maturity. [S5, S6, S14]
 
 That distinction matters because wstETH is a wrapped form of Lido's stETH. As staking rewards accrue, each wstETH represents more stETH. Someone holding wstETH directly benefits from that increase. A principal token (PT) buyer gives up those future rewards in exchange for buying the principal at a discount. [S5, S6, S31]
 
-Pendle makes this trade possible by wrapping the yield-bearing asset in a standardised yield token (SY). A holder can split SY into a PT and a yield token (YT). The PT carries the claim on principal. The YT receives the yield generated up to maturity. The two trade separately, so a buyer can purchase PT directly without ever holding YT. [S5, S6]
+Pendle makes this trade possible by wrapping the yield-bearing asset in a standardised yield token (SY). A holder can split SY into a PT and a yield token (YT). The PT carries the claim on principal. The YT receives the yield generated up to maturity. The two trade separately, so a buyer can purchase PT directly without ever holding YT. [S5, S6] Most of what we know about how PTs work comes from Pendle's own docs, so those claims are theirs and not independently checked.
 
 ![Pendle PT and Boros funding rate mechanics](diagram/mechanics.drawio.png)
 
@@ -35,17 +39,17 @@ A PT pays no periodic interest. The buyer earns the difference between what they
 
 #### Running example: PT-wstETH
 
-On 13 December 2026 at 14:00 UTC, one PT in the Ethereum market maturing on 30 December 2027 cost about **0.97414 stETH**. We recovered the historical quotes on 15 December. A buyer paying that price would gain **0.02586 stETH** if they redeemed in full. Relative to the amount spent, that works out to a **2.65% return** over roughly 381 days. [S14, S18, S19]
+On 13 Dec 2026 at 14:00 UTC, one PT in the Ethereum market maturing on 30 Dec 2027 cost about **0.97414 stETH**. We pulled these past quotes on 15 Dec. A buyer paying that price would gain **0.02586 stETH** if they redeemed in full. Relative to the amount spent, that works out to a **2.65% return** over roughly 381 days. [S14, S18, S19]
 
 Annualising that return gives an **annual percentage yield (APY) of 2.54%**, close to the **2.53%** Pendle reported. We used a separate stETH price from DefiLlama. The [APY appendix](pt-apy.md) shows the calculation, why the estimates can differ and how to check Pendle's figure using the saved market data. [S6, S9, S18, S19]
 
 ### Assumptions behind the fixed outcome
 
-The example assumes the buyer can trade at the quoted price, hold through maturity and redeem in full. A large order can move the price against the buyer. Paying more for the same claim leaves a smaller discount. Swap fees and gas further reduce the gain. [S5, S9, S10]
+The example assumes the buyer can trade at the quoted price, hold to maturity and redeem in full. A large order can push the price up, which leaves a smaller discount. Swap fees and gas reduce the gain further. [S5, S9, S10]
 
 Full redemption also depends on the backing of the PT. Pendle tracks the highest recorded exchange rate for the yield-bearing asset, called the watermark. If each wstETH represents less stETH at maturity than it did at that high point, the PT can redeem for less than one stETH worth. [S8]
 
-Some impairment would still leave the buyer ahead. The break-even point in our example is 0.97414 stETH per PT before costs. Below that, even a buyer who waited until maturity would lose stETH. [S8, S18, S19]
+A small shortfall would still leave the buyer ahead. In our example, the break-even point is 0.97414 stETH per PT before costs. Below that, even a buyer who waited until maturity would lose stETH. [S8, S18, S19]
 
 ### Risks that remain
 
@@ -55,17 +59,17 @@ Some impairment would still leave the buyer ahead. The break-even point in our e
 
 **Selling early.** A buyer who needs cash before maturity sells at the prevailing market price. If new buyers demand a higher yield for the same remaining term, they will pay less for the same claim. Thin liquidity can make a large sale especially costly. [S7, S11, S12]
 
-**Yield and points.** The underlying APY of 2.31% in our snapshot reflects past performance. Staking rewards could rise enough for holding wstETH directly to beat the PT. Where a programme awards points to YT holders, the PT buyer also gives up those points. [S5, S6, S13, S18]
+**Yield and points.** The 2.31% underlying APY in our snapshot is what wstETH earned in the past. Staking rewards could rise enough for holding wstETH directly to beat the PT. Where a programme awards points to YT holders, the PT buyer also gives up those points. [S5, S6, S13, S18]
 
 **Rollover.** The original discount covers only the period until maturity. To keep earning a fixed return, the buyer needs to buy another PT with a later maturity. The rate available then could be lower. [S5, S32]
 
 **Looped PT collateral.** Where a lender accepts PT as collateral, a buyer can pledge it, borrow, buy more PT and repeat. Rising borrowing costs can consume the discount. If the lender's price oracle marks down the collateral enough, the lender can liquidate the position before maturity. Someone who pays entirely with their own funds avoids this liquidation risk. [S10, S11]
 
-## Part B: What fixing a funding rate on Boros means (Renee)
+## Part B: What fixing a funding rate on Boros means
 
 ### How a Boros position works
 
-Boros lets people trade the funding rate of a perp. The unit is called a YU. One YU-ETHUSDT-Binance pays the floating funding on 1 ETH of the Binance ETHUSDT perp until maturity. [S15]
+A perp is a futures contract that never expires, and its traders pay each other funding to keep its price near the spot price. [S21] Boros lets people trade that funding rate. The unit is called a YU. One YU-ETHUSDT-Binance pays the floating funding on 1 ETH of the Binance ETHUSDT perp until maturity. [S15]
 
 Every trade has two sides. Long YU pays a fixed rate and receives the floating rate. Short YU pays the floating rate and receives the fixed rate. The fixed rate is the implied APR at the moment you enter. [S1]
 
@@ -81,7 +85,7 @@ Fees come out of this. Alex pays a taker fee to open, a settlement fee every per
 
 If everything goes to plan, Alex ends up with that amount whether funding goes to zero, turns negative or spikes. This is the useful part of Boros. It also works in both directions. If funding averages 30%, Alex still keeps only 3.85% and gives up the rest.
 
-Three things limit what "fixed" means here. The rate is in ETH, so its USD value still moves. It covers 10 ETH of notional and nothing more. It also ends at maturity, on 29 January 2027 for our market, and after that Alex has to take whatever rate is on offer.
+Three things limit what "fixed" means here. The rate is in ETH, so its USD value still moves. It covers 10 ETH of notional and nothing more. It also ends at maturity, on 29 Jan 2027 for our market, and after that Alex has to take whatever rate is on offer.
 
 ### Costs and exposures outside the rate
 
@@ -99,9 +103,9 @@ Alex can be right about funding and still lose the hedge. The mark rate and the 
 
 **Forced closing and contract risk.** In extreme cases Boros can close a healthy position to cover one that is failing, and losses can be shared. [S20] The contracts can also be upgraded or paused, and liquidations are done by accounts that Pendle approves. [S22] None of this is included in the 3.85%.
 
-So Alex does swap a floating rate for a fixed one, but the result still depends on margin. The fixed rate is best read as what Alex gets if nothing goes wrong before 29 January. Most of what we know about how Boros works comes from Pendle's own docs, so those claims are theirs and not independently checked.
+So Alex does swap a floating rate for a fixed one, but the result still depends on margin. The fixed rate is best read as what Alex gets if nothing goes wrong before 29 Jan. Most of what we know about how Boros works comes from Pendle's own docs, so those claims are theirs and not independently checked.
 
-## PT vs Boros compared (Minzhe and Renee)
+## PT vs Boros compared
 
 | | Pendle PT | Boros short YU |
 | --- | --- | --- |
@@ -113,9 +117,13 @@ So Alex does swap a floating rate for a fixed one, but the result still depends 
 | Exiting early | Sell at prevailing market prices, subject to implied yield movements, liquidity, fees and slippage. [S7, S9, S10] | Close at the market's current rate, which can mean a gain or a loss, and pay another taker fee on a market order. [S1, S2] |
 | Who it's for | Holders seeking a predetermined implied return in their accounting asset while accepting underlying asset and protocol risks. [S5, S7, S8] | Traders who collect floating funding and want a steadier rate, and who can watch their margin. Alex is our example. [S1, S3] |
 
-## Did fixing pay? Backtest on Boros history (Renee, numbers from Tasty)
+The two rates shouldn't be compared directly. The PT figure is an APY, which includes compounding, while the Boros figure is a simple yearly rate. [S9, docs/spec.md] They also cover different periods, about 381 days and 46 days.
+
+## Did fixing pay? Backtest on Boros history
 
 ![Boros fixed versus realised funding and modelled survival](exhibit/backtest.png)
+
+*Figure 2. Fixed rate at entry against realised funding for each window, with modelled liquidations marked. Simulated positions only. [backtest]*
 
 The backtest asks a simple question: if someone like Alex had shorted 10 YU on past Boros markets and held to maturity, did the fixed rate beat the floating funding they gave up? Across 446 entry windows in 220 markets, the short side came out ahead after fees in 54% of them, with an average gain of 0.42 points a year. [backtest, summary.csv] So fixing roughly broke even. It worked like insurance, not like a source of extra profit.
 
@@ -125,7 +133,7 @@ The bigger risk was not getting there. With collateral of 1.5 times the initial 
 
 ### Method in brief
 
-Tasty replayed the 220 Boros markets with usable data that matured by 30 Nov 2026, using hourly mark rates and the recorded settlement payments. Each test position is 10 YU, opened at the recorded mid rate 60, 30 or 14 days before maturity, with 1.5, 2 or 3 times the initial margin as collateral. Fees are taken from Boros's settings, and margin follows docs/spec.md. A position counts as liquidated when collateral plus unrealised P&L falls below maintenance margin at any hourly check. The long side was also tested, as a separate comparison. Full method: analysis/backtest.ipynb and research/exhibit/README.md.
+We replayed the 220 Boros markets with usable data that matured by 30 Nov 2026, using hourly mark rates and the recorded settlement payments. Each test position is 10 YU, opened at the recorded mid rate 60, 30 or 14 days before maturity, with 1.5, 2 or 3 times the initial margin as collateral. Fees are taken from Boros's settings, and margin follows docs/spec.md. A position counts as liquidated when collateral plus unrealised P&L falls below maintenance margin at any hourly check. The long side was also tested, as a separate comparison. Full method: analysis/backtest.ipynb and research/exhibit/README.md.
 
 ### Caveats
 
@@ -139,7 +147,7 @@ Tasty replayed the 220 Boros markets with usable data that matured by 30 Nov 202
 
 ## What the marketing leaves out
 
-Boros presents fixing as simple. Pendle's docs say a trader with a cash-and-carry position can lock in the current rate by opening a short YU position. [S35] Its hedging guide goes further: someone hedging funding they receive only needs to look at the current implied APR, and the page says nothing about collateral, margin or liquidation. [S34] To be fair, the introduction page does say that positions need collateral and can be liquidated, but in a different section from the claim about locking in the rate. [S35]
+Boros presents fixing as simple. Pendle's docs say a trader with a cash-and-carry position can lock in the current rate by opening a short YU position. [S35] Pendle's hedging guide goes further: someone hedging funding they receive only needs to look at the current implied APR, and the page says nothing about collateral, margin or liquidation. [S34] To be fair, the introduction page does say that positions need collateral and can be liquidated, but in a different section from the claim about locking in the rate. [S35]
 
 Our results say the rate is not the deciding number. Collateral is. In the backtest, 1 in 12 short hedges with 1.5 times the initial margin were liquidated before maturity, and some of them were right about funding. [backtest, summary.csv] In the planner, Alex posting the 0.049 ETH minimum on the 13 Dec market is liquidated if the mark rate rises from 4.02% to about 5.3%. [S33, docs/spec.md] A hedger who looks only at the implied APR is choosing a rate without choosing whether the position survives. The fixed rate is only dependable for traders who post well above the minimum and watch their margin.
 
@@ -160,7 +168,7 @@ We would be wrong, or at least overstating the problem, if any of these turned o
 
 The view would get stronger if real liquidations on Boros clustered in hedging positions, or if rates swung more sharply near maturity than they have so far.
 
-## Is blockchain needed? (Minzhe)
+## Is blockchain needed?
 
 Neither payoff requires a blockchain. A central intermediary could keep separate records of who owns the principal and who receives the yield. It could also settle a fixed rate against a floating one. Pendle's smart contracts turn principal and yield into separate tokens. According to Pendle, a buyer can trade the PT separately from the YT or use it as collateral in another protocol that accepts it. [S5, S6] Boros uses the blockchain to settle Alex's swap against posted collateral. Binance still sets the funding rate off-chain. An oracle supplies that rate to Boros, which credits or debits Alex's collateral based on the difference between the fixed and floating rates. [S1, S22, S28] If the oracle reports a different rate from the one Binance applies to Alex's position, the two floating payments no longer cancel.
 
@@ -170,4 +178,4 @@ Neither payoff requires a blockchain. A central intermediary could keep separate
 
 ## Sources
 
-See `research/source_ledger.csv`.
+Every [S] number refers to a row in the [source ledger](source_ledger.csv), with its link and the date we opened it.
