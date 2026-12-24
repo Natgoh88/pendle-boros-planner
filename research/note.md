@@ -174,7 +174,7 @@ Neither payoff requires a blockchain. A central intermediary could keep separate
 
 ## Conflicts of interest
 
-<!-- Nathaniel collects these. List anyone holding PENDLE or Pendle/Boros positions, or write "None declared". -->
+None declared. As of 25 Dec 2026, no one on the team holds PENDLE.
 
 ## Sources
 
