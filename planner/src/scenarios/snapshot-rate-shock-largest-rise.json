@@ -1,0 +1,34 @@
+{
+  "name": "Upward mark-rate shock, 11.15 percentage points (snapshot settings)",
+  "description": "Hypothetical mark-rate rise from 4.02% to 15.17% with 45 assumed days remaining, using the largest 24-hour rise in the Binance ETHUSDT data. Separately projects constant 3.76% funding over the full 46-day term. Simulated funds only.",
+  "asOf": "2026-12-13T14:32:00Z",
+  "status": "draft",
+  "dataKind": "illustrative",
+  "exampleSet": "snapshot",
+  "kind": "mark-rate-shock",
+  "inputs": {
+    "side": "short",
+    "N": 10,
+    "rFix": 0.0402,
+    "rFloat": 0.0376,
+    "rMark": 0.1517,
+    "T": 46,
+    "TRem": 45,
+    "h": 8,
+    "C": 1,
+    "fIM": 0.65,
+    "fMM": 0.44,
+    "rFloor": 0.06,
+    "tFloor": 10,
+    "fT": 0.0005,
+    "fS": 0.001
+  },
+  "expected": {
+    "totalSettlement": 0.0032767123,
+    "unrealisedPnl": -0.1374657534,
+    "maintenanceMargin": 0.0822920548,
+    "netBalance": 0.8625342466
+  },
+  "assumptions": "Uses observed market 251 settings captured on 13 Dec 2026. The 46-day term comes from a rounded UI day count and is an assumption, not verified exact expiry. Entrance and liquidation fees were not captured and are omitted, not zero. No effective fixed rate is supplied. N=10 and C=1 ETH are assumed. totalSettlement is Boros-only fixed-minus-floating cash flow before fees over 46 days (138 full eight-hour settlements), conditional on holding to maturity. For this projection only, funding is assumed constant at 3.76%; the mark shock does not determine funding. The projected full-term settlement is NOT added to netBalance: netBalance is a separate point-in-time check with current C=1, ignoring any earlier settlements or fees. TRem=45 is assumed. The 11.15-point rise is the largest 24-hour increase in the Binance ETHUSDT markets (analysis/mark-move-findings.md). It ended one hour before that market matured. With at least 7 days left, the largest rise was 3.61 points, so this is a stress test and not a move seen at this distance from maturity. No survival guarantee or trading recommendation is provided.",
+  "source": "docs/scenario-calculations.csv row 13, calculated from docs/spec.md with 50-digit decimal arithmetic, not the engine. The same method reproduces row 11. Computed by the project lead with Claude Code, not yet checked by Tasty. Not in docs/calculation-sheet.xlsx. ETH expectations rounded once to 10 decimal places."
+}

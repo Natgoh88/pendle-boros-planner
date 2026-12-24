@@ -4,8 +4,8 @@ import driesUpScenario from "../scenarios/funding-dries-up.json";
 import negativeScenario from "../scenarios/funding-flips-negative.json";
 import spikeScenario from "../scenarios/funding-spikes.json";
 import rateShockScenario from "../scenarios/rate-shock.json";
+import largestRiseScenario from "../scenarios/rate-shock-largest-rise.json";
 
-// A row with no scenario file is hidden. To show it, import its file and set it here.
 const SCENARIO_ROWS = [
   { key: "flat", label: "Flat (at entry implied APR)", scenario: flatScenario },
   {
@@ -29,19 +29,14 @@ const SCENARIO_ROWS = [
     scenario: rateShockScenario,
   },
   {
-    key: "historical",
-    label: "Historical replay (60-day window)",
-    scenario: null,
-  },
-  {
-    key: "shock-max-1d",
-    label: "Rate shock (max 1-day move)",
-    scenario: null,
+    key: "shock-largest-rise",
+    label: "Rate shock (largest 24-hour rise, 11.15 points)",
+    scenario: largestRiseScenario,
   },
 ];
 
 function computeRow(row, baseInputs, buildResults) {
-  const scenarioInputs = row.scenario?.inputs ?? {};
+  const scenarioInputs = row.scenario.inputs;
   // Each row stands on its own scenario file. Only the collateral unit and the two inputs the
   // files leave out (daily volatility and the liquidation fee) come from the base inputs, and
   // neither affects these columns. A file without TRem or rMark is at entry.
@@ -82,9 +77,7 @@ const COLUMNS = [
 
 export default function ScenarioComparison({ inputs = {}, buildResults }) {
   const unit = inputs.collateralUnit || "ETH";
-  const rows = SCENARIO_ROWS.filter((row) => row.scenario).map((row) =>
-    computeRow(row, inputs, buildResults),
-  );
+  const rows = SCENARIO_ROWS.map((row) => computeRow(row, inputs, buildResults));
 
   return (
     <section className="panel" aria-labelledby="scenario-comparison-heading">
@@ -131,7 +124,9 @@ export default function ScenarioComparison({ inputs = {}, buildResults }) {
         Every input comes from the scenario files in planner/src/scenarios. Rows without a mark rate
         or days left are valued at entry, with 60 days to go, so their liquidation rate is 33.58%.
         The spec&apos;s 34.1% is the same position a day later, with 59 days left, as in the rate
-        shock row.
+        shock rows. The 11.15-point rise is the largest in 24 hours on any Binance ETHUSDT market in
+        our data. It ended an hour before that market matured, so on a position with 59 days left it
+        is a stress test, not a move we have seen.
       </p>
     </section>
   );

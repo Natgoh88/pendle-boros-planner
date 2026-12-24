@@ -1,6 +1,6 @@
 # Saved scenarios
 
-Two sets of five presets are kept in this directory. Existing filenames remain the illustrative worked examples; `snapshot-` filenames use the 13 Dec market settings. No engine or UI implementation is changed here.
+Two sets of six presets are kept in this directory. Existing filenames remain the illustrative worked examples; `snapshot-` filenames use the 13 Dec market settings. No engine or UI implementation is changed here.
 
 Expected answers are independent of the engine. The draft calculation sheet is `docs/scenario-calculations.csv`: open it in Excel or Google Sheets to inspect the numeric inputs, formulas and reference answers. It was calculated from `docs/spec.md` and checked against `docs/calculation-sheet.xlsx` where matching cells exist. New illustrative settlement calculations are in the CSV, not claimed as existing Excel cells.
 
@@ -40,6 +40,17 @@ Both shock files also retain their point-in-time margin checks:
 
 Here `C=1 ETH` is the current balance. `netBalance = C + unrealisedPnl`. Do not add the projected full-term settlement to this point-in-time balance or infer past settlements and fees. Both balances exceed maintenance margin at these marks only. This does not prove survival along a funding or mark path. Equality with MM is not liquidatable under the spec. The 10-percentage-point shock is assumed, not the largest historical one-day move in #56.
 
+### Largest 24-hour rise
+
+`rate-shock-largest-rise.json` and `snapshot-rate-shock-largest-rise.json` repeat the two mark shocks with +11.15 points instead of +10. That is the largest 24-hour increase in the Binance ETHUSDT markets, from `analysis/mark-move-findings.md`. It ended one hour before that market matured. With at least 7 days left the largest was +3.61 points, so these files are stress tests.
+
+| Set            | Mark shock      | Days remaining | Unrealised PnL | Maintenance margin | Net balance  | CSV row |
+| -------------- | --------------- | -------------- | -------------- | ------------------ | ------------ | ------- |
+| Worked example | 6% to 17.15%    | 59             | -0.1802328767  | 0.2744469863       | 0.8197671233 | 12      |
+| Snapshot-based | 4.02% to 15.17% | 45             | -0.1374657534  | 0.0822920548       | 0.8625342466 | 13      |
+
+Settlement, liquidation rate and penalty are the same as in the 10-point files, because none of them depends on the mark rate. These two rows were computed from `docs/spec.md` by the project lead with Claude Code, not by Tasty or the engine, and Tasty hasn't checked them yet. They are not in `docs/calculation-sheet.xlsx`.
+
 ### Daily range, liquidation rate and penalty
 
 These are in the CSV and in `docs/calculation-sheet.xlsx` (**Worked example** B87:B94, **Snapshot 13 Dec** B58:B67). They are not in the JSON `expected` blocks yet, because `scenarios.test.js` has no mapping for them and would fail. Kabir can add the mapping first.
@@ -74,7 +85,7 @@ These are in the CSV and in `docs/calculation-sheet.xlsx` (**Worked example** B8
 
 ## Integration and verification
 
-- All ten JSON files stay at the directory root so the existing `*.json` fixture-test import includes both sets. Original filenames remain compatible with existing imports. A UI selector for both sets is Alger's work and is not added here.
+- All twelve JSON files stay at the directory root so the existing `*.json` fixture-test import includes both sets. Original filenames remain compatible with existing imports. A UI selector for both sets is Alger's work and is not added here.
 - Inputs use decimal rates, days, hours and ETH. A scalar `rFloat` means constant funding at every settlement; the fixture tests expand it to a path.
 - `expected` is a partial answer set, not a complete engine response. `maintenanceMargin` and `netBalance` are descriptive output labels.
 - ETH references are rounded once to 10 decimal places. The existing fixture tests compare to four decimal places. Display collateral to five decimal places and rates as percentages to two decimal places.
