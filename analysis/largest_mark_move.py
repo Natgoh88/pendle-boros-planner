@@ -19,6 +19,8 @@ from validate_markets import finite, read_archive, whole_number
 
 HOUR = 3600
 DAY = 24 * HOUR
+# Alex's hedge is on Binance ETHUSDT, so the planner's shock comes from this group.
+PLANNER_GROUP = "-BINANCE-ETHUSDT-"
 
 
 def iso_utc(timestamp):
@@ -110,6 +112,7 @@ def scan_archive(path):
     def render(pairs):
         return {key: serialise_pair(value, market_rates[value["market"]])
                 for key, value in extremes(pairs).items()}
+    planner_pairs = [pair for pair in complete if PLANNER_GROUP in pair["market"]]
     timestamps = [t for values in market_rates.values() for t in values]
     digest = hashlib.sha256()
     with path.open("rb") as handle:
@@ -132,6 +135,11 @@ def scan_archive(path):
                 "invalid_or_off_hour_timestamps", "duplicate_timestamps", "invalid_mark_records"))},
         "complete_window_extremes": render(complete),
         "endpoint_only_extremes": render(endpoint),
+        "binance_ethusdt": {
+            "markets": sum(PLANNER_GROUP in name for name in markets),
+            "complete_pairs": len(planner_pairs),
+            "complete_window_extremes": render(planner_pairs),
+        },
     }
 
 
