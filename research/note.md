@@ -125,7 +125,7 @@ The bigger risk was not getting there. With collateral of 1.5 times the initial 
 
 ### Method in brief
 
-Tasty replayed every Boros market that matured by 30 Nov 2026, using hourly mark rates and the recorded settlement payments. Each test position is 10 YU, opened at the recorded mid rate 60, 30 or 14 days before maturity, with 1.5, 2 or 3 times the initial margin as collateral. Fees are taken from Boros's settings, and margin follows docs/spec.md. A position counts as liquidated when collateral plus unrealised P&L falls below maintenance margin at any hourly check. The long side was also tested, as a separate comparison. Full method: analysis/backtest.ipynb and research/exhibit/README.md.
+Tasty replayed the 220 Boros markets with usable data that matured by 30 Nov 2026, using hourly mark rates and the recorded settlement payments. Each test position is 10 YU, opened at the recorded mid rate 60, 30 or 14 days before maturity, with 1.5, 2 or 3 times the initial margin as collateral. Fees are taken from Boros's settings, and margin follows docs/spec.md. A position counts as liquidated when collateral plus unrealised P&L falls below maintenance margin at any hourly check. The long side was also tested, as a separate comparison. Full method: analysis/backtest.ipynb and research/exhibit/README.md.
 
 ### Caveats
 
