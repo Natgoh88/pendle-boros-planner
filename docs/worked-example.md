@@ -52,4 +52,6 @@ Boros can fix Alex's rate, but only if Alex posts enough collateral to stay in u
 - Entrance fee: 0.00027 ETH, the Boros docs example [S2], because the snapshot did not record it.
 - Days to maturity: 46, the rounded number Boros shows.
 - The table assumes Binance pays the same rate Boros reads and Alex holds to maturity. Perp trading fees are left out. The jump in section 4 ignores one day of fees and settlements.
-- The planner's "Load worked example" button still uses the made-up 6% and 60 days from docs/spec.md, so its numbers are different.
+- To follow along in the planner, keep **13 Dec market** selected, which is how it opens. The **If funding changes** tab shows section 3. It uses the 3.76% funding estimate where this table uses 4.02%, and the total is the same. For section 4, press **+10 pts** under **Stress test** and set the days left to 45.
+- For the minimum collateral, press **Minimum**. The exact amount is 0.04915 ETH, so typing 0.049 is just too low.
+- **Spec example** in the planner uses the made-up 6% and 60 days from docs/spec.md, so its numbers are different.
