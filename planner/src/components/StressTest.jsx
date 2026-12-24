@@ -7,7 +7,7 @@ const isNumber = (v) => typeof v === "number" && Number.isFinite(v);
  * "What if the rate moves?" Two sliders drive the mark rate and the days left, and the panel
  * shows the paper loss, the margin Boros would require and whether the position survives.
  */
-export default function StressTest({ inputs, results, cushion, entryLiquidation, onField }) {
+export default function StressTest({ inputs, results, cushion, range, onField }) {
   const unit = inputs.collateralUnit || "ETH";
   const { side, rFix, rMark, T, TRem, C } = inputs;
   // The liquidation rate with the days left on the slider, rounded to 5 dp on the liquidatable
@@ -15,15 +15,6 @@ export default function StressTest({ inputs, results, cushion, entryLiquidation,
   const stressLiquidation = isNumber(results?.liquidationRate)
     ? (side === "long" ? Math.floor : Math.ceil)(results.liquidationRate * 1e5) / 1e5
     : null;
-  // The slider always reaches the current rate and both liquidation points.
-  const span = Math.max(
-    0.2,
-    ...[entryLiquidation, stressLiquidation, rMark]
-      .filter(isNumber)
-      .map((rate) => Math.abs(rate - rFix) * 1.1),
-  );
-  const min = Number((rFix - span).toFixed(4));
-  const max = Number((rFix + span).toFixed(4));
   const move = (rMark - rFix) * 100;
 
   const pnl = results?.unrealisedPnl;
@@ -56,99 +47,103 @@ export default function StressTest({ inputs, results, cushion, entryLiquidation,
         )}
       </div>
       <p className="panel-sub">
-        What happens to the position if the Boros rate jumps? This is a what-if, not a forecast.
+        The same point as on the chart, with finer control. This is a what-if, not a forecast.
       </p>
-
-      <div className="sliders">
-        <div className="slider">
-          <div className="slider-head">
-            <label htmlFor="stress-rate">
-              <Term def="The rate Boros uses to value your position. It's a recent average of traded rates, so it can move away from the rate you locked in.">
-                Boros mark rate
-              </Term>
-            </label>
-            <span className="num slider-value">
-              {formatPercent(rMark)}{" "}
-              <span className={move > 0 ? "delta up" : move < 0 ? "delta down" : "delta"}>
-                {move >= 0 ? "+" : "−"}
-                {Math.abs(move).toFixed(2)} pts
+      <div className="split">
+        <div className="sliders">
+          <div className="slider">
+            <div className="slider-head">
+              <label htmlFor="stress-rate">
+                <Term def="The rate Boros uses to value your position. It's a recent average of traded rates, so it can move away from the rate you locked in.">
+                  Boros mark rate
+                </Term>
+              </label>
+              <span className="num slider-value">
+                {formatPercent(rMark)}{" "}
+                <span className={move > 0 ? "delta up" : move < 0 ? "delta down" : "delta"}>
+                  {move >= 0 ? "+" : "−"}
+                  {Math.abs(move).toFixed(2)} pts
+                </span>
               </span>
-            </span>
+            </div>
+            <input
+              id="stress-rate"
+              className="range"
+              type="range"
+              min={range.min}
+              max={range.max}
+              step="0.0005"
+              value={isNumber(rMark) ? rMark : rFix}
+              onChange={(e) => onField("rMark", Number(e.target.value))}
+            />
+            <div className="picks" role="group" aria-label="Rate presets">
+              {presets.map((p) => (
+                <button
+                  key={p.label}
+                  type="button"
+                  onClick={() => onField("rMark", Number(p.rate.toFixed(6)))}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
           </div>
-          <input
-            id="stress-rate"
-            className="range"
-            type="range"
-            min={min}
-            max={max}
-            step="0.0005"
-            value={isNumber(rMark) ? rMark : rFix}
-            onChange={(e) => onField("rMark", Number(e.target.value))}
-          />
-          <div className="picks" role="group" aria-label="Rate presets">
-            {presets.map((p) => (
-              <button
-                key={p.label}
-                type="button"
-                className="pick"
-                onClick={() => onField("rMark", Number(p.rate.toFixed(6)))}
-              >
-                {p.label}
-              </button>
-            ))}
+
+          <div className="slider">
+            <div className="slider-head">
+              <label htmlFor="stress-days">Days left to maturity</label>
+              <span className="num slider-value">
+                {TRem} <span className="delta">of {T}</span>
+              </span>
+            </div>
+            <input
+              id="stress-days"
+              className="range"
+              type="range"
+              min="1"
+              max={Math.max(1, T)}
+              step="1"
+              value={isNumber(TRem) ? TRem : T}
+              onChange={(e) => onField("TRem", Number(e.target.value))}
+            />
           </div>
         </div>
 
-        <div className="slider">
-          <div className="slider-head">
-            <label htmlFor="stress-days">Days left to maturity</label>
-            <span className="num slider-value">
-              {TRem} <span className="delta">of {T}</span>
-            </span>
-          </div>
-          <input
-            id="stress-days"
-            className="range"
-            type="range"
-            min="1"
-            max={Math.max(1, T)}
-            step="1"
-            value={isNumber(TRem) ? TRem : T}
-            onChange={(e) => onField("TRem", Number(e.target.value))}
-          />
+        <div>
+          <dl className="stress-grid">
+            <div>
+              <dt>Paper P&amp;L</dt>
+              <dd className={isNumber(pnl) && pnl < 0 ? "num is-negative" : "num"}>
+                {isNumber(pnl) ? formatCollateral(pnl, unit) : "--"}
+              </dd>
+            </div>
+            <div>
+              <dt>Balance after the move</dt>
+              <dd className="num">{isNumber(balance) ? formatCollateral(balance, unit) : "--"}</dd>
+            </div>
+            <div>
+              <dt>
+                <Term def="Collateral Boros requires you to keep at this rate. If your balance falls below it, the position can be liquidated.">
+                  Margin required
+                </Term>
+              </dt>
+              <dd className="num">{isNumber(mm) ? formatCollateral(mm, unit) : "--"}</dd>
+            </div>
+            <div>
+              <dt>{liquidated ? "Shortfall" : "Cushion"}</dt>
+              <dd className={liquidated ? "num is-negative" : "num"}>
+                {isNumber(cushion) ? formatCollateral(cushion, unit) : "--"}
+                {isNumber(ratio) && (
+                  <span className="stress-ratio">{ratio.toFixed(2)}× the margin</span>
+                )}
+              </dd>
+            </div>
+          </dl>
+          <p className="footnote">
+            Ignores settlements and fees between now and the move. Collateral stays as entered.
+          </p>
         </div>
       </div>
-
-      <dl className="stress-grid">
-        <div>
-          <dt>Paper P&amp;L</dt>
-          <dd className={isNumber(pnl) && pnl < 0 ? "num is-negative" : "num"}>
-            {isNumber(pnl) ? formatCollateral(pnl, unit) : "--"}
-          </dd>
-        </div>
-        <div>
-          <dt>Balance after the move</dt>
-          <dd className="num">{isNumber(balance) ? formatCollateral(balance, unit) : "--"}</dd>
-        </div>
-        <div>
-          <dt>
-            <Term def="Collateral Boros requires you to keep at this rate. If your balance falls below it, the position can be liquidated.">
-              Margin required
-            </Term>
-          </dt>
-          <dd className="num">{isNumber(mm) ? formatCollateral(mm, unit) : "--"}</dd>
-        </div>
-        <div>
-          <dt>{liquidated ? "Shortfall" : "Cushion"}</dt>
-          <dd className={liquidated ? "num is-negative" : "num"}>
-            {isNumber(cushion) ? formatCollateral(cushion, unit) : "--"}
-            {isNumber(ratio) && <span className="stress-ratio"> · {ratio.toFixed(2)}× margin</span>}
-          </dd>
-        </div>
-      </dl>
-      <p className="footnote">
-        Ignores settlements and fees between now and the move. Collateral stays as entered.
-      </p>
     </section>
   );
 }

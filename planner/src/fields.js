@@ -7,13 +7,13 @@ export const FIELDS = {
     label: "Position size",
     unit: "YU",
     step: "1",
-    hint: "Match the perp you are hedging: 10 YU hedges the funding on 10 ETH.",
+    hint: "10 YU hedges the funding on 10 ETH.",
   },
   C: {
     label: "Collateral",
     unit: "collateral",
     step: "0.01",
-    hint: "What you post on Boros. More collateral moves the liquidation point further away.",
+    hint: "More collateral moves liquidation further away.",
   },
   rFix: {
     label: "Fixed rate (implied APR)",
