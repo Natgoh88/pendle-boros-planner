@@ -2,7 +2,7 @@
 
 Two sets of five presets are kept in this directory. Existing filenames remain the illustrative worked examples; `snapshot-` filenames use the 13 Dec market settings. No engine or UI implementation is changed here.
 
-Expected answers are independent of the engine. The draft calculation sheet is `docs/scenario-calculations.csv`: open it in Excel or Google Sheets to inspect the numeric inputs, formulas and reference answers. It was calculated from `docs/spec.md` and checked against `Boros Planner Calculation Workbook.xlsx` where matching cells exist. New illustrative settlement calculations are in the CSV, not claimed as existing Excel cells. Please check the draft before signing off.
+Expected answers are independent of the engine. The draft calculation sheet is `docs/scenario-calculations.csv`: open it in Excel or Google Sheets to inspect the numeric inputs, formulas and reference answers. It was calculated from `docs/spec.md` and checked against `docs/calculation-sheet.xlsx` where matching cells exist. New illustrative settlement calculations are in the CSV, not claimed as existing Excel cells.
 
 ## Boros settlement references
 
@@ -40,6 +40,22 @@ Both shock files also retain their point-in-time margin checks:
 
 Here `C=1 ETH` is the current balance. `netBalance = C + unrealisedPnl`. Do not add the projected full-term settlement to this point-in-time balance or infer past settlements and fees. Both balances exceed maintenance margin at these marks only. This does not prove survival along a funding or mark path. Equality with MM is not liquidatable under the spec. The 10-percentage-point shock is assumed, not the largest historical one-day move in #56.
 
+### Daily range, liquidation rate and penalty
+
+These are in the CSV and in `docs/calculation-sheet.xlsx` (**Worked example** B87:B94, **Snapshot 13 Dec** B58:B67). They are not in the JSON `expected` blocks yet, because `scenarios.test.js` has no mapping for them and would fail. Kabir can add the mapping first.
+
+| Rows                                     | Days remaining | dailyRange (ETH) | liquidationRate (decimal) | Penalty low, 25% (ETH) | Penalty high, 50% (ETH) |
+| ---------------------------------------- | -------------- | ---------------- | ------------------------- | ---------------------- | ----------------------- |
+| Worked example, funding presets (2 to 5) | 60             | blank            | 0.3358458961              | 0.1366386728           | 0.2732773456            |
+| Worked example, mark shock (6)           | 59             | blank            | 0.3410271697              | 0.1364342259           | 0.2728684518            |
+| Snapshot, funding presets (7 to 10)      | 46             | 0.0008821918     | 0.5789432367              | 0.0802589802           | 0.1605179604            |
+| Snapshot, mark shock (11)                | 45             | 0.0008630137     | 0.5911882716              | 0.0801748478           | 0.1603496956            |
+
+- Files without `TRem` are at entry, so `TRem = T`. All rows use `C=1 ETH`.
+- The liquidation rate and penalty do not depend on the funding preset or the current mark rate, so they repeat within a set.
+- The worked example has no `sigmaD`, so its `dailyRange` is blank, not zero. The snapshot rows read the displayed ±0.07% as `0.0007` a day. That reading is not verified.
+- The penalty excludes the protocol liquidation fee, because `fL` is unknown.
+
 ## Inputs and provenance
 
 ### Worked examples
@@ -63,5 +79,5 @@ Here `C=1 ETH` is the current balance. `netBalance = C + unrealisedPnl`. Do not 
 - `expected` is a partial answer set, not a complete engine response. `maintenanceMargin` and `netBalance` are descriptive output labels.
 - ETH references are rounded once to 10 decimal places. The existing fixture tests compare to four decimal places. Display collateral to five decimal places and rates as percentages to two decimal places.
 - Never default unknown snapshot fees to zero or present a rate after all fees from that set. Any missing-fee handling in engine tests or UI belongs to Kabir or Alger.
-- The supplied Excel workbook is unchanged and currently untracked. The CSV supplies the draft reference calculations in a reviewable repository file; share or include the workbook when distributing its supporting evidence.
+- The Excel workbook is committed at `docs/calculation-sheet.xlsx`, exported from the Google Sheet linked in `docs/calculation-sheet.md`. The CSV holds the draft reference calculations in a form that can be reviewed in a PR.
 - Completion requires Tasty's check of the independent sheet and assumptions, plus Kabir's fixture tests passing for both sets. Simulated funds only, not a recommendation to trade.
