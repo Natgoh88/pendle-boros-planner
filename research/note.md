@@ -69,7 +69,7 @@ A small shortfall would still leave the buyer ahead. In our example, the break-e
 
 ### How a Boros position works
 
-A perp is a futures contract that never expires, and its traders pay each other funding to keep its price near the spot price. Boros lets people trade that funding rate. The unit is called a YU. One YU-ETHUSDT-Binance pays the floating funding on 1 ETH of the Binance ETHUSDT perp until maturity. [S15]
+A perp is a futures contract that never expires, and its traders pay each other funding to keep its price near the spot price. [S21] Boros lets people trade that funding rate. The unit is called a YU. One YU-ETHUSDT-Binance pays the floating funding on 1 ETH of the Binance ETHUSDT perp until maturity. [S15]
 
 Every trade has two sides. Long YU pays a fixed rate and receives the floating rate. Short YU pays the floating rate and receives the fixed rate. The fixed rate is the implied APR at the moment you enter. [S1]
 
@@ -119,19 +119,54 @@ So Alex does swap a floating rate for a fixed one, but the result still depends 
 
 The two rates shouldn't be compared directly. The PT figure is an APY, which includes compounding, while the Boros figure is a simple yearly rate. [S9, docs/spec.md] They also cover different periods, about 381 days and 46 days.
 
-## Did fixing pay? Backtest on Boros history (Renee, numbers from Tasty)
+## Did fixing pay? Backtest on Boros history
 
-<!-- Chart: research/exhibit/. Then three to five sentences on what it shows. -->
+![Boros fixed versus realised funding and modelled survival](exhibit/backtest.png)
+
+*Figure 2. Fixed rate at entry against realised funding for each window, with modelled liquidations marked. Simulated positions only. [backtest]*
+
+The backtest asks a simple question: if someone like Alex had shorted 10 YU on past Boros markets and held to maturity, did the fixed rate beat the floating funding they gave up? Across 446 entry windows in 220 markets, the short side came out ahead after fees in 54% of them, with an average gain of 0.42 points a year. [backtest, summary.csv] So fixing roughly broke even. It worked like insurance, not like a source of extra profit.
+
+The spread of outcomes matters more than the average. Windows that started 60 days before maturity were steady: 63% came out ahead and the worst was 3.73 points behind. Windows that started 14 days out had a worst case of 66 points behind. The five worst were all crude oil markets on Hyperliquid, where the short locked in a rate between -61% and -110% and funding then came in less negative. For ETHUSDT on Binance, Alex's market, 24 of 36 windows came out ahead, with an average gain of 1.06 points a year. [backtest, entry_results.csv]
+
+The bigger risk was not getting there. With collateral of 1.5 times the initial margin, 36 of the 446 short positions (8.1%) were liquidated before maturity. That fell to 2.5% with twice the margin and 0.9% with three times. [backtest, summary.csv] On Alex's market, 5 of the 36 windows were liquidated at 1.5 times and none at twice the margin. [backtest, entry_results.csv] In 7 of the 36 cases at 1.5 times, the fixed rate would have beaten floating funding by maturity, so the trader was right about funding and still lost the hedge. [backtest, entry_results.csv]
 
 ### Method in brief
 
+We replayed the 220 Boros markets with usable data that matured by 30 Nov 2026, using hourly mark rates and the recorded settlement payments. Each test position is 10 YU, opened at the recorded mid rate 60, 30 or 14 days before maturity, with 1.5, 2 or 3 times the initial margin as collateral. Fees are taken from Boros's settings, and margin follows docs/spec.md. A position counts as liquidated when collateral plus unrealised P&L falls below maintenance margin at any hourly check. The long side was also tested, as a separate comparison. Full method: analysis/backtest.ipynb and research/exhibit/README.md.
+
 ### Caveats
+
+- The results are provisional. Today's fee and margin settings are assumed to have applied in the past, and the entrance fee is assumed to be zero.
+- Entries fill at the mid rate with no slippage. On a thin market, a real 10 YU order could get a worse rate.
+- Windows overlap, and 60-, 30- and 14-day entries on the same market are not independent. The 446 windows are fewer separate data points than they look.
+- Gains assume holding to maturity, even for positions that were liquidated. Liquidation penalties and the perp side of Alex's trade are left out.
+- The model checks margin once an hour, allows no top-ups and closes positions in full. Boros also has an extra margin rule near maturity that the model leaves out.
+- Windows with missing data were dropped, and none of them were counted as survivors. A stricter check on 169 markets with no detected gaps gave similar results: 57% ahead and 8.2% liquidated. [backtest, README.md]
+- This is a model of the past, not a forecast. It does not show that any real position was safe.
 
 ## What the marketing leaves out
 
-<!-- The one finding that challenges Pendle or Boros marketing, backed by the backtest or the planner. -->
+Boros presents fixing as simple. Pendle's docs say a trader with a cash-and-carry position can lock in the current rate by opening a short YU position. [S35] Pendle's hedging guide goes further: someone hedging funding they receive only needs to look at the current implied APR, and the page says nothing about collateral, margin or liquidation. [S34] To be fair, the introduction page does say that positions need collateral and can be liquidated, but in a different section from the claim about locking in the rate. [S35]
+
+Our results say the rate is not the deciding number. Collateral is. In the backtest, 1 in 12 short hedges with 1.5 times the initial margin were liquidated before maturity, and some of them were right about funding. [backtest, summary.csv] In the planner, Alex posting the 0.049 ETH minimum on the 13 Dec market is liquidated if the mark rate rises from 4.02% to about 5.3%. [S33, docs/spec.md] A hedger who looks only at the implied APR is choosing a rate without choosing whether the position survives. The fixed rate is only dependable for traders who post well above the minimum and watch their margin.
 
 ## Counter-thesis and what would prove us wrong
+
+Our view is that Boros fixes Alex's rate only if the position survives, so the real cost of fixing is the collateral needed to stay in. The strongest case against that view runs as follows.
+
+- **Liquidation is easy to avoid.** At three times the initial margin, fewer than 1 in 100 short positions were liquidated. [backtest, summary.csv] For Alex, posting 0.3 ETH against 10 ETH of notional is cheap, and it pushes the liquidation rate to about 19%. [S33, docs/spec.md] Under this view, we are describing a sizing mistake, not a flaw in Boros.
+- **Fixing cost almost nothing.** The average result was close to zero, and on Alex's market it was slightly in the hedger's favour. [backtest] A hedger got certainty without paying much for it.
+- **Paper losses go away.** A short YU's paper loss shrinks to zero at maturity. [S3] A trader with enough collateral can ignore swings in the mark rate.
+
+We would be wrong, or at least overstating the problem, if any of these turned out to be true:
+
+1. A rerun with the settings that applied at the time, and the real entrance fee, shows liquidation at 1.5 times the initial margin well below the 8% we found.
+2. Boros liquidates part of a position, or adds near-maturity margin relief that our model leaves out, so that hedgers keep most of their position after a rate spike.
+3. Over a longer history, the fixed rate keeps beating floating funding by more than fees. Fixing would then be a profit source as well as insurance.
+4. Order books for markets like ETHUSDT on Binance get deep enough that a 10 YU order fills at the quoted rate and can be closed early cheaply.
+
+The view would get stronger if real liquidations on Boros clustered in hedging positions, or if rates swung more sharply near maturity than they have so far.
 
 ## Is blockchain needed?
 
