@@ -145,7 +145,7 @@ export default function CumulativePnlChart({
                   strokeDasharray="5 4"
                   label={{
                     value: "Liquidation",
-                    position: "insideTopLeft",
+                    position: "insideBottomLeft",
                     fontSize: 11,
                     fill: RISK,
                   }}
