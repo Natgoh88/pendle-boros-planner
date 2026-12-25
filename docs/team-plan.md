@@ -18,7 +18,7 @@ Review partners: Minzhe and Renee, Kabir and Chengye, Alger and Nathaniel.
 ## Definition of done
 
 ### Research note
-- Follows the club's report headings and stays concise.
+- Clear headings (the club set none, so we chose our own) and stays concise.
 - Exactly one original diagram (mechanics), one quantitative exhibit (the backtest), one finding that challenges Pendle or Boros marketing, backed by the backtest or planner.
 - Part A and Part B clearly separate, linked by the comparison table.
 - Every number traces to a dated ledger row, the calculation sheet or the backtest notebook.

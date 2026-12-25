@@ -6,11 +6,6 @@ Minzhe wrote Part A and the blockchain section. Renee wrote Part B and the backt
 
 Data as of 13 Dec 2026 unless stated. Simulated funds only. Not financial advice.
 
-<!--
-Headings below are placeholders until the club confirms its report headings.
-Keep each section concise. Every number needs a ledger id like [S12] or a calc sheet / notebook reference like [Calc: row 8] or [Backtest: cell 14].
--->
-
 ## Summary
 
 Both products deliver a fixed rate, and both attach conditions to it. A buyer of our example PT earns about 2.54% a year in stETH, provided they hold to maturity and are redeemed in full. [S14, S18, S19] On Boros, the fixed rate quoted for a short YU on 13 Dec 2026 was 4.02% a year, or 3.85% after fees, and it lasts only as long as the position avoids liquidation. [S2, S33]
@@ -45,7 +40,7 @@ Pendle creates PTs by wrapping the yield-bearing asset in a standardised yield t
 
 A PT pays no coupon. The buyer's return is the gap between the purchase price and the redemption value. Assuming full redemption, the price sets the gross return in the accounting asset, and the time left to maturity turns that into an annual rate. [S5, S7, S9]
 
-#### Running example: PT-wstETH
+#### Worked example: PT-wstETH
 
 At 14:00 UTC on 13 Dec 2026, one PT in the Ethereum market maturing on 30 Dec 2027 cost about **0.97414 stETH**. We pulled that historical quote on 15 Dec. Redeemed in full, the PT earns **0.02586 stETH**, a **2.65% return** over roughly 381 days. [S14, S18, S19]
 
@@ -113,7 +108,7 @@ Alex can also be right about funding and still lose the hedge, because the mark 
 
 Alex does exchange a floating rate for a fixed one. We read the 3.85% as the return if nothing goes wrong before 29 Jan. As in Part A, most of what we know about the mechanics comes from Pendle's own documentation, and we have not verified it independently.
 
-## PT vs Boros compared
+## PT and Boros side by side
 
 | | Pendle PT | Boros short YU |
 | --- | --- | --- |
