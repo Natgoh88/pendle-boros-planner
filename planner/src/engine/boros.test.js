@@ -30,7 +30,7 @@ describe("engine surface", () => {
   });
 });
 
-// Expected values come from the worked example in docs/spec.md (and later from Chengye's sheet).
+// Expected values come from the worked example in docs/spec.md. sheet.test.js checks Chengye's sheet.
 describe("worked example (docs/spec.md)", () => {
   it("settlementCount(60, 8) is 180", () => {
     expect(engine.settlementCount(60, 8)).toBe(180);
@@ -138,7 +138,6 @@ describe("settlementCount", () => {
 describe("periodPayment", () => {
   // Spec inputs with funding above the fixed rate. Each test changes one input with { ...base, input: value }.
   const base = { side: "long", N: 10, rFix: 0.06, rFloat: 0.08, h: 8 };
-  it.todo("periodPayment values from Chengye's sheet");
   it("periodPayment throws when any input is not a finite number", () => {
     expect(() => engine.periodPayment({ ...base, N: "10" })).toThrow("N must be a finite number");
     expect(() => engine.periodPayment({ ...base, N: NaN })).toThrow("N must be a finite number");
@@ -200,7 +199,6 @@ describe("totalSettlement", () => {
   // Worked example inputs with a short illustrative path, not market data.
   // Each test changes one input with { ...base, input: value }.
   const base = { side: "long", N: 10, rFix: 0.06, rFloatPath: [0.08, 0.05, 0.07], h: 8 };
-  it.todo("totalSettlement values from Chengye's sheet");
   it("totalSettlement throws when rFloatPath is not an array", () => {
     expect(() => engine.totalSettlement({ ...base, rFloatPath: 0.06 })).toThrow(
       "rFloatPath must be an array",
@@ -301,7 +299,6 @@ describe("totalSettlement", () => {
 describe("fixedLeg", () => {
   // Worked example inputs. Each test changes one input with { ...base, input: value }.
   const base = { N: 10, rFix: 0.06, T: 60 };
-  it.todo("fixedLeg values from Chengye's sheet");
   it("fixedLeg throws when N, rFix or T is not a finite number", () => {
     expect(() => engine.fixedLeg({ ...base, N: NaN })).toThrow("N must be a finite number");
     expect(() => engine.fixedLeg({ ...base, N: Infinity })).toThrow("N must be a finite number");
@@ -336,7 +333,6 @@ describe("fixedLeg", () => {
 describe("netLockedIn", () => {
   // Worked example inputs. Each test changes one input with { ...base, input: value }.
   const base = { N: 10, rFix: 0.06, fT: 0.0005, fS: 0.002, E: 0.00027, T: 60 };
-  it.todo("netLockedIn values from Chengye's sheet");
   it("netLockedIn throws when N, rFix, fT, fS, E or T is not a finite number", () => {
     expect(() => engine.netLockedIn({ ...base, N: NaN })).toThrow("N must be a finite number");
     expect(() => engine.netLockedIn({ ...base, N: Infinity })).toThrow("N must be a finite number");
@@ -400,7 +396,6 @@ describe("netLockedIn", () => {
 describe("takerFee", () => {
   // Worked example inputs. Each test changes one input with { ...base, input: value }.
   const base = { N: 10, fT: 0.0005, T: 60 };
-  it.todo("takerFee values from Chengye's sheet");
   it("takerFee throws when N, fT or T is not a finite number", () => {
     expect(() => engine.takerFee({ ...base, N: NaN })).toThrow("N must be a finite number");
     expect(() => engine.takerFee({ ...base, N: Infinity })).toThrow("N must be a finite number");
@@ -427,7 +422,6 @@ describe("takerFee", () => {
 describe("settlementFees", () => {
   // Worked example inputs. Each test changes one input with { ...base, input: value }.
   const base = { N: 10, fS: 0.002, T: 60 };
-  it.todo("settlementFees values from Chengye's sheet");
   it("settlementFees throws when N, fS or T is not a finite number", () => {
     expect(() => engine.settlementFees({ ...base, N: NaN })).toThrow("N must be a finite number");
     expect(() => engine.settlementFees({ ...base, N: Infinity })).toThrow(
@@ -542,7 +536,6 @@ describe("rateSensitivity", () => {
   // Worked example inputs. Each test changes one input with { ...base, input: value }.
   const base = { N: 10, TRem: 60 };
 
-  it.todo("rateSensitivity values from Chengye's sheet");
   it("rateSensitivity throws when N or TRem is not a finite number", () => {
     expect(() => engine.rateSensitivity({ ...base, N: NaN })).toThrow("N must be a finite number");
     expect(() => engine.rateSensitivity({ ...base, N: Infinity })).toThrow(
@@ -578,7 +571,6 @@ describe("dailyRange", () => {
   // so 0.1 is a placeholder, not a market value.
   const base = { N: 10, TRem: 60, sigmaD: 0.1 };
 
-  it.todo("dailyRange values from Chengye's sheet");
   it("dailyRange throws when N, TRem or sigmaD is not a finite number", () => {
     expect(() => engine.dailyRange({ ...base, N: NaN })).toThrow("N must be a finite number");
     expect(() => engine.dailyRange({ ...base, N: Infinity })).toThrow("N must be a finite number");
@@ -627,7 +619,6 @@ describe("unrealisedPnl", () => {
   // Worked example shock inputs. Each test changes one input with { ...base, input: value }.
   const base = { side: "short", N: 10, rFix: 0.06, rMark: 0.16, TRem: 59 };
 
-  it.todo("unrealisedPnl values from Chengye's sheet");
   it("unrealisedPnl throws when side is not 'long' or 'short'", () => {
     expect(() => engine.unrealisedPnl({ ...base, side: "invalid" })).toThrow(
       "side must be 'long' or 'short'",
@@ -683,7 +674,6 @@ describe("margin", () => {
   // Worked example MM inputs after the shock. Each test changes one input with { ...base, input: value }.
   const base = { factor: 0.99, N: 10, TRem: 59, tFloor: 7, rMark: 0.16, rFloor: 0.08 };
 
-  it.todo("margin values from Chengye's sheet");
   it("margin throws when any input is not a finite number", () => {
     expect(() => engine.margin({ ...base, factor: NaN })).toThrow("factor must be a finite number");
     expect(() => engine.margin({ ...base, N: Infinity })).toThrow("N must be a finite number");
@@ -766,7 +756,6 @@ describe("liquidationRate", () => {
     tFloor: 7,
     rFloor: 0.08,
   };
-  it.todo("liquidationRate values from Chengye's sheet");
   it("liquidationRate throws when any input is not a finite number", () => {
     expect(() => engine.liquidationRate({ ...base, N: NaN })).toThrow("N must be a finite number");
     expect(() => engine.liquidationRate({ ...base, TRem: Infinity })).toThrow(
@@ -922,8 +911,6 @@ describe("liquidationPenalty", () => {
       rMark: engine.liquidationRate(p),
       rFloor: p.rFloor,
     });
-
-  it.todo("liquidationPenalty values from Chengye's sheet");
 
   it("liquidationPenalty throws when any input is not a finite number", () => {
     expect(() => engine.liquidationPenalty({ ...base, N: NaN })).toThrow(

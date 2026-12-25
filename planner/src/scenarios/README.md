@@ -53,7 +53,7 @@ Settlement, liquidation rate and penalty are the same as in the 10-point files, 
 
 ### Daily range, liquidation rate and penalty
 
-These are in the CSV and in `docs/calculation-sheet.xlsx` (**Worked example** B87:B94, **Snapshot 13 Dec** B58:B67). They are not in the JSON `expected` blocks yet, because `scenarios.test.js` has no mapping for them and would fail. Kabir can add the mapping first.
+These are in the CSV and in `docs/calculation-sheet.xlsx` (**Worked example** B87:B94, **Snapshot 13 Dec** B58:B67). They are not in the JSON `expected` blocks. `sheet.test.js` reads them from the CSV and checks the engine against them.
 
 | Rows                                     | Days remaining | dailyRange (ETH) | liquidationRate (decimal) | Penalty low, 25% (ETH) | Penalty high, 50% (ETH) |
 | ---------------------------------------- | -------------- | ---------------- | ------------------------- | ---------------------- | ----------------------- |

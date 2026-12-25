@@ -102,7 +102,7 @@ Before saying any planner change is done, run lint, test and build. For analysis
 
 ## Known open items
 
-- The exact download URL pattern for historical-data.boros.finance isn't confirmed. `analysis/download.py` supports manual folder download until Chengye confirms it.
-- The club hasn't confirmed its report headings. `research/note.md` uses placeholders. Fallback: the brief's own wording.
+- `analysis/download.py` gets the raw exports. The site lists them at https://historical-data.boros.finance/files.json. The backtest was rerun from a new download on 23 and 25 Dec with the same results (`analysis/rerun-2026-12-25.md`).
+- The club gave no report headings, so the note keeps its own (decided 25 Dec).
 - Margin factors, floors and fee rates in the spec are the docs' examples or made up until the 13 Dec snapshot.
 - Engine functions are stubs on purpose. Kabir implements them in week 2.
