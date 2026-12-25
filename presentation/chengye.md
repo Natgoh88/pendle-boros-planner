@@ -1,4 +1,4 @@
-Chengye (Tasty Salmon), Developer, data and checking
+Chengye, Developer, data and checking
 
 ## Data and backtest: did fixing pay?
 

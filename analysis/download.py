@@ -11,7 +11,7 @@ put the pattern in BASE_URL below and list the files in FILES, then run:
 
     python download.py
 
-Week 1 task for Tasty: open the site, watch the browser's network tab while
+Week 1 task for Chengye: open the site, watch the browser's network tab while
 it loads, and confirm the real URL pattern before using option B.
 """
 

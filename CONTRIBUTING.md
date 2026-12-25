@@ -48,8 +48,8 @@ If you use Claude, paste your role's starter prompt from `docs/claude-starters.m
 | --- | --- |
 | Minzhe | Renee |
 | Renee | Minzhe |
-| Kabir | Tasty |
-| Tasty | Kabir |
+| Kabir | Chengye |
+| Chengye | Kabir |
 | Alger | Nathaniel |
 
 Partners check that the work does what the issue says and that numbers make sense. I check it against the definition of done.

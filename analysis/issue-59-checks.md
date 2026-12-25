@@ -1,6 +1,6 @@
 # Issue #59 check notes
 
-Draft for Tasty to review. These checks use the locked project spec, not verified
+Draft for Chengye to review. These checks use the locked project spec, not verified
 historical contract rules. The calculation sheet was neither read nor changed.
 
 ## Boundary rule

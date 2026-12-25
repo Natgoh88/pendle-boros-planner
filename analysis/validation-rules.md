@@ -1,6 +1,6 @@
 # Historical market validation rules
 
-Draft policy for Tasty's backtest preparation, not a Boros protocol specification.
+Draft policy for Chengye's backtest preparation, not a Boros protocol specification.
 The script is `validate_markets.py`. It never edits raw inputs. It writes an
 inventory only when explicitly requested with `--inventory-output`.
 

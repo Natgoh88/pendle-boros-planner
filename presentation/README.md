@@ -1,6 +1,6 @@
 # Presentation notes
 
-Due Sun 20 Dec. One file per person: `minzhe.md`, `renee.md`, `kabir.md`, `alger.md`, `tasty.md`.
+Due Sun 20 Dec. One file per person: `minzhe.md`, `renee.md`, `kabir.md`, `alger.md`, `chengye.md`.
 
 Use this shape:
 

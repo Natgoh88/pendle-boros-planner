@@ -20,7 +20,7 @@ Live planner: https://natgoh88.github.io/pendle-boros-planner/ (redeploys on eve
 | Renee | Research, Part B | Boros rate exposure, counter-thesis, backtest write-up, worked example story |
 | Kabir Basu | Developer, engine | Calculation engine, margin and liquidation, tests |
 | Alger Yu | Developer, interface | Planner UI, scenario table, chart, deployment, usage guide |
-| Tasty Salmon | Developer, data and checking | Backtest, data snapshot, saved scenarios, calculation sheet |
+| Chengye | Developer, data and checking | Backtest, data snapshot, saved scenarios, calculation sheet |
 
 ## Key dates
 
