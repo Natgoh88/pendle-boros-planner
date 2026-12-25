@@ -15,7 +15,7 @@ Keep each section concise. Every number needs a ledger id like [S12] or a calc s
 
 Both products deliver a fixed rate, and both attach conditions to it. A buyer of our example PT earns about 2.54% a year in stETH, provided they hold to maturity and are redeemed in full. [S14, S18, S19] On Boros, the fixed rate quoted for a short YU on 13 Dec 2026 was 4.02% a year, or 3.85% after fees, and it lasts only as long as the position avoids liquidation. [S2, S33]
 
-We tested how often that last condition fails by simulating 446 short positions on past Boros markets. Fixing beat floating in 54% of them, and the average gain across the full set was 0.42 points a year, which is close to break-even. With 1.5 times the initial margin posted, 8.1% were liquidated before maturity. At three times, the figure was 0.9%. [backtest, summary.csv] Pendle's hedging guide tells a trader who receives funding to look only at the current implied rate, and does not mention collateral or liquidation. [S34] On our numbers, a hedger's choice of collateral decides whether the fixed rate lasts.
+We tested how often that last condition fails by simulating 446 short positions on past Boros markets. Fixing beat floating in 54% of them, and the average gain across the full set was 0.42 points a year, which is close to break-even. With 1.5 times the initial margin posted, 8.1% were liquidated before maturity. At three times, the figure was 0.9%. [backtest, summary.csv] Pendle's hedging guide tells a trader who receives funding to look only at the current implied rate, and does not mention collateral or liquidation. [S34] On our numbers, whether the fixed rate lasts depends heavily on how much collateral the hedger posts.
 
 **Key figures, 13 Dec 2026**
 
@@ -24,7 +24,7 @@ We tested how often that last condition fails by simulating 446 short positions 
 | Fixed rate | 2.54% APY, our estimate. Pendle reported 2.53% | 4.02% APR quoted, 3.85% after Boros fees |
 | Paid in | stETH | ETH |
 | Time to maturity | About 381 days | About 46 days |
-| What breaks it | Redemption below one stETH worth of wstETH | Liquidation before maturity |
+| Main risk to the rate | Redemption below one stETH worth of wstETH | Liquidation before maturity |
 | Sources | [S8, S14, S18, S19] | [S2, S3, S33, docs/spec.md] |
 
 ## Part A: What a principal token buyer locks in
@@ -133,9 +133,9 @@ The two rates are not directly comparable. The PT figure is an APY, which includ
 
 *Figure 2. Fixed rate at entry against realised funding for each window, with modelled liquidations marked. Simulated positions only. [backtest]*
 
-Suppose a trader like Alex had shorted 10 YU on past Boros markets and held to maturity. Would the fixed rate have beaten the funding they gave up? By a small margin, yes. Across 446 entry windows in 220 markets, the short side finished ahead after fees 54% of the time, and the average gain was 0.42 points a year. [backtest, summary.csv] We would treat fixing as insurance that came close to paying for itself, and would not count on it for extra return.
+Suppose a trader like Alex had shorted 10 YU on past Boros markets and held to maturity. Would the fixed rate have beaten the funding they gave up? By a small margin, yes. Across 446 entry windows in 220 markets, the short side finished ahead after fees 54% of the time, and the average gain was 0.42 points a year. [backtest, summary.csv] So fixing roughly broke even. We would treat it as insurance and would not count on it for extra return.
 
-The average hides a wide range. Entries made 60 days before maturity were steady, with 63% finishing ahead and the worst 3.73 points behind. The worst 14-day entry finished 66 points behind. The five worst were all crude oil markets on Hyperliquid, where the short locked in a rate between -61% and -110% and funding then came in less negative. On ETHUSDT at Binance, which is Alex's market, 24 of 36 windows finished ahead and the average gain was 1.06 points a year. [backtest, entry_results.csv]
+The average hides a wide range. Entries made 60 days before maturity were steady, with 63% finishing ahead and the worst 3.73 points behind. The worst 14-day entry finished 66 points behind. The five worst 14-day entries were all in crude oil markets on Hyperliquid, where the short locked in a rate between -61% and -110% and funding then came in less negative. On ETHUSDT at Binance, which is Alex's market, 24 of 36 windows finished ahead and the average gain was 1.06 points a year. [backtest, entry_results.csv]
 
 Reaching maturity was the bigger concern. With collateral of 1.5 times the initial margin, 36 of the 446 short positions (8.1%) were liquidated first. That fell to 2.5% at twice the margin and 0.9% at three times. [backtest, summary.csv] On Alex's market, 5 of the 36 windows were liquidated at 1.5 times and none at twice. [backtest, entry_results.csv] Of the 36 liquidations across all markets at 1.5 times, 7 were positions where the fixed rate would have beaten floating by maturity. They were right about funding and lost the hedge anyway. [backtest, entry_results.csv]
 
