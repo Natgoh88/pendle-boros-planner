@@ -15,7 +15,7 @@ Keep each section concise. Every number needs a ledger id like [S12] or a calc s
 
 Both products deliver a fixed rate, and both attach conditions to it. A buyer of our example PT earns about 2.54% a year in stETH, provided they hold to maturity and are redeemed in full. [S14, S18, S19] On Boros, the fixed rate quoted for a short YU on 13 Dec 2026 was 4.02% a year, or 3.85% after fees, and it lasts only as long as the position avoids liquidation. [S2, S33]
 
-The condition on Boros is the harder one to meet. We simulated 446 short positions on past Boros markets. Fixing beat floating in 54% of them, and the average gain across the full set was 0.42 points a year, which is close to break-even. With 1.5 times the initial margin posted, 8.1% were liquidated before maturity. At three times, the figure was 0.9%. [backtest, summary.csv] Pendle's hedging guide tells a trader who receives funding to look only at the current implied rate, and does not mention collateral or liquidation. [S34] On our numbers, a hedger's choice of collateral decides whether the fixed rate lasts.
+We tested how often that last condition fails by simulating 446 short positions on past Boros markets. Fixing beat floating in 54% of them, and the average gain across the full set was 0.42 points a year, which is close to break-even. With 1.5 times the initial margin posted, 8.1% were liquidated before maturity. At three times, the figure was 0.9%. [backtest, summary.csv] Pendle's hedging guide tells a trader who receives funding to look only at the current implied rate, and does not mention collateral or liquidation. [S34] On our numbers, a hedger's choice of collateral decides whether the fixed rate lasts.
 
 **Key figures, 13 Dec 2026**
 
