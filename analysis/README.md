@@ -1,6 +1,6 @@
 # Analysis: Boros backtest
 
-Owner: Tasty. Full method is in the notebook and the team plan.
+Owner: Chengye. Full method is in the notebook and the team plan.
 
 | File | What it is |
 | --- | --- |

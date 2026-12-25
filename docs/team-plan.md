@@ -13,7 +13,7 @@ The live version is the team plan doc. This copy keeps the parts the repo needs:
 
 Feature freeze is Thu 17 Dec. After that, only fixes and writing. Members are done on Sun 20 Dec.
 
-Review partners: Minzhe and Renee, Kabir and Tasty, Alger and Nathaniel.
+Review partners: Minzhe and Renee, Kabir and Chengye, Alger and Nathaniel.
 
 ## Definition of done
 
@@ -53,7 +53,7 @@ Question: across every Boros market that matured on or before 30 Nov 2026, did a
 6. **Other side:** same for long YU.
 7. **Shock size:** largest one-day mark rate move, fed into the planner's shock scenario.
 
-Cross-check: one position must match between Kabir's JS engine and Tasty's Python to 4 dp.
+Cross-check: one position must match between Kabir's JS engine and Chengye's Python to 4 dp.
 
 Outputs: one chart (per market, fixed at entry vs realised, liquidations marked) and one summary table.
 

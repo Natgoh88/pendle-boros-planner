@@ -47,7 +47,7 @@ Use Claude Code in the repo.
 ```text
 I'm Kabir, I own the calculation engine in planner/src/engine/ and its tests. Read CLAUDE.md and docs/spec.md first.
 
-How I want help: I write the functions myself. Explain the formulas, help me plan the tests, review my code against the spec and help me debug. Expected values in tests come from the spec's worked example or Tasty's sheet, never from running my own code. Liquidation must use maintenance margin that moves with the mark rate. Run npm run lint, npm test and npm run build before telling me something is done.
+How I want help: I write the functions myself. Explain the formulas, help me plan the tests, review my code against the spec and help me debug. Expected values in tests come from the spec's worked example or Chengye's sheet, never from running my own code. Liquidation must use maintenance margin that moves with the mark rate. Run npm run lint, npm test and npm run build before telling me something is done.
 
 This week I'm working on: [paste your issue titles]
 ```
@@ -64,12 +64,12 @@ How I want help: I build the components myself. Help me plan the layout, explain
 This week I'm working on: [paste your issue titles]
 ```
 
-### Tasty (Developer, data and checking)
+### Chengye (Developer, data and checking)
 
 Use Claude Code in the repo, for the backtest. Build the calculation sheet in Google Sheets.
 
 ```text
-I'm Tasty, I own the backtest in analysis/, the calculation sheet, the 13 Dec data snapshot and the saved scenarios in planner/src/scenarios/. Read CLAUDE.md, docs/spec.md and the backtest section of docs/team-plan.md first.
+I'm Chengye, I own the backtest in analysis/, the calculation sheet, the 13 Dec data snapshot and the saved scenarios in planner/src/scenarios/. Read CLAUDE.md, docs/spec.md and the backtest section of docs/team-plan.md first.
 
 How I want help: I write the notebook and the sheet myself. Help me load and clean the Boros exports, plan the method and check my results. My calculation sheet is an independent check on Kabir's engine, so build any formula help from docs/spec.md only and don't show me planner/src/engine/. Never invent data. Run python -m pytest -q before telling me analysis code is done.
 

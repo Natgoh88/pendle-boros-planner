@@ -49,7 +49,7 @@ Here `C=1 ETH` is the current balance. `netBalance = C + unrealisedPnl`. Do not 
 | Worked example | 6% to 17.15%    | 59             | -0.1802328767  | 0.2744469863       | 0.8197671233 | 12      |
 | Snapshot-based | 4.02% to 15.17% | 45             | -0.1374657534  | 0.0822920548       | 0.8625342466 | 13      |
 
-Settlement, liquidation rate and penalty are the same as in the 10-point files, because none of them depends on the mark rate. These two rows were computed from `docs/spec.md` by the project lead with Claude Code, not by Tasty or the engine, and Tasty hasn't checked them yet. They are not in `docs/calculation-sheet.xlsx`.
+Settlement, liquidation rate and penalty are the same as in the 10-point files, because none of them depends on the mark rate. These two rows were computed from `docs/spec.md` by the project lead with Claude Code, not by Chengye or the engine, and Chengye hasn't checked them yet. They are not in `docs/calculation-sheet.xlsx`.
 
 ### Daily range, liquidation rate and penalty
 
@@ -91,4 +91,4 @@ These are in the CSV and in `docs/calculation-sheet.xlsx` (**Worked example** B8
 - ETH references are rounded once to 10 decimal places. The existing fixture tests compare to four decimal places. Display collateral to five decimal places and rates as percentages to two decimal places.
 - Never default unknown snapshot fees to zero or present a rate after all fees from that set. Any missing-fee handling in engine tests or UI belongs to Kabir or Alger.
 - The Excel workbook is committed at `docs/calculation-sheet.xlsx`, exported from the Google Sheet linked in `docs/calculation-sheet.md`. The CSV holds the draft reference calculations in a form that can be reviewed in a PR.
-- Completion requires Tasty's check of the independent sheet and assumptions, plus Kabir's fixture tests passing for both sets. Simulated funds only, not a recommendation to trade.
+- Completion requires Chengye's check of the independent sheet and assumptions, plus Kabir's fixture tests passing for both sets. Simulated funds only, not a recommendation to trade.

@@ -5,9 +5,9 @@
   "source": {
     "publisher": "Pendle / Boros",
     "url": "https://boros.pendle.finance/markets/251",
-    "method": "Manual transcription of the market summary strip and market information panel from Tasty's screenshots. Not an API export.",
+    "method": "Manual transcription of the market summary strip and market information panel from Chengye's screenshots. Not an API export.",
     "timestampPrecision": "minute",
-    "timestampNote": "Capture times supplied by Chengye(Tasty) in Asia/Singapore (UTC+08:00), converted to UTC. Seconds set to 00 for representation, not measured."
+    "timestampNote": "Capture times supplied by Chengye in Asia/Singapore (UTC+08:00), converted to UTC. Seconds set to 00 for representation, not measured."
   },
   "units": {
     "rates": "Decimal fractions: 4.02% is stored as 0.0402. Market APRs are annual rates. Fee percentages are transcribed as displayed; their application follows docs/spec.md.",
@@ -22,7 +22,7 @@
     "exchange": "Binance",
     "collateral": "ETH",
     "address": "0x8128cc260cff6e35f98c0231d97e00f9277eb146",
-    "addressSource": "Full address copied from the market information panel and pasted by Tasty; screenshot displays only 0x812...b146.",
+    "addressSource": "Full address copied from the market information panel and pasted by Chengye; screenshot displays only 0x812...b146.",
     "maturityDateDisplayed": "2027-01-29",
     "selectionRule": "Binance ETHUSDT maturity closest to 60 days from 13 Dec 2026 among the two displayed options: 25 Dec 2026 and 29 Jan 2027."
   },

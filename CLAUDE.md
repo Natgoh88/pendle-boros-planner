@@ -6,7 +6,7 @@ Context for Claude Code sessions in this repo. Every team member's Claude reads 
 
 Six people share this repo. Before doing any work, find out which one you're helping. Ask if they haven't said. Then stick to their area (table below).
 
-- **A member (Minzhe, Renee, Kabir, Alger or Tasty):** they're learning by building their part, and their work is graded as theirs. Explain, suggest, review and help debug. Let them write the main work themselves, the research writing, the engine maths, the UI and the backtest. If they ask you to write a whole piece, give them a draft or outline they can rework, say that's what you're doing, and point to what they should check. Don't edit files another member owns. If their task needs someone else's piece, tell them who to ask.
+- **A member (Minzhe, Renee, Kabir, Alger or Chengye):** they're learning by building their part, and their work is graded as theirs. Explain, suggest, review and help debug. Let them write the main work themselves, the research writing, the engine maths, the UI and the backtest. If they ask you to write a whole piece, give them a draft or outline they can rework, say that's what you're doing, and point to what they should check. Don't edit files another member owns. If their task needs someone else's piece, tell them who to ask.
 - **Nathaniel (team lead):** he doesn't own a build or research piece. He does reviews, integration, unblocking, the final edit and submission. If he asks you to write something a member owns, do it, but say whose area it is so he can decide whether to hand it back. `/review-pr` and `/team-status` are for him.
 
 Personal starter prompts for each role are in `docs/claude-starters.md`.
@@ -29,9 +29,9 @@ Full plan, ownership and the definition of done: `docs/team-plan.md`. Formulas: 
 | Nathaniel Goh | Lead | Repo, reviews, integration, final edit | Alger |
 | Minzhe Lim | Research, Part A | Note Part A, mechanics diagram, PT column of the comparison table, source ledger | Renee |
 | Renee | Research, Part B | Note Part B, limitations list, worked example story, backtest write-up, counter-thesis | Minzhe |
-| Kabir Basu | Developer, engine | `planner/src/engine/` (the maths) and its tests | Tasty |
+| Kabir Basu | Developer, engine | `planner/src/engine/` (the maths) and its tests | Chengye |
 | Alger Yu | Developer, interface | `planner/src/components/`, deployment, usage guide | Nathaniel |
-| Tasty Salmon | Developer, data | `analysis/`, calculation sheet, data snapshot, `planner/src/scenarios/` | Kabir |
+| Chengye | Developer, data | `analysis/`, calculation sheet, data snapshot, `planner/src/scenarios/` | Kabir |
 
 Each member's tasks are GitHub issues assigned to them: `gh issue list --assignee @me`.
 
@@ -78,8 +78,8 @@ Before saying any planner change is done, run lint, test and build. For analysis
 - Rates are decimals in code (`0.06`), shown as percentages to 2 dp. Collateral to 5 dp. Year = 365 days = 8,760 hours. Timestamps are UTC.
 - Maintenance margin moves with the mark rate (see spec). Never use a fixed-MM shortcut for liquidation. That mistake was in an early draft and gave a wrong answer.
 - Engine functions are pure: no network, no clock, no globals.
-- Expected values in tests and scenario JSON come from Tasty's calculation sheet or the spec's worked example, never from running the engine. Otherwise the test checks nothing.
-- Tasty's sheet is built from the spec without reading Kabir's code. Don't show one to the other while helping. The two must stay independent checks.
+- Expected values in tests and scenario JSON come from Chengye's calculation sheet or the spec's worked example, never from running the engine. Otherwise the test checks nothing.
+- Chengye's sheet is built from the spec without reading Kabir's code. Don't show one to the other while helping. The two must stay independent checks.
 - Never invent a number, source, date or market value. If something isn't known, leave a clear TODO and tell the person.
 - Every market figure in the note and the app comes from the 13 Dec snapshot and says when it was pulled.
 - Simulated funds only. Nothing should read as a recommendation to trade.
@@ -102,7 +102,7 @@ Before saying any planner change is done, run lint, test and build. For analysis
 
 ## Known open items
 
-- The exact download URL pattern for historical-data.boros.finance isn't confirmed. `analysis/download.py` supports manual folder download until Tasty confirms it.
+- The exact download URL pattern for historical-data.boros.finance isn't confirmed. `analysis/download.py` supports manual folder download until Chengye confirms it.
 - The club hasn't confirmed its report headings. `research/note.md` uses placeholders. Fallback: the brief's own wording.
 - Margin factors, floors and fee rates in the spec are the docs' examples or made up until the 13 Dec snapshot.
 - Engine functions are stubs on purpose. Kabir implements them in week 2.

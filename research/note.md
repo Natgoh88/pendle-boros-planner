@@ -1,8 +1,8 @@
 # Pendle principal tokens and Boros fixed funding: what do you actually lock in?
 
-NUS FinTech Society, Team 2. Nathaniel Goh (lead), Minzhe Lim, Renee, Kabir Basu, Alger Yu, Tasty Salmon.
+NUS FinTech Society, Team 2. Nathaniel Goh (lead), Minzhe Lim, Renee, Kabir Basu, Alger Yu, Chengye.
 
-Part A and the blockchain section are by Minzhe. Part B and the backtest write-up are by Renee. Tasty ran the backtest and collected the data. Kabir and Alger built the planner. Nathaniel edited the note.
+Part A and the blockchain section are by Minzhe. Part B and the backtest write-up are by Renee. Chengye ran the backtest and collected the data. Kabir and Alger built the planner. Nathaniel edited the note.
 
 Data as of 13 Dec 2026 unless stated. Simulated funds only. Not financial advice.
 

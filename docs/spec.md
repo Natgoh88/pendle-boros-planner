@@ -31,9 +31,9 @@ Checked 7 Dec 2026. **Matches**: the docs say this. **Partly matches**: the docs
 | Taker fee rate | `fT` | decimal per year | 0.0005 | Market info [S2] | Matches [S2]. |
 | Settlement fee rate | `fS` | decimal per year | 0.002 | Market info [S2] | Matches [S2]. |
 | Entrance fee | `E` | collateral units | 0.00027 | [S2] | Matches. About $1, in the market's base asset, charged once per market [S2]. |
-| Liquidation fee rate | `fL` | decimal per year (assumed) | TODO | Market info, 13 Dec snapshot [S2] | Partly matches. Protocol fee on the liquidated position size, on top of the liquidation penalty. Scales with size and time to maturity, but no rate or formula given, so the unit assumes the taker fee's shape [S2]. Tasty takes the value from the market info panel in the 13 Dec snapshot. If it isn't shown there, it stays TODO and the planner says the fee is left out. |
+| Liquidation fee rate | `fL` | decimal per year (assumed) | TODO | Market info, 13 Dec snapshot [S2] | Partly matches. Protocol fee on the liquidated position size, on top of the liquidation penalty. Scales with size and time to maturity, but no rate or formula given, so the unit assumes the taker fee's shape [S2]. Chengye takes the value from the market info panel in the 13 Dec snapshot. If it isn't shown there, it stays TODO and the planner says the fee is left out. |
 
-Example fee rates, floors and factors are the docs' examples or made up. Tasty replaces them with our market's real values in the 13 Dec snapshot.
+Example fee rates, floors and factors are the docs' examples or made up. Chengye replaces them with our market's real values in the 13 Dec snapshot.
 
 ## Conventions
 
@@ -103,7 +103,7 @@ Checked: Matches [S3]. The trigger is net balance (C + PnL) below MM. [S15] says
 \text{penalty} = k \cdot MM(r_{liq}) \qquad 0.25 \le k \le 0.50 \qquad MM(r_{liq}) = f_{MM} \, |N| \, \frac{\max(T_{rem}, t_{floor})}{365} \, \max(|r_{liq}|, r_{floor})
 ```
 
-Checked: Partly matches. k × MM and the 25% and 50% ends match [S3]. [S3] gives no health ratio formula and no schedule between the ends, and says k can change when a market is in distress, so the planner shows a range, not one value. [S3] says the position is closed at the mark rate, which we read as the whole position. Using TRem assumes the mark rate reaches rLiq with TRem days left. Not in the worked example, so expected values come from Tasty's sheet.
+Checked: Partly matches. k × MM and the 25% and 50% ends match [S3]. [S3] gives no health ratio formula and no schedule between the ends, and says k can change when a market is in distress, so the planner shows a range, not one value. [S3] says the position is closed at the mark rate, which we read as the whole position. Using TRem assumes the mark rate reaches rLiq with TRem days left. Not in the worked example, so expected values come from Chengye's sheet.
 
 **Form checks.** `validateInputs` checks what the user enters, so the form can show a message beside each field that needs changing. It takes the raw form values, where a blank is still `""`.
 
@@ -129,7 +129,7 @@ Checked: Partly matches. [S29] says a position can open when total initial margi
 
 The payment is the settlement payment above with rFloat held constant. MM and PnL use the formulas above with rMark held constant and T_k days left, so MM uses both floors at every step. The position can be liquidated at step k when balance_k is below level_k, the same rule as `C + PnL < MM`.
 
-Checked: Ours. Not in the docs, built from the settlement payment [S1], the settlement fee [S2], and margin and the liquidation rule [S3]. Tasty's sheet values (issue #58) reproduce to 5 dp at k = 0, 1, 90 and 180 for the balance and k = 0, 90 and 179 for the level. Assumptions: C is the balance now, so the taker and entrance fees are already paid (see net locked in). rFloat and rMark stay constant. The last settlement is at maturity, so the balance includes it. The docs don't say this outright, and the backtest assumes the same. The level has no value at maturity, because there is nothing left to liquidate. The balance doesn't stop at liquidation, so it can keep falling below the level and below 0. With rMark equal to the liquidation rate, level_0 equals C.
+Checked: Ours. Not in the docs, built from the settlement payment [S1], the settlement fee [S2], and margin and the liquidation rule [S3]. Chengye's sheet values (issue #58) reproduce to 5 dp at k = 0, 1, 90 and 180 for the balance and k = 0, 90 and 179 for the level. Assumptions: C is the balance now, so the taker and entrance fees are already paid (see net locked in). rFloat and rMark stay constant. The last settlement is at maturity, so the balance includes it. The docs don't say this outright, and the backtest assumes the same. The level has no value at maturity, because there is nothing left to liquidate. The balance doesn't stop at liquidation, so it can keep falling below the level and below 0. With rMark equal to the liquidation rate, level_0 equals C.
 
 ## Engine functions
 

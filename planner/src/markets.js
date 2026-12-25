@@ -33,7 +33,7 @@ export const MARKETS = [
     maturity: "29 Jan 2027",
     entryDate: Date.UTC(2026, 11, 13, 14, 32),
     history,
-    // From the market strip in Tasty's snapshot, planner/public/data/snapshot-2026-12-13.json.
+    // From the market strip in Chengye's snapshot, planner/public/data/snapshot-2026-12-13.json.
     openInterest: 143.5,
     volume24h: 0,
     observed: true,

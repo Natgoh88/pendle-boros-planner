@@ -284,7 +284,7 @@ const level = engine.liquidationLevel({
 // level.length is 180, level[0] is about 0.42477 and level[180] is undefined
 ```
 
-The values are Tasty's sheet values for the worked example (issue #58), not market data.
+The values are Chengye's sheet values for the worked example (issue #58), not market data.
 
 **The arrays are different lengths.** Build the chart's rows by looping over the balance array and reading `level[k]` beside it. Looping over the level array would drop the last balance. Recharts leaves a gap where the level is `undefined`, so the red line stops one settlement before maturity.
 
@@ -316,10 +316,10 @@ Run these from `planner/`:
 npm test
 ```
 
-- `boros.test.js` checks each function against the spec's worked example or Tasty's sheet values, and tests bad inputs and edge cases.
+- `boros.test.js` checks each function against the spec's worked example or Chengye's sheet values, and tests bad inputs and edge cases.
 - `scenarios.test.js` checks every saved scenario in `planner/src/scenarios/` against its expected values, to 4 decimal places.
 
-Expected values come from the spec or Tasty's calculation sheet, never from running the engine.
+Expected values come from the spec or Chengye's calculation sheet, never from running the engine.
 
 ## Sources
 
