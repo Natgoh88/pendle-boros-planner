@@ -135,11 +135,7 @@ export default function App() {
   const boundary = canOpen ? liquidationBoundary(n) : [];
   const market = marketById(marketId);
 
-  // Average funding a long needs to cover the fixed rate and the fees.
-  const breakEven = Number.isFinite(entryResults.effectiveFixedRate)
-    ? n.rFix + (n.rFix - entryResults.effectiveFixedRate)
-    : null;
-
+  const breakEven = entryResults.breakEven ?? null;
   const liq = entryResults.liquidationRate;
   const liqDistance = Number.isFinite(liq) ? Math.abs(liq - n.rFix) * 100 : null;
   // Below 0 means Boros can liquidate at the stressed rate.

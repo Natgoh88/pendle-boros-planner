@@ -57,7 +57,7 @@ Every function except `validateInputs` checks its inputs and throws an error if 
 
 Two functions have extra checks, listed under each one: `settlementCount` and `totalSettlement`. The chart functions use `settlementCount`, so they also throw when 24`TRem` / `h` isn't whole, with a message that names `settlementCount`.
 
-`App.jsx` catches these errors and shows `--`, so the user doesn't see the message. `validateInputs` gives messages the form can show instead.
+`model.js` catches these errors and the app shows `--`, so the user doesn't see the message. `validateInputs` gives messages the form can show instead.
 
 ## Form checks
 
@@ -77,7 +77,7 @@ engine.validateInputs({ ...inputs, N: "", TRem: 61 }); // T is 60
 // }
 ```
 
-**Pass `inputs` from `App.jsx`, not `numericInputs`.** A blank field is `""` in `inputs`, but it has already become 0 in `numericInputs`. Some fields allow 0, so a blank there would get no message.
+**Pass the raw `inputs` from `App.jsx`, not the result of `toNumericInputs`.** A blank field is `""` in `inputs`, but `toNumericInputs` turns it into 0. Some fields allow 0, so a blank there would get no message.
 
 It checks each field on its own first, using the allowed values in the table above. Then it compares fields:
 
@@ -184,6 +184,16 @@ The same result as a yearly rate.
 - **Returns:** decimal per year.
 - **Source:** our formula, from [S1] and [S2].
 
+## Long result
+
+### `breakEven({ rFix, fT, fS, E, N, T })`
+
+The average funding rate a long needs to cover the fixed rate and the Boros fees. If funding averages more than this, the long makes money. It is as far above `rFix` as `effectiveFixedRate` is below it.
+
+- **Returns:** decimal per year. It can be negative when `rFix` is negative.
+- **Assumes** the position is held to maturity with no liquidation, opened with a market order, it is the first trade in the market, and 24`T` / `h` is a whole number.
+- **Source:** our formula, from the settlement payment [S1] and the fees [S2].
+
 ## Rate moves
 
 ### `rateSensitivity({ N, TRem })`
@@ -218,6 +228,15 @@ Collateral the position needs. Pass `fIM` as `factor` for initial margin (IM), o
 - **MM moves with the mark rate.** Work it out again for each mark rate. Never reuse a fixed MM to check for liquidation.
 - **Source:** [S3]. [S15] says `fMM` is 66% of `fIM`, but markets can differ, so the engine takes it as an input.
 
+### `cushionAt({ side, N, rFix, C, rMark, TRem, fMM, tFloor, rFloor })`
+
+How far the balance is above maintenance margin at one mark rate: `C` + `unrealisedPnl` − MM, with MM worked out at that rate.
+
+- **Returns:** collateral units. Positive is the room left, and negative is the shortfall.
+- **The position can be liquidated when this is below 0.** Exactly 0 is still safe.
+- **Used by** `liquidationRate` and `liquidationStatus`, and by the UI for the stress test, rate chart and rate list.
+- **Source:** [S3] for the rule, and [S30] for a balance exactly equal to MM.
+
 ### `liquidationRate({ side, N, rFix, C, TRem, fMM, tFloor, rFloor })`
 
 The mark rate at which the position can be liquidated. That is where `C` plus unrealised P&L falls below MM, with MM worked out again at every rate tested.
@@ -241,7 +260,7 @@ Explains the result of `liquidationRate`, so the UI can show a message when it i
 | `"ALREADY_LIQUIDATABLE"` | `C` is below MM at `rMark` = `rFix`. Alex couldn't open a position like this when IM is above MM                       |
 | `"NOT_LIQUIDATABLE"`     | No rate was found within 512 percentage points. It doesn't mean the position can never be liquidated                   |
 
-- **It doesn't use the current mark rate.** It always tests at `rMark` = `rFix`. To check a position right now, compare `C` + `unrealisedPnl` with `margin` at the current `rMark`.
+- **It doesn't use the current mark rate.** It always tests at `rMark` = `rFix`. To check a position right now, use `cushionAt` with the current `rMark`.
 - **Source:** our function, using the rule in [S3].
 
 ### `liquidationPenalty({ side, N, rFix, C, TRem, fMM, tFloor, rFloor })`
@@ -317,6 +336,7 @@ npm test
 ```
 
 - `boros.test.js` checks each function against the spec's worked example or Chengye's sheet values, and tests bad inputs and edge cases.
+- `sheet.test.js` checks the engine against cells in Chengye's workbook (`docs/calculation-sheet.xlsx`) and rows in `docs/scenario-calculations.csv`.
 - `scenarios.test.js` checks every saved scenario in `planner/src/scenarios/` against its expected values, to 4 decimal places.
 
 Expected values come from the spec or Chengye's calculation sheet, never from running the engine.

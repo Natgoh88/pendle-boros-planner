@@ -13,6 +13,14 @@ const shock = { ...example, rMark: 0.16, TRem: 59, fMM: 0.99, tFloor: 7, rFloor:
 
 // Same workbook, tab "Snapshot 13 Dec".
 const snapshot = { side: "short", N: 10, rFix: 0.0402, rFloat: 0.0376, T: 46, h: 8 };
+const snapshotShock = {
+  ...snapshot,
+  rMark: 0.1402,
+  TRem: 45,
+  fMM: 0.44,
+  tFloor: 10,
+  rFloor: 0.06,
+};
 
 const CELLS = [
   ["Worked example B7", "settlementCount", () => engine.settlementCount(60, 8), 180],
@@ -41,6 +49,19 @@ const CELLS = [
     "margin (MM)",
     () => engine.margin({ ...shock, factor: shock.fMM }),
     0.2560438356,
+  ],
+  // Net balance after the shock minus MM.
+  [
+    "Worked example B18 - B17",
+    "cushionAt with 1 ETH",
+    () => engine.cushionAt({ ...shock, C: 1 }),
+    0.8383561644 - 0.2560438356,
+  ],
+  [
+    "Worked example B21 - B17",
+    "cushionAt with 0.3 ETH",
+    () => engine.cushionAt({ ...shock, C: 0.3 }),
+    0.1383561644 - 0.2560438356,
   ],
   ["Snapshot 13 Dec B37", "settlementCount", () => engine.settlementCount(46, 8), 138],
   ["Snapshot 13 Dec B38", "fixedLeg", () => engine.fixedLeg(snapshot), 0.0506630137],
@@ -74,6 +95,18 @@ const CELLS = [
     "rateSensitivity",
     () => engine.rateSensitivity({ N: 10, TRem: 46 }),
     0.01260273973,
+  ],
+  [
+    "Snapshot 13 Dec B48 - B47",
+    "cushionAt with 1 ETH",
+    () => engine.cushionAt({ ...snapshotShock, C: 1 }),
+    0.8767123288 - 0.07605369863,
+  ],
+  [
+    "Snapshot 13 Dec B49 - B47",
+    "cushionAt with 0.3 ETH",
+    () => engine.cushionAt({ ...snapshotShock, C: 0.3 }),
+    0.1767123288 - 0.07605369863,
   ],
 ];
 
