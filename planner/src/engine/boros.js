@@ -282,6 +282,26 @@ export function effectiveFixedRate({ rFix, fT, fS, E, N, T }) {
 }
 
 /**
+ * Average funding rate a long needs to cover the fixed rate and the Boros fees (decimal per year).
+ * The long's version of effectiveFixedRate: the fees are added to rFix, not taken off.
+ * Derived from the settlement payment [S1] and fees [S2]. Above this average the long makes money, below it loses.
+ * Assumes the position is held to maturity with no liquidation, a market order,
+ * the first trade in the market (E is charged once per market) and whole 24T/h.
+ * Can be negative when rFix is negative. That is a valid result, not an error.
+ * Throws when rFix, fT, fS, E, N or T is not a finite number, N or T <= 0, or fT, fS or E < 0.
+ * Zero fee rates and E = 0 are allowed.
+ */
+export function breakEven({ rFix, fT, fS, E, N, T }) {
+  requireFinite("breakEven", "rFix", rFix);
+  requirePositive("breakEven", "N", N);
+  requireNonNegative("breakEven", "fT", fT);
+  requireNonNegative("breakEven", "fS", fS);
+  requirePositive("breakEven", "T", T);
+  requireNonNegative("breakEven", "E", E);
+  return rFix + fT + fS + (E / N) * (DAYS_PER_YEAR / T);
+}
+
+/**
  * Rate sensitivity: value change per 1 percentage point move in implied APR [S3].
  * Returns collateral units per point. Same for long and short; the sign of the move decides who gains.
  * Throws when N or TRem is not a finite number, or N or TRem <= 0.
@@ -345,15 +365,30 @@ export function margin({ factor, N, TRem, tFloor, rMark, rFloor }) {
   return factor * N * (Math.max(TRem, tFloor) / DAYS_PER_YEAR) * Math.max(Math.abs(rMark), rFloor);
 }
 
-/*
- * Cushion at mark rate r: collateral plus unrealised P&L minus MM, with MM recomputed at r by margin().
- * The position is liquidatable when this is below 0. Shared by liquidationRate and liquidationStatus.
- * Inputs are checked by the caller, not here.
+/**
+ * Cushion at mark rate rMark [S3]: collateral plus unrealised P&L minus MM, with MM worked out at rMark by margin().
+ * The position is liquidatable when this is below 0. Exactly 0 is not liquidatable yet.
+ * Used by liquidationRate and liquidationStatus, and by the UI for the current mark rate.
+ * Returns collateral units: positive is the room left, negative is the shortfall.
+ * Throws when side is not long or short, N, rFix, C, rMark, TRem, fMM, tFloor or rFloor is not a finite number,
+ * N, TRem or fMM <= 0, or C, tFloor or rFloor < 0. Negative rFix and rMark are allowed.
  */
-const cushionAt = ({ side, N, rFix, C, TRem, fMM, tFloor, rFloor }, r) =>
-  C +
-  unrealisedPnl({ side, N, rFix, rMark: r, TRem }) -
-  margin({ factor: fMM, N, TRem, tFloor, rMark: r, rFloor });
+export function cushionAt({ side, N, rFix, C, rMark, TRem, fMM, tFloor, rFloor }) {
+  requireSide("cushionAt", side);
+  requirePositive("cushionAt", "N", N);
+  requireFinite("cushionAt", "rFix", rFix);
+  requireNonNegative("cushionAt", "C", C);
+  requireFinite("cushionAt", "rMark", rMark);
+  requirePositive("cushionAt", "TRem", TRem);
+  requirePositive("cushionAt", "fMM", fMM);
+  requireNonNegative("cushionAt", "tFloor", tFloor);
+  requireNonNegative("cushionAt", "rFloor", rFloor);
+  return (
+    C +
+    unrealisedPnl({ side, N, rFix, rMark, TRem }) -
+    margin({ factor: fMM, N, TRem, tFloor, rMark, rFloor })
+  );
+}
 
 /**
  * Mark rate at which the position becomes liquidatable [S3]: collateral plus unrealised P&L falls below MM.
@@ -381,7 +416,7 @@ export function liquidationRate({ side, N, rFix, C, TRem, fMM, tFloor, rFloor })
   requireNonNegative("liquidationRate", "tFloor", tFloor);
   requireNonNegative("liquidationRate", "rFloor", rFloor);
   const inputs = { side, N, rFix, C, TRem, fMM, tFloor, rFloor };
-  const cushion = (r) => cushionAt(inputs, r);
+  const cushion = (r) => cushionAt({ ...inputs, rMark: r });
   if (cushion(rFix) < 0) {
     return null; // already liquidatable at rFix
   }
@@ -428,7 +463,7 @@ export function liquidationStatus({ side, N, rFix, C, TRem, fMM, tFloor, rFloor 
   requirePositive("liquidationStatus", "fMM", fMM);
   requireNonNegative("liquidationStatus", "tFloor", tFloor);
   requireNonNegative("liquidationStatus", "rFloor", rFloor);
-  if (cushionAt({ side, N, rFix, C, TRem, fMM, tFloor, rFloor }, rFix) < 0) {
+  if (cushionAt({ side, N, rFix, C, rMark: rFix, TRem, fMM, tFloor, rFloor }) < 0) {
     return "ALREADY_LIQUIDATABLE";
   } else if (liquidationRate({ side, N, rFix, C, TRem, fMM, tFloor, rFloor }) === null) {
     return "NOT_LIQUIDATABLE";

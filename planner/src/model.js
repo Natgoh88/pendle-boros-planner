@@ -97,6 +97,8 @@ export function buildResults(numericInputs) {
       N,
       T,
     }),
+    // Average funding a long needs to cover the fixed rate and the fees.
+    breakEven: callSafely(engine.breakEven, { rFix, fT, fS, E, N, T }),
     netLockedIn: callSafely(engine.netLockedIn, { N, rFix, fT, fS, E, T }),
     fixedLeg: callSafely(engine.fixedLeg, { N, rFix, T }),
     takerFee: callSafely(engine.takerFee, { N, fT, T }),
@@ -215,13 +217,14 @@ export function buildChart(n) {
 }
 
 /**
- * Balance minus maintenance margin at a given mark rate. Below 0, Boros can liquidate.
+ * The engine's P&L and cushion at a given mark rate, or nulls when the inputs aren't valid.
+ * Cushion below 0 means Boros can liquidate.
  */
-export function cushionAt({ side, N, rFix, C, TRem, fMM, tFloor, rFloor }, rMark) {
-  const pnl = callSafely(engine.unrealisedPnl, { side, N, rFix, rMark, TRem });
-  const mm = callSafely(engine.margin, { factor: fMM, N, TRem, tFloor, rMark, rFloor });
-  if (!isNumber(pnl) || !isNumber(mm)) return { pnl: null, cushion: null };
-  return { pnl, cushion: C + pnl - mm };
+export function cushionAt(n, rMark) {
+  const at = { ...n, rMark };
+  const cushion = callSafely(engine.cushionAt, at);
+  if (cushion === null) return { pnl: null, cushion: null };
+  return { pnl: callSafely(engine.unrealisedPnl, at), cushion };
 }
 
 /**

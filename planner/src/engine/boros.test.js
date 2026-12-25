@@ -11,10 +11,12 @@ const SPEC_FUNCTIONS = [
   "takerFee",
   "settlementFees",
   "effectiveFixedRate",
+  "breakEven",
   "rateSensitivity",
   "dailyRange",
   "unrealisedPnl",
   "margin",
+  "cushionAt",
   "liquidationRate",
   "liquidationPenalty",
   "liquidationStatus",
@@ -99,6 +101,27 @@ describe("worked example (docs/spec.md)", () => {
         rFloor: 0.08,
       }),
     ).toBeCloseTo(0.123, 3);
+  });
+});
+
+// The spec's shock table: mark 6% to 16% with 59 days left, for 1 ETH and 0.3 ETH of collateral.
+describe("worked example cushion after the shock (docs/spec.md)", () => {
+  const shock = {
+    side: "short",
+    N: 10,
+    rFix: 0.06,
+    rMark: 0.16,
+    TRem: 59,
+    fMM: 0.99,
+    tFloor: 7,
+    rFloor: 0.08,
+  };
+  // To 4 dp, because each expected value subtracts two numbers the spec has already rounded.
+  it("cushionAt with C=1 is 0.83836 - 0.25604, so the position is safe", () => {
+    expect(engine.cushionAt({ ...shock, C: 1 })).toBeCloseTo(0.83836 - 0.25604, 4);
+  });
+  it("cushionAt with C=0.3 is 0.13836 - 0.25604, so the position is liquidated", () => {
+    expect(engine.cushionAt({ ...shock, C: 0.3 })).toBeCloseTo(0.13836 - 0.25604, 4);
   });
 });
 
@@ -532,6 +555,64 @@ describe("effectiveFixedRate", () => {
   });
 });
 
+describe("breakEven", () => {
+  // Worked example inputs. Each test changes one input with { ...base, input: value }.
+  const base = { rFix: 0.06, fT: 0.0005, fS: 0.002, E: 0.00027, N: 10, T: 60 };
+
+  // Input checks
+  for (const field of ["rFix", "fT", "fS", "E", "N", "T"]) {
+    it(`breakEven throws when ${field} is not a finite number`, () => {
+      for (const value of [NaN, Infinity, undefined, null, "1"]) {
+        expect(() => engine.breakEven({ ...base, [field]: value })).toThrow(
+          `breakEven: ${field} must be a finite number`,
+        );
+      }
+    });
+  }
+  for (const field of ["N", "T"]) {
+    it(`breakEven throws when ${field} is zero or below`, () => {
+      for (const value of [0, -1]) {
+        expect(() => engine.breakEven({ ...base, [field]: value })).toThrow(
+          `breakEven: ${field} must be positive`,
+        );
+      }
+    });
+  }
+  for (const field of ["fT", "fS", "E"]) {
+    it(`breakEven throws when ${field} is negative and allows 0`, () => {
+      expect(() => engine.breakEven({ ...base, [field]: -0.001 })).toThrow(
+        `breakEven: ${field} must be non-negative`,
+      );
+      expect(() => engine.breakEven({ ...base, [field]: 0 })).not.toThrow();
+    });
+  }
+
+  // Worked out by hand from the spec's inputs:
+  // 0.06 + 0.0005 + 0.002 + 365 x 0.00027 / (10 x 60) = 0.0625 + 0.00016425
+  it("breakEven for the worked example inputs is 0.06266425", () => {
+    expect(engine.breakEven(base)).toBeCloseTo(0.06266425, 9);
+  });
+  it("breakEven with no fees is the fixed rate, including a negative one", () => {
+    const noFees = { ...base, fT: 0, fS: 0, E: 0 };
+    expect(engine.breakEven(noFees)).toBeCloseTo(0.06, 12);
+    expect(engine.breakEven({ ...noFees, rFix: -0.02 })).toBeCloseTo(-0.02, 12);
+  });
+
+  // Consistency with the other engine functions
+  it("a long that receives breakEven at every settlement earns exactly its fees", () => {
+    const rFloatPath = Array(180).fill(engine.breakEven(base));
+    const received = engine.totalSettlement({ ...base, side: "long", rFloatPath, h: 8 });
+    const fees = engine.takerFee(base) + engine.settlementFees(base) + base.E;
+    expect(received).toBeCloseTo(fees, 12);
+  });
+  it("breakEven is as far above rFix as effectiveFixedRate is below it", () => {
+    expect(engine.breakEven(base) - base.rFix).toBeCloseTo(
+      base.rFix - engine.effectiveFixedRate(base),
+      12,
+    );
+  });
+});
+
 describe("rateSensitivity", () => {
   // Worked example inputs. Each test changes one input with { ...base, input: value }.
   const base = { N: 10, TRem: 60 };
@@ -741,6 +822,90 @@ describe("margin", () => {
       10,
     );
     expect(engine.margin({ ...noFloors, rMark: 0 })).toBeCloseTo(0, 10);
+  });
+});
+
+describe("cushionAt", () => {
+  // Worked example inputs after the shock. Each test changes one input with { ...base, input: value }.
+  const base = {
+    side: "short",
+    N: 10,
+    rFix: 0.06,
+    C: 1,
+    rMark: 0.16,
+    TRem: 59,
+    fMM: 0.99,
+    tFloor: 7,
+    rFloor: 0.08,
+  };
+
+  // Input checks
+  it("cushionAt throws when side is not long or short", () => {
+    for (const side of ["buy", undefined]) {
+      expect(() => engine.cushionAt({ ...base, side })).toThrow(
+        "cushionAt: side must be 'long' or 'short'",
+      );
+    }
+  });
+  for (const field of ["N", "rFix", "C", "rMark", "TRem", "fMM", "tFloor", "rFloor"]) {
+    it(`cushionAt throws when ${field} is not a finite number`, () => {
+      for (const value of [NaN, Infinity, undefined, null, "1"]) {
+        expect(() => engine.cushionAt({ ...base, [field]: value })).toThrow(
+          `cushionAt: ${field} must be a finite number`,
+        );
+      }
+    });
+  }
+  for (const field of ["N", "TRem", "fMM"]) {
+    it(`cushionAt throws when ${field} is zero or below`, () => {
+      for (const value of [0, -1]) {
+        expect(() => engine.cushionAt({ ...base, [field]: value })).toThrow(
+          `cushionAt: ${field} must be positive`,
+        );
+      }
+    });
+  }
+  for (const field of ["C", "tFloor", "rFloor"]) {
+    it(`cushionAt throws when ${field} is negative and allows 0`, () => {
+      expect(() => engine.cushionAt({ ...base, [field]: -1 })).toThrow(
+        `cushionAt: ${field} must be non-negative`,
+      );
+      expect(() => engine.cushionAt({ ...base, [field]: 0 })).not.toThrow();
+    });
+  }
+  it("cushionAt allows negative rFix and rMark", () => {
+    expect(() => engine.cushionAt({ ...base, rFix: -0.02, rMark: -0.05 })).not.toThrow();
+  });
+
+  // Properties
+  it("cushionAt is 0, so not liquidatable, when C equals MM and there is no P&L", () => {
+    for (const side of ["short", "long"]) {
+      const C = engine.margin({ ...base, factor: base.fMM, rMark: base.rFix });
+      expect(engine.cushionAt({ ...base, side, C, rMark: base.rFix })).toBe(0);
+    }
+  });
+  it("cushionAt rises one for one with collateral", () => {
+    expect(engine.cushionAt({ ...base, C: 3 }) - engine.cushionAt(base)).toBeCloseTo(2, 12);
+  });
+  it("cushionAt recomputes MM at the mark rate instead of using the MM at entry", () => {
+    const fixedMM = engine.margin({ ...base, factor: base.fMM, rMark: base.rFix });
+    const wrong = base.C + engine.unrealisedPnl(base) - fixedMM;
+    expect(engine.cushionAt(base)).toBeLessThan(wrong);
+  });
+  it("cushionAt changes sign at liquidationRate, on both sides", () => {
+    for (const side of ["short", "long"]) {
+      const p = { ...base, side };
+      const outward = side === "short" ? 1 : -1;
+      const rate = engine.liquidationRate(p);
+      expect(engine.cushionAt({ ...p, rMark: rate + outward * 1e-6 })).toBeLessThan(0);
+      expect(engine.cushionAt({ ...p, rMark: rate - outward * 1e-6 })).toBeGreaterThan(0);
+    }
+  });
+  it("cushionAt is the balance minus liquidationLevel now", () => {
+    for (const side of ["short", "long"]) {
+      const level = engine.liquidationLevel({ ...base, side, h: 8 })[0];
+      expect(engine.cushionAt({ ...base, side })).toBeCloseTo(base.C - level, 12);
+    }
   });
 });
 
